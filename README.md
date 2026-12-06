@@ -12,27 +12,37 @@ cd YiFangLab
 dotnet run
 ```
 
-启动后打开 <https://localhost:7267>。也可以用 Visual Studio 打开 `YiFangLab.slnx` 后按 F5。
+启动后打开终端里显示的地址：https 配置为 <https://localhost:7267>，http 配置为 <http://localhost:5025>。也可以用 Visual Studio 打开 `YiFangLab.slnx` 后按 F5。
 
 `dotnet run` 和 Visual Studio 默认使用 Development 环境。页面样式（`YiFangLab.styles.css`）在这个环境下由构建清单提供；如果拿开发构建的产物用生产环境启动，样式会丢失。正式部署请先执行 `dotnet publish`，再运行发布产物。
 
+## 演示账号
+
+首次启动时 Development 环境会自动迁移数据库并写入种子数据，完成后可以直接用下面两个账号登录：
+
+| 账号 | 密码 | 角色 | 说明 |
+|---|---|---|---|
+| `admin` | `Admin1234` | 管理员 | 昵称「管理员」，可进入 `/AdminDashboard` 等后台页面 |
+| `student` | `Student1234` | 学生 | 昵称「演示同学」，带示例记录、笔记、评论和收藏 |
+
 ## 当前进度
 
-- 一级页面：首页、数据集、实验工作台、个人空间。数据集页已实现目录、详情和下载；个人空间已接通登录、资料和实验记录。
-- 实验工作台规划了四个实验，前两个已经完成：「拟合一条直线」在 `/LinearFit`，「训练集与测试集」在 `/TrainTest`；其余两个显示「待开放」。
-- 控制器按账户、实验、数据集和平台页面拆分，目前有 9 个 Controller，每个都包含至少 3 个 Action 并与数据库交互。
-- 数据库层已建立：EF Core + SQL Server，11 张表，关系图见 `docs/一方数智-数据库ER图.drawio`。
-- 登录、注册、注销、头像上传和实验记录已实现；笔记和收藏目前是空状态，下一轮开放。
+- 四个实验全部开放：「拟合一条直线」在 `/LinearFit`，「训练集与测试集」在 `/TrainTest`，「辛味药材小树」在 `/DecisionTree`，「多一层会更好吗」在 `/TreeDepth`。
+- 31 个有效 Controller、114 个 Action。每个 Controller 至少 3 个 Action，至少 1 个与数据库交互，有对应视图和前端交互；逐项对照见 `docs/CONTROLLERS.md`。
+- 社区与个人内容已接真实数据库：讨论区 `/Discussion`、评论管理 `/Comment`、学习笔记 `/Note`、收藏 `/Bookmark`、我的记录 `/Record`。个人空间的笔记和收藏不再是空状态。
+- 管理后台已开放：`/AdminDashboard`、`/AdminUser`、`/AdminExperiment`、`/AdminDataset`、`/AuditLog`。
+- 站点服务包括知识小测 `/Quiz`、学习轨迹 `/StudyLog`、学习排行 `/Leaderboard`、站点洞察 `/Insights`、全站搜索 `/Search`、术语表 `/Glossary`、帮助中心 `/Help`、站内公告 `/Notice`、意见反馈 `/Feedback`、数据导出 `/Export`。
+- 数据库 14 张表；ER 图见 `docs/一方数智-数据库ER图.drawio` 和同名 PNG。
+- 提供一键重置脚本 `scripts/reset-database.ps1`，删除本地库后重新迁移并写入种子数据。
 
 ## 账号与个人空间
 
 - `/Auth/Login`、`/Auth/Register`：自建 Cookie 认证，密码用 ASP.NET Core 共享框架里的 `PasswordHasher` 做 PBKDF2 哈希，数据库不保存明文。
 - `/PersonalSpace`：个人空间，显示头像、昵称、学院/专业/年级、简介，以及实验记录、笔记、收藏的统计和最近记录。
 - `/Profile`：编辑资料和上传头像。头像限制 1MB 以内的 JPEG、PNG 或 WebP，浏览器先裁成 256×256，服务端再按文件头校验后存入 `varbinary(max)`；读取走 `/Profile/Avatar/{id}`，带 ETag 和缓存头。
-- `/PersonalSpace/Records`：当前用户的实验记录。登录后在实验一提交成功，会由服务端重新计算 MSE 和 R² 并写入数据库；匿名提交只提示登录，不写库。
-- 登录后才能进入个人空间和实验记录，未登录访问会跳到登录页并在登录后回到原页面。
-
-首次启动会自动写入数据集、来源和两个实验四条参考数据，不需要手动导入。
+- `/PersonalSpace/Records`：当前用户的实验记录；`/Record` 提供全部记录的筛选、详情和删除。
+- `/PersonalSpace/Notes`、`/PersonalSpace/Bookmarks`：分别链接到真实的笔记列表和收藏列表，空状态里给出创建入口。
+- 登录后才能进入个人空间、实验记录、笔记、收藏和反馈页；未登录访问会跳到登录页并在登录后回到原页面。
 
 ## 数据集
 
@@ -59,17 +69,76 @@ dotnet ef database update
 dotnet ef migrations add <迁移名称> --output-dir Data/Migrations
 ```
 
-11 个实体：用户、用户资料、数据集、资料来源、导入批次、实验、实验记录、实验点快照、实验笔记、实验评论、实验收藏。头像以 `varbinary(max)` 存在 `UserProfiles` 表；数据集文件仍放在磁盘上，库里只保存路径。
+14 个实体：用户、用户资料、数据集、资料来源、导入批次、实验、实验记录、实验点快照、实验笔记、实验评论、实验收藏、知识小测记录、意见反馈、审计日志。头像以 `varbinary(max)` 存在 `UserProfiles` 表；数据集文件仍放在磁盘上，库里只保存路径。
 
-## 第二个实验：训练集与测试集
+### 重置数据库
+
+演示前或换机器时，可以一键回到干净的种子数据：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1
+```
+
+脚本会删除 LocalDB 中的 `YiFangLab` 数据库，应用 `Data/Migrations/` 里的迁移，再以 `dotnet run -- --init-db` 写入种子数据。Windows 下也可以直接双击 `scripts/reset-database.bat`，它只是对 PowerShell 脚本的包装。
+
+重置后保留的演示数据包括：`admin` / `Admin1234` 和 `student` / `Student1234` 两个账号，四个已发布实验，以及实验一/二的示例评论、`student` 的公开笔记和收藏。
+
+## 实验二：训练集与测试集
 
 - `/TrainTest`：599 条记录按固定种子划分成 479 条训练、120 条测试，每次打开划分一致。
 - 先用训练集拟合直线，再检验测试集；图上实心点是训练记录，空心点是测试记录，完成后并排显示两组 MSE。
 - 直线只由训练集确定，测试集不参与拟合。两组 MSE 通常不会完全一样，测试集更小也可能出现，页面的知识卡对此有说明。
 
+## 实验三：辛味药材小树
+
+- `/DecisionTree`：使用 591 条药典记录，每条只取一个特征「四气评分」（寒 −2、凉/微寒 −1、平 0、微温 0.5、温 1、热 2）。
+- 拖动阈值滑块（−2…2，步长 0.25），点「检验这棵树」，服务端按「四气评分 > 阈值 → 辛味」逐条重算准确率、基线和混淆矩阵，前端只显示服务端返回的数字。
+- 官方阈值 0.25：准确率 75.3%，基线 62.6%（全判非辛味），混淆矩阵 tn=305、fp=65、fn=81、tp=140。页面要求把准确率与基线、漏判/误判放在一起看。
+- 准确率严格高于基线才算完成；登录后可以把阈值和结果保存为实验记录（`ExperimentType.DecisionTreeSingleFeature`）。
+
+## 实验四：多一层会更好吗
+
+- `/TreeDepth`：第一层固定「四气评分 > 0.25 → 辛味」；对被第一层判成非辛味的 386 条记录，再加一层「剂量上限 ≤ T → 辛味」。
+- 先点「加一层」，再拖动剂量阈值（1…20 g，步长 0.5，默认 1.5 g）；服务端逐条重算两层混淆矩阵，并与一层的结果并排比较。
+- 在 1–20 g 范围内，两层准确率最高 75.13%，仍低于一层的 75.30%；5 折交叉验证两层 73.8%、一层 75.3%。页面用这组数字说明「树不是越深越好」，并解释过拟合。
+- 登录后可以保存记录（`ExperimentType.DecisionTreeTwoFeatures`）。
+
+## 决策树数据来源
+
+`Data/Labs/pungency-tree-591.json` 保存 591 条样本，实验三和实验四共用。样本来自实验一/二的 599 条药典记录，剔除 8 条只有【性味】、没有【性味与归经】段落的词条；每条保留 `entryId`、药材名、四气评分、是否含辛、剂量下限/上限和药典原文链接，文件头同时给出单层/两层树的官方指标与计算方法。
+
+- 药典在线库：<https://ydz.chp.org.cn/#/database?bookId=1>
+- 单条 API：`https://ydz.chp.org.cn/front-api/entry/{entryId}`
+- 出版公告：<https://www.nmpa.gov.cn/xxgk/ggtg/ypggtg/ypqtggtg/20200702151301219.html>
+- 重建脚本：`docs/data-provenance/build-pungency-dataset.py`
+
+在仓库根目录执行下面的命令可以只核对指标、不写文件：
+
+```bash
+python -X utf8 docs/data-provenance/build-pungency-dataset.py --check
+```
+
+标签口径：取第一个【性味与归经】段落，按第一个「归」字切成性味部分，含「辛」记为辛味，否则为非辛味。统计的只是药典文本属性，不涉及功效或临床结论。
+
+## 讨论区、笔记与收藏
+
+- `/Discussion`：四个实验的讨论入口、单实验讨论串、全站最新评论；登录后可发帖。
+- `/Comment`：我的评论、编辑、软删除；回复通过 Ajax 写入子评论（`ParentId` 组成回复链）。
+- `/Note`：公开笔记列表、详情、创建、编辑、删除；私有笔记只允许作者和管理员查看。
+- `/Bookmark`：我的收藏和取消收藏。实验页统一的「收藏 / 写笔记 / 去讨论」操作条由 `ExperimentActions` ViewComponent 输出，收藏切换走 Ajax。
+- 评论和笔记的删除都是软删除（`Status = Hidden`），管理员的隐藏操作会写入审计日志。
+
+## 管理后台
+
+- `/AdminDashboard`：用户、数据集、实验、记录、评论、笔记、反馈计数和最近审计；`/AdminDashboard/Health` 检查数据库连接与各表行数。
+- `/AdminUser`：账号搜索、用户详情、停用/启用、学生/管理员角色切换。
+- `/AdminExperiment`：实验标题、摘要、排序和发布状态。
+- `/AdminDataset`：新建数据集元数据、上传并校验 CSV（≤2 MB）、查看导入批次。
+- `/AuditLog`：审计日志筛选、详情和 CSV 导出。改角色、停用用户、改实验状态、上传数据等敏感操作统一写入 `AuditLogEntries`。
+
 ## 实验数据来源
 
-`Data/Labs/linear-fit-pharmacopoeia-2020.json` 保存 599 条样本，两个实验共用。横轴是剂量下限，纵轴是剂量上限，取自《中国药典》2020 年版一部「药材和饮片」的 616 个词条。程序启动时直接读取这个文件，运行不需要联网。
+`Data/Labs/linear-fit-pharmacopoeia-2020.json` 保存 599 条样本，实验一和实验二共用。横轴是剂量下限，纵轴是剂量上限，取自《中国药典》2020 年版一部「药材和饮片」的 616 个词条。程序启动时直接读取这个文件，运行不需要联网。
 
 提取口径：取每个词条「用法与用量」里的第一个内服克数区间；炙甘草的条目写明同甘草，沿用甘草的区间；排除仅外用、以枚计等没有明确克数的 17 条。原文含多个克数区间的记录有 25 条，均保留首个区间。
 
@@ -97,10 +166,14 @@ python -X utf8 docs/data-provenance/export-linear-fit.py --write
 
 | 路径 | 内容 |
 |---|---|
-| `Controllers/`、`Models/`、`Views/` | MVC 的控制器、模型和 Razor 视图 |
-| `Data/Labs/` | 实验用的数据文件 |
-| `Data/Migrations/` | EF Core 迁移，定义数据库结构 |
-| `Services/` | 头像校验、实验记录摘要等可复用逻辑 |
+| `Controllers/` | 31 个控制器，按账户、实验、数据集、社区、个人内容、站点服务和后台拆分；`AccountPageBase.cs` 是账户页公共基类 |
+| `Models/` | EF 实体、各模块视图模型，以及题库、术语、帮助、公告等只读目录 |
+| `Views/` | 每个控制器一个目录的 Razor 视图，页面级样式用同目录的 `.cshtml.css` |
+| `ViewComponents/` | `ExperimentActions`：实验页统一的收藏、写笔记、去讨论操作条 |
+| `Services/` | 数据读取、指标重算、审计、头像校验、评论构建等可复用逻辑 |
+| `Data/Labs/` | 实验数据文件：599 条线性拟合样本、591 条辛味决策树样本 |
+| `Data/Migrations/` | EF Core 迁移，定义 14 张表的结构 |
+| `scripts/` | `reset-database.ps1` 和 `.bat`：删除并重建本地数据库 |
 | `wwwroot/` | 样式、脚本和图片，全部在本地，不使用 CDN |
-| `docs/` | 数据库 ER 图和数据来源链 |
+| `docs/` | 数据库 ER 图（`.drawio` + `.png`）、`CONTROLLERS.md` 对照表和数据来源链 |
 | `DECISIONS.md` | 决策账本，记录已确认的设计裁决 |

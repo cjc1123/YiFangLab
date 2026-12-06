@@ -19,6 +19,7 @@
         <a class="btn account-secondary" asp-action="Index">刷新数据</a>
         <a class="btn account-secondary" asp-action="Health">数据库检查</a>
         <a class="btn account-secondary" asp-action="Recent">全部审计记录</a>
+        <a class="btn account-secondary" asp-controller="AuditLog" asp-action="Index">审计日志筛选</a>
         <span class="admin-toolbar-end">
             刷新于
             <time datetime="@Model.GeneratedAt.ToString("O")">@Model.GeneratedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>

@@ -23,3 +23,45 @@
     <a class="ms-md-auto" asp-action="Stats">站点统计</a>
     <a asp-action="About">关于本站</a>
 </div>
+
+<section class="home-hub" aria-labelledby="home-hub-title">
+    <header class="home-hub-head">
+        <h2 id="home-hub-title">继续探索</h2>
+        <p>和同学一起讨论实验，做几道小测，或者先查一个术语。</p>
+    </header>
+
+    <div class="home-hub-grid">
+        <a class="home-hub-card" asp-controller="Discussion" asp-action="Index">
+            <span class="home-hub-card-title">讨论区</span>
+            <span class="home-hub-card-text">按实验看大家的调参思路和疑问。</span>
+        </a>
+        <a class="home-hub-card" asp-controller="Quiz" asp-action="Index">
+            <span class="home-hub-card-title">知识小测</span>
+            <span class="home-hub-card-text">6 道单选题，覆盖四个实验的关键概念。</span>
+        </a>
+        <a class="home-hub-card" asp-controller="Leaderboard" asp-action="Index">
+            <span class="home-hub-card-title">学习排行</span>
+            <span class="home-hub-card-text">看看近 30 天谁完成的实验记录最多。</span>
+        </a>
+        <a class="home-hub-card" asp-controller="Search" asp-action="Index">
+            <span class="home-hub-card-title">全站搜索</span>
+            <span class="home-hub-card-text">一次查找实验、数据集、笔记和讨论。</span>
+        </a>
+        <a class="home-hub-card" asp-controller="Glossary" asp-action="Index">
+            <span class="home-hub-card-title">术语表</span>
+            <span class="home-hub-card-text">线性回归、MSE、混淆矩阵这些词是什么意思。</span>
+        </a>
+        <a class="home-hub-card" asp-controller="Help" asp-action="Index">
+            <span class="home-hub-card-title">帮助中心</span>
+            <span class="home-hub-card-text">常见问题、使用说明和学习自查清单。</span>
+        </a>
+    </div>
+
+    <p class="home-hub-more">
+        <span>更多：</span>
+        <a asp-controller="Insights" asp-action="Index">站点洞察</a>
+        <a asp-controller="Notice" asp-action="Index">站内公告</a>
+        <a asp-controller="Feedback" asp-action="Index">意见反馈</a>
+        <a asp-controller="Export" asp-action="Index">数据导出</a>
+    </p>
+</section>

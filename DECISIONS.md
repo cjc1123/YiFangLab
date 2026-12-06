@@ -314,3 +314,51 @@
 - **验收**：`Datasets.FilePath` 仍指向 JSON；`LinearFitDatasetReader` 从文件读取；数据库没有样本明细表；ER 图保持 11 个实体；实验记录仍写入 `ExperimentRecords`。
 - **状态**：生效
 - **来源**：2026-12-07 用户决定暂不迁移样本数据，避免改动已同步的 ER 结构。
+
+## D-050 [2026-12-07] 结构
+
+- **裁决**：在原有 11 张表基础上新增 `QuizAttempt`、`FeedbackEntry`、`AuditLogEntry` 三张表，数据库共 14 张表，统一由 `AppDbContext` 映射并通过迁移 `20261206165137_AddCommunityAdminTables` 建表。`QuizAttempts` 记用户、得分、总分、答案 JSON 和创建时间，`UserId` 外键级联删除；`FeedbackEntries` 记可空的 `UserId`、分类、正文（≤2000）、联系方式、状态和创建时间，用户删除时外键置空；`AuditLogEntries` 记可空的 `ActorId`、动作（≤50）、目标类型、目标 ID、详情（≤2000）和创建时间，操作者删除时外键置空。
+- **背景**：知识小测、意见反馈和后台审计都需要真实落库，才能满足课程对数据库读写的检查；三张表分别只服务一个模块，字段简单，集中在地基阶段一次建好，后续模块直接使用，避免各自加实体和迁移。
+- **验收**：迁移文件包含三张 `CreateTable`；`AppDbContext` 有对应的三个 `DbSet`；重启或执行重置脚本后三张表存在，`Quiz/Submit`、`Feedback/Submit`、后台敏感操作分别能写入；ER 图从 11 个实体更新为 14 个实体。
+- **状态**：生效
+- **来源**：2026-12-07 夜间工作流地基任务书（`.zcode/workflow/MODULES.md` §C）、实际迁移 `Data/Migrations/20261206165137_AddCommunityAdminTables.cs` 与 `Data/AppDbContext.cs`。
+
+## D-051 [2026-12-07] 实验三/四
+
+- **裁决**：新增实验三「辛味药材小树」（`/DecisionTree`）与实验四「多一层会更好吗」（`/TreeDepth`），两者共用 `Data/Labs/pungency-tree-591.json` 的 591 条药典样本（辛味 221、非辛味 370）。实验三只用一个特征 `qiScore`（四气评分，寒 −2 至热 2），规则为 `qiScore > threshold → 辛味`；滑块范围 −2…2、步长 0.25，默认 1，官方阈值 0.25。实验四第一层固定 `qiScore > 0.25`，只在非辛分支（386 条）按剂量上限加一层 `upper <= doseThreshold → 辛味`；剂量滑块 1…20 g、步长 0.5、默认 1.5 g，算法在 5 折训练集上选出的阈值是 1.35 g。两个实验的准确率、基线、混淆矩阵和结论档位全部由服务端 `DecisionTreeEvaluator` / `TreeDepthEvaluator` 重算，前端只负责拖动滑块和显示结果；`Evaluate` / `Compare` 允许匿名调用，`SaveRecord` 需登录，记录分别写入 `ExperimentRecords` 的 `DecisionTreeSingleFeature` 和 `DecisionTreeTwoFeatures` 类型，`ParametersJson` / `ResultJson` 保存阈值与指标。
+- **背景**：课程要求四个实验全部可用；决策树适合在已知线性拟合之后讲分类、混淆矩阵和过拟合。实验三用单特征树给出 75.3% 准确率与 62.6% 基线、81 条漏判、65 条误判；实验四用两层树证明「多一层不一定更好」——在 1–20 g 内两层最高 75.13%，5 折交叉验证 73.8%，低于一层的 75.3%，正好引出过拟合的讨论。把两关拆成两个 Controller，也便于分别讲解和验收。
+- **验收**：`/DecisionTree`、`/TreeDepth` 均返回 200；实验三拖到 0.25 检验得到准确率 75.3%、基线 62.6%、混淆矩阵 tn=305 / fp=65 / fn=81 / tp=140；实验四默认 1.5 g 得到两层 74.8%，与一层 75.3% 对比，5 折数字为 73.8%；匿名可调 `Evaluate` / `Compare`，未登录保存被拒，登录保存后 `History` 和 `/Record` 能查到；两页 1440 / 768 / 390 三档无页面级横向滚动。
+- **状态**：生效
+- **来源**：2026-12-07 `.zcode/workflow/EXPERIMENTS.md` 实验三/四设计说明、`Data/Labs/pungency-tree-591.json` 的 `official` / `depth2` 指标、`Controllers/DecisionTreeController.cs` 与 `Controllers/TreeDepthController.cs`。
+
+## D-052 [2026-12-07] 结构
+
+- **裁决**：讨论区沿用 `ExperimentComments`，不另建帖子表。`DiscussionController` 负责四个实验的讨论入口、单实验讨论串、发帖和全站最新评论；`CommentController` 负责我的评论、编辑、软删除和 Ajax 回复，回复通过 `ParentId` 指向父评论，评论删除时只把 `Status` 改为 `Hidden`。收藏使用 `ExperimentBookmarks`，以 `(ExperimentId, UserId)` 为联合主键；`BookmarkController` 提供 `Index`、`Toggle`（有则删、无则加）、`Status` 和 `Remove`，实验页由 `ExperimentActions` ViewComponent 统一输出收藏、写笔记和去讨论入口。个人空间的 `Notes` / `Bookmarks` 从空状态改为真实列表，笔记的增删改查统一走 `NoteController`。
+- **背景**：D-036 已确定讨论附着在实验上，D-040 曾把笔记和收藏推迟为空状态。课程要求社区功能可演示，且收藏是最自然的 Ajax 落点；沿用已有实体可以避免再改 ER 结构和迁移，也能让评论、笔记、收藏共享同一套用户和实验外键。
+- **验收**：登录后在 `/Discussion/Experiment/{id}` 发帖，`ExperimentComments` 新增一行且 `ParentId` 为空；Ajax 回复产生 `ParentId` 指向父评论的子行；同一用户重复收藏同一实验不产生第二行，`Toggle` 返回最新的 `bookmarked` 状态；删除自己的评论后列表不再显示但数据库行仍在；个人空间笔记和收藏计数与列表一致。
+- **状态**：生效
+- **来源**：2026-12-07 `.zcode/workflow/MODULES.md` 第 12–15 项、`Controllers/DiscussionController.cs`、`Controllers/CommentController.cs`、`Controllers/BookmarkController.cs`、`ViewComponents/ExperimentActionsViewComponent.cs`。
+
+## D-053 [2026-12-07] 结构
+
+- **裁决**：在 D-048 的 9 个 Controller 基础上再拆出 22 个，形成 31 个有效 Controller、114 个 Action。按职责分为七类：账户与个人内容（Auth、Profile、PersonalSpace、Record、Export）、实验工作台与四个实验（Lab、LinearFit、TrainTest、DecisionTree、TreeDepth）、数据集（Dataset、DatasetDownload）、社区（Discussion、Comment、Note、Bookmark）、站点服务（Quiz、StudyLog、Leaderboard、Insights、Search、Glossary、Help、Notice、Feedback）、管理后台（AdminDashboard、AdminUser、AdminExperiment、AdminDataset、AuditLog）、首页（Home）。拆分只调整控制器职责和路由，不改变实验算法；路由继续使用默认的 `/Controller/Action`，术语和帮助详情使用 `slug` 路由。`AccountPageBase` 保留为账户页公共基类，不计入 31 个控制器。
+- **背景**：课程按「有效 Controller 不少于 30 个」计分，而 D-048 后只有 9 个。把笔记、收藏、评论、小测、排行、搜索等拆成独立页面，每个 Controller 都能满足「≥3 Action、≥1 数据库读写、有视图、有前端交互」的检查口径，答辩时也能逐个讲清职责；同时避免单个 Controller 堆几十个 Action 难以维护。
+- **验收**：`Controllers/` 下有 31 个 `*Controller.cs`（另有 `AccountPageBase.cs` 基类）；每个控制器至少有 3 个 public Action，至少一个执行 `db.*` / `Db.*` 读写，至少一个有对应视图；`docs/CONTROLLERS.md` 的 31 行与代码一一对应；所有主路由可访问，未登录/非管理员访问按权限返回 302。
+- **状态**：生效
+- **来源**：2026-12-07 `.zcode/workflow/MODULES.md` 的 31 个 Controller 清单、实际 `Controllers/` 目录（31 个控制器、114 个 Action）、D-048 的第一轮拆分记录。
+
+## D-054 [2026-12-07] 环境
+
+- **裁决**：提供 `scripts/reset-database.ps1`（以及包装它的 `reset-database.bat`）一键重置本地数据库：删除 LocalDB 实例下的 `YiFangLab` 库，执行 `dotnet run --project YiFangLab.csproj -- --init-db` 应用迁移并写入种子数据。种子账号固定为 `admin / Admin1234`（管理员，昵称「管理员」）和 `student / Student1234`（学生，昵称「演示同学」）；种子还包括四个已发布实验，以及实验一/二的示例评论、`student` 的公开笔记和收藏。README 记录重置命令和演示账号。
+- **背景**：演示和验收需要反复回到干净数据；手工删库、执行迁移、补种子容易漏步骤，换机器时也可能因为迁移状态不一致而失败。脚本把删库、迁移、种子三步固定下来，演示账号写进种子避免每次手工注册。
+- **验收**：在仓库根目录执行 `powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1` 成功退出；重置后 `admin` / `student` 可登录，四个实验可进入，示例评论、笔记和收藏可见；重复执行脚本结果一致（幂等）；缺少 `sqlcmd` 或 `dotnet` 时脚本给出明确失败信息。
+- **状态**：生效
+- **来源**：2026-12-07 `scripts/reset-database.ps1`、`scripts/reset-database.bat`、`Data/SeedData.cs:15-16`（两个演示账号）和 `.zcode/workflow/CONVENTIONS.md` §6。
+
+## D-055 [2026-12-07] 环境
+
+- **裁决**：夜间交付工作流采用双模型分工：DeepSeek V4.1 Flash（high / max）承担地基、数据、模块实现、编译修复、集成和验收等大多数任务；Start Plan GLM 5.4（high）只承担串行的实验设计、新页面视觉规范、审美评审和设计润色。开工前先用两个短任务做 GLM 探针——生成一张风格卡、判定现有 `DatasetController` 是否满足有效 Controller 标准——两个任务都在 1 小时内才启用 GLM，否则相关任务回退 DeepSeek；GLM 同时最多 2 个请求，工作流把 GLM 放在三个串行位置（探针 → 实验设计 → 审美评审），三处之间都有 `await` 屏障，任何时刻最多 1 个 GLM agent 在跑。
+- **背景**：GLM 在视觉和审美任务上有长处，但响应速度不稳定；直接把关键路径交给它可能拖住整条交付链。探针用两个短任务先量耗时，把「能不能用」变成可观测的数字；DeepSeek 负责可并行、量大的实现和验收，GLM 只做需要审美判断的串行环节，兼顾速度和质量。
+- **验收**：探针输出两个任务的耗时（秒）；只有两者都小于 3600 秒才走 GLM 分支，否则实验设计、界面设计和审美评审改用 DeepSeek；交付摘要记录「GLM 短任务一/二耗时」和最终路由策略；运行期间 GLM 并发不超过 2。
+- **状态**：生效
+- **来源**：2026-12-07 `.zcode/workflow/run.dwf.ts` 第 4 行（模型说明）、第 175–180 行（GLM 并发约束与模型常量）、第 265–288 行（两个探针任务）、第 353–362 行（1 小时阈值与路由判断）、第 400–426 行（实验设计与界面设计）和第 710–731 行（审美评审与设计润色）。
