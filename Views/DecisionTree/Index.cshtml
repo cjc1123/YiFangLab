@@ -1,0 +1,362 @@
+@model YiFangLab.Models.DecisionTreeIndexViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "辛味药材小树";
+
+    var observer = (Name: "小芳", Avatar: "yifang-botanical-observer-avatar.png");
+    var experimenter = (Name: "小智", Avatar: "yifang-data-experimenter-avatar.png");
+    var dialogue = new[]
+    {
+        (Speaker: observer, Text: "我翻药典发现，带“辛”味的药好像大多是温性的。能不能只看四气，就猜出一味药是不是辛味？"),
+        (Speaker: experimenter, Text: "可以试。把寒、凉、平、温、热写成 −2 到 2 的评分，只问一句：评分有没有超过某个数？超过就猜是辛味。"),
+        (Speaker: observer, Text: "只问一句，能分对多少？会不会漏掉很多辛味药？"),
+        (Speaker: experimenter, Text: "这要用 591 条药典记录来检验。你先拖一拖阈值，造一棵自己的小树。")
+    };
+
+    string FormatScore(double score) =>
+        score.ToString("0.##", CultureInfo.InvariantCulture).Replace('-', '−');
+    string FormatPercent(double value) =>
+        (value * 100).ToString("0.0", CultureInfo.InvariantCulture) + "%";
+
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var defaultPungent = Model.Levels
+        .Where(level => level.Score > Model.DefaultThreshold)
+        .Sum(level => level.Count);
+    var defaultPlain = Model.N - defaultPungent;
+    var defaultPungentWidth = (defaultPungent * 100d / Model.N)
+        .ToString("0.####", CultureInfo.InvariantCulture) + "%";
+    var defaultPlainWidth = (defaultPlain * 100d / Model.N)
+        .ToString("0.####", CultureInfo.InvariantCulture) + "%";
+    var officialAt = ((Model.OfficialThreshold - Model.MinThreshold)
+        / (Model.MaxThreshold - Model.MinThreshold) * 100)
+        .ToString("0.##", CultureInfo.InvariantCulture) + "%";
+    var returnUrl = Context.Request.Path.ToString() + Context.Request.QueryString.ToString();
+}
+
+<section class="dt-lab" aria-labelledby="dt-title"
+         data-dt-evaluate-url="@Url.Action("Evaluate", "DecisionTree")"
+         data-dt-save-url="@Url.Action("SaveRecord", "DecisionTree")"
+         data-dt-authenticated="@(isAuthenticated ? "true" : "false")"
+         data-dt-official-threshold="@Model.OfficialThreshold.ToString(CultureInfo.InvariantCulture)">
+    @Html.AntiForgeryToken()
+
+    <header class="dt-heading">
+        <a class="dt-back" asp-controller="Lab" asp-action="Index">← 返回实验工作台</a>
+        <div class="dt-title-row">
+            <h1 id="dt-title">@ViewData["Title"]</h1>
+            <button class="btn dt-scenario-toggle" type="button" data-fit-scenario-toggle
+                    aria-expanded="false" aria-controls="fit-scenario" hidden>
+                <span class="dt-scenario-toggle-icon" aria-hidden="true"></span>
+                <span data-fit-scenario-toggle-label>情景引入</span>
+            </button>
+        </div>
+        <p>只问药材一个问题——四气评分有没有超过阈值——看一棵只分裂一次的树，能把辛味药材分对多少</p>
+        <p class="dt-subnav">
+            @if (isAuthenticated)
+            {
+                <a asp-action="History">历史记录</a>
+                <span aria-hidden="true">·</span>
+            }
+            <a asp-controller="TreeDepth" asp-action="Index">下一关：多一层会更好吗 →</a>
+        </p>
+    </header>
+
+    @await Component.InvokeAsync("ExperimentActions", new { type = ExperimentType.DecisionTreeSingleFeature })
+
+    <div id="fit-scenario" class="dt-scenario" role="region" aria-label="情景引入" inert>
+        <div class="dt-scenario-clip">
+            <div class="dt-card dt-scenario-panel">
+                <div class="visually-hidden" aria-live="polite" data-fit-scenario-announcement></div>
+                <ol class="dt-scenario-dialogue" aria-label="两位角色的对话" role="list">
+                    @foreach (var turn in dialogue)
+                    {
+                        <li class="dt-scenario-step" data-fit-scenario-turn>
+                            <div class="dt-scenario-message @(turn.Speaker == experimenter ? "dt-scenario-experimenter" : null)">
+                                <img class="dt-scenario-avatar" src="@Url.Content($"~/images/{turn.Speaker.Avatar}")"
+                                     asp-append-version="true" width="512" height="512" alt="" />
+                                <div class="dt-scenario-copy">
+                                    <span class="dt-scenario-speaker" data-fit-scenario-speaker>@turn.Speaker.Name</span>
+                                    <p class="dt-scenario-bubble" data-fit-scenario-text>@turn.Text</p>
+                                </div>
+                            </div>
+                        </li>
+                    }
+                </ol>
+                <div class="dt-scenario-enter-row" data-fit-scenario-finish>
+                    <span class="dt-scenario-progress" aria-hidden="true">
+                        <span></span><span></span><span></span><span></span>
+                    </span>
+                    <button class="btn dt-scenario-enter" type="button" data-fit-scenario-enter>进入实验</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <noscript><p>请启用 JavaScript 以使用辛味药材小树实验。</p></noscript>
+
+    <p class="dt-workspace-instruction">
+        拖动<span class="dt-direction-wide">左侧</span><span class="dt-direction-narrow">上方</span>滑块选一个四气阈值，小树会跟着变；再点「检验这棵树」，看它在 @Model.N 条药典记录上能判对多少。准确率超过基线 @FormatPercent(Model.Baseline) 才算完成。
+    </p>
+
+    <div id="fit-workspace" class="dt-workspace" role="region" aria-label="辛味药材小树实验" tabindex="-1">
+        <section class="dt-card dt-controls" aria-labelledby="dt-controls-title">
+            <h2 id="dt-controls-title">操作台</h2>
+            <p class="dt-summary">@Model.N 条药典记录 · 含辛味 @Model.Positive 条 · 不含辛味 @Model.Negative 条</p>
+
+            <div class="dt-field">
+                <label class="dt-label" for="dt-threshold">四气阈值</label>
+                <output class="dt-output" for="dt-threshold" data-dt-threshold-output>@FormatScore(Model.DefaultThreshold)</output>
+                <span class="dt-badge-official" data-dt-official-badge hidden>算法找到的阈值</span>
+                <input class="dt-range" type="range" id="dt-threshold" data-dt-threshold
+                       name="threshold" min="-2" max="2" step="0.25"
+                       value="@Model.DefaultThreshold.ToString(CultureInfo.InvariantCulture)"
+                       aria-describedby="dt-threshold-desc" />
+                <span id="dt-threshold-desc" class="visually-hidden">范围负 2 到 2，步长 0.25。负 2 是寒，负 1 是凉或微寒，0 是平，0.5 是微温，1 是温，2 是热。算法找到的阈值是 0.25。</span>
+                <div class="dt-scale" aria-hidden="true">
+                    <span class="dt-scale-marker" style="--at: @officialAt">算法找到的阈值 0.25</span>
+                    <span class="dt-ticks"></span>
+                    <span class="dt-scale-label dt-scale-label-start" style="--at: 0%">寒 −2</span>
+                    <span class="dt-scale-label dt-scale-label-alt" style="--at: 25%">凉、微寒 −1</span>
+                    <span class="dt-scale-label" style="--at: 50%">平 0</span>
+                    <span class="dt-scale-label dt-scale-label-alt" style="--at: 62.5%">微温 0.5</span>
+                    <span class="dt-scale-label" style="--at: 75%">温 1</span>
+                    <span class="dt-scale-label dt-scale-label-end dt-scale-label-alt" style="--at: 100%">热 2</span>
+                </div>
+            </div>
+
+            <div class="dt-preview" data-dt-preview>
+                <p class="dt-rule">四气评分 <strong data-dt-rule-gt>&gt; @FormatScore(Model.DefaultThreshold)</strong> → 判为辛味；<strong data-dt-rule-lte>≤ @FormatScore(Model.DefaultThreshold)</strong> → 判为非辛味</p>
+                <ul class="dt-levels">
+                    @foreach (var level in Model.Levels)
+                    {
+                        <li class="dt-level @(level.Score > Model.DefaultThreshold ? "is-pungent" : null)"
+                            data-dt-level="@level.Score.ToString(CultureInfo.InvariantCulture)">@level.Name @FormatScore(level.Score)</li>
+                    }
+                </ul>
+                <div class="dt-flow-bar" aria-hidden="true">
+                    <span class="dt-flow-pungent" data-dt-flow-bar-pungent style="width: @defaultPungentWidth"></span>
+                    <span class="dt-flow-plain" data-dt-flow-bar-plain style="width: @defaultPlainWidth"></span>
+                </div>
+                <p class="dt-flow">判为辛味 <strong data-dt-flow-pungent>@defaultPungent</strong> 条 · 判为非辛味 <strong data-dt-flow-plain>@defaultPlain</strong> 条</p>
+                <p class="dt-hint" data-dt-preview-hint>只有“热”性药能超过这个阈值：判为辛味的只有 @defaultPungent 条，其余 @defaultPlain 条都判成非辛味。</p>
+            </div>
+
+            <div class="dt-result" data-dt-result hidden>
+                <p class="dt-metric-label">你的小树在 @Model.N 条药典记录上的成绩</p>
+                <dl class="dt-metrics">
+                    <div>
+                        <dt>准确率</dt>
+                        <dd><span data-dt-accuracy>—</span></dd>
+                    </div>
+                    <div>
+                        <dt>基线（全判非辛味）</dt>
+                        <dd><span data-dt-baseline>@FormatPercent(Model.Baseline)</span></dd>
+                    </div>
+                    <div>
+                        <dt>比基线</dt>
+                        <dd class="dt-diff" data-dt-diff>—</dd>
+                    </div>
+                </dl>
+                <p class="dt-explanation">判对 <span data-dt-correct>—</span> / @Model.N 条</p>
+
+                <table class="dt-matrix">
+                    <caption>混淆矩阵（行：药典记载，列：小树的判断）</caption>
+                    <thead>
+                        <tr>
+                            <td></td>
+                            <th scope="col">判为辛味</th>
+                            <th scope="col">判为非辛味</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">记载是辛味</th>
+                            <td class="is-right"><span data-dt-tp>—</span><small>判对</small></td>
+                            <td class="is-wrong"><span data-dt-fn>—</span><small>漏判</small></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">记载非辛味</th>
+                            <td class="is-wrong"><span data-dt-fp>—</span><small>误判</small></td>
+                            <td class="is-right"><span data-dt-tn>—</span><small>判对</small></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p class="dt-explanation">漏判 <strong data-dt-miss>—</strong> 条：这些药其实是辛味，却被判成了非辛味。</p>
+                <p class="dt-explanation">误判 <strong data-dt-false-alarm>—</strong> 条：这些药不是辛味，却被判成了辛味。</p>
+                <p class="dt-gate-note" data-dt-gate-note hidden></p>
+                <p class="dt-stale-note" data-dt-stale-note hidden>阈值变了，上面还是上一个阈值的成绩。点「重新检验」更新。</p>
+            </div>
+
+            <div class="dt-actions">
+                <p class="dt-hint" data-dt-guide>选好阈值后点「检验这棵树」。</p>
+                <button class="btn dt-submit" type="button" data-dt-action>检验这棵树</button>
+            </div>
+        </section>
+
+        <section class="dt-completion" aria-labelledby="dt-completion-title" data-dt-completion hidden>
+            <div class="dt-completion-bar">
+                <h2 id="dt-completion-title" class="dt-completion-title">
+                    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="12" r="12" fill="#34d399" />
+                        <path d="m6.5 12 3.6 3.6 7.4-7.4" fill="none" stroke="#fff" stroke-width="2"
+                              stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    实验完成
+                </h2>
+                <div class="dt-completion-actions">
+                    <button class="btn dt-save" type="button" data-dt-save>保存记录</button>
+                    @if (isAuthenticated)
+                    {
+                        <a class="btn dt-secondary" asp-action="History">我的记录</a>
+                    }
+                </div>
+                <p class="dt-save-status" data-dt-save-status aria-live="polite">
+                    <span data-dt-save-message></span>
+                    <a data-dt-login-link asp-controller="Auth" asp-action="Login"
+                       asp-route-returnUrl="@returnUrl" hidden>去登录</a>
+                </p>
+            </div>
+            <div class="dt-card dt-result-wide">
+                <dl class="dt-metrics">
+                    <div>
+                        <dt>准确率</dt>
+                        <dd data-dt-final-accuracy>—</dd>
+                    </div>
+                    <div>
+                        <dt>基线</dt>
+                        <dd data-dt-final-baseline>—</dd>
+                    </div>
+                    <div>
+                        <dt>比基线</dt>
+                        <dd data-dt-final-diff>—</dd>
+                    </div>
+                    <div>
+                        <dt>漏判</dt>
+                        <dd data-dt-final-miss>—</dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
+
+        <figure class="dt-card dt-figure">
+            <div class="dt-figure-heading">
+                <h2>你的小树</h2>
+                <p>阈值一变，两边分到的药材就变。检验之后，叶子上会标出其中真实的辛味和非辛味数量。</p>
+            </div>
+            <svg class="dt-tree" data-dt-tree viewBox="0 0 360 300" role="img" aria-labelledby="dt-tree-title dt-tree-desc">
+                <title id="dt-tree-title">辛味药材小树示意图</title>
+                <desc id="dt-tree-desc" data-dt-tree-desc>四气评分大于 @FormatScore(Model.DefaultThreshold) 判为辛味，共 @defaultPungent 条；其余 @defaultPlain 条判为非辛味。</desc>
+                <path class="dt-tree-branch" d="M180 76 V96 M90 96 H270 M90 96 V120 M270 96 V120" />
+                <text class="dt-tree-branch-label" x="82" y="113" text-anchor="end">否</text>
+                <text class="dt-tree-branch-label" x="278" y="113" text-anchor="start">是</text>
+
+                <rect class="dt-tree-node" x="100" y="12" width="160" height="64" rx="10" />
+                <text class="dt-tree-node-title" x="180" y="37" text-anchor="middle">四气评分</text>
+                <text class="dt-tree-node-rule" x="180" y="59" text-anchor="middle">&gt; <tspan data-dt-tree-threshold>@FormatScore(Model.DefaultThreshold)</tspan> ？</text>
+
+                <rect class="dt-tree-leaf dt-tree-leaf-plain" x="15" y="120" width="150" height="96" rx="10" />
+                <text class="dt-tree-leaf-label" x="90" y="150" text-anchor="middle">判为非辛味</text>
+                <text class="dt-tree-leaf-count" x="90" y="174" text-anchor="middle"><tspan data-dt-tree-count-plain>@defaultPlain</tspan> 条</text>
+                <text class="dt-tree-leaf-mix" x="90" y="196" text-anchor="middle" data-dt-tree-mix-plain></text>
+
+                <rect class="dt-tree-leaf dt-tree-leaf-pungent" x="195" y="120" width="150" height="96" rx="10" />
+                <text class="dt-tree-leaf-label" x="270" y="150" text-anchor="middle">判为辛味</text>
+                <text class="dt-tree-leaf-count" x="270" y="174" text-anchor="middle"><tspan data-dt-tree-count-pungent>@defaultPungent</tspan> 条</text>
+                <text class="dt-tree-leaf-mix" x="270" y="196" text-anchor="middle" data-dt-tree-mix-pungent></text>
+            </svg>
+        </figure>
+
+        <section class="dt-card dt-knowledge" aria-labelledby="dt-knowledge-title" data-dt-knowledge hidden>
+            <div class="dt-knowledge-copy">
+                <h3 id="dt-knowledge-title">准确率要和基线一起看</h3>
+                <p>算法找到的那棵小树只问了一句话：“四气评分是不是大于 0.25？”也就是比“平”更温一些。在 @Model.N 条药典记录上，它判对了 445 条，准确率 75.3%。这个数字要和基线放在一起看：如果不做任何判断，把所有药材都判成非辛味，也能对 62.6%（370 条）。所以这棵树比“什么都不做”多对了 12.7 个百分点。你自己那棵树的成绩会不一样：阈值不同，分到两边的药材就不同。</p>
+                <p>错在哪里，要看混淆矩阵：81 味辛味药被漏判，65 味非辛药被误判成辛味。辛味药的四气评分平均是 +0.36，非辛药是 −0.75，这条规则抓住了“辛味药整体偏温”的大方向；但“辛”并不只由四气决定，所以树给出的是一条近似规则，不是绝对真理。</p>
+                <p>把阈值调低，漏判会减少，误判会增多；把阈值调高则相反。阈值放在哪里，其实是在两种错误之间做取舍。这里识别的只是药典记载的“五味”属性，与功效无关。</p>
+            </div>
+            @await Html.PartialAsync("_ExperimentResource")
+        </section>
+    </div>
+
+    <details class="dt-card dt-sources">
+        <summary>样本与来源（@Model.N 条）</summary>
+        <p>@Model.Scope</p>
+
+        <div class="dt-filter" role="group" aria-label="按结果筛选">
+            <button class="dt-filter-button" type="button" data-dt-filter="all" aria-pressed="true">全部 @Model.N</button>
+            <button class="dt-filter-button" type="button" data-dt-filter="pungent" aria-pressed="false">辛味 @Model.Positive</button>
+            <button class="dt-filter-button" type="button" data-dt-filter="plain" aria-pressed="false">非辛味 @Model.Negative</button>
+            <button class="dt-filter-button" type="button" data-dt-filter="hit" aria-pressed="false">判对</button>
+            <button class="dt-filter-button" type="button" data-dt-filter="miss" aria-pressed="false">漏判</button>
+            <button class="dt-filter-button" type="button" data-dt-filter="false" aria-pressed="false">误判</button>
+        </div>
+
+        <div class="dt-table-wrap" tabindex="0" role="region" aria-label="药典样本表">
+            <table class="dt-table">
+                <caption class="visually-hidden">药典样本，含四气、辛味标签、当前阈值下的判断与对错</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">药典条目</th>
+                        <th scope="col">四气</th>
+                        <th scope="col">四气评分</th>
+                        <th scope="col">药典记载的辛味</th>
+                        <th scope="col">这棵树的判断</th>
+                        <th scope="col">判对了吗</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < Model.Samples.Count; i++)
+                    {
+                        var sample = Model.Samples[i];
+                        var predicted = sample.QiScore > Model.DefaultThreshold;
+                        var verdict = predicted == sample.IsPungent
+                            ? "对"
+                            : sample.IsPungent ? "漏判" : "误判";
+                        <tr data-dt-row
+                            data-qi="@sample.QiScore.ToString(CultureInfo.InvariantCulture)"
+                            data-pungent="@(sample.IsPungent ? "1" : "0")"
+                            hidden="@(i >= 40 ? "hidden" : null)">
+                            <th scope="row"><a href="@sample.SourceUrl" target="_blank" rel="noopener noreferrer">@sample.Name</a></th>
+                            <td>@sample.QiName</td>
+                            <td>@FormatScore(sample.QiScore)</td>
+                            <td>
+                                <span class="dt-badge @(sample.IsPungent ? "dt-badge-pungent" : "dt-badge-plain")">@(sample.IsPungent ? "辛" : "非辛")</span>
+                            </td>
+                            <td data-dt-cell-pred>@(predicted ? "辛味" : "非辛味")</td>
+                            <td class="dt-verdict" data-verdict="@verdict" data-dt-cell-verdict>@verdict</td>
+                        </tr>
+                    }
+                    <tr class="dt-table-empty" data-dt-table-empty hidden>
+                        <td colspan="6">没有符合条件的药材。</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="dt-table-status" data-dt-table-status aria-live="polite">显示 40 条，共 @Model.N 条符合条件。</p>
+        <button class="btn dt-secondary dt-table-more" type="button" data-dt-table-more>展开全部 @Model.N 条</button>
+
+        <p>
+            <a href="https://ydz.chp.org.cn/#/database?bookId=1" target="_blank" rel="noopener noreferrer">国家药典委员会 · 2020 年版在线数据库</a>
+        </p>
+        <p>本实验统计的是《中国药典》2020 年版一部记载的性味属性，只用于讲解分类方法，不涉及功效，也不构成用药参考。</p>
+    </details>
+
+    <div class="visually-hidden" aria-live="polite" aria-atomic="true" data-dt-announcement></div>
+
+    <div class="dt-toast-region" role="status" aria-live="polite" aria-atomic="true">
+        <div class="toast dt-toast" data-dt-toast>
+            <div class="toast-body">
+                <strong data-dt-toast-title></strong>
+                <p data-dt-toast-detail hidden></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script id="dt-level-counts" type="application/json">@Json.Serialize(Model.Levels.Select(level => new { score = level.Score, count = level.Count }))</script>
+    <script src="~/js/linear-fit-scenario.js" asp-append-version="true" defer></script>
+    <script src="~/js/decision-tree.js" asp-append-version="true" defer></script>
+}

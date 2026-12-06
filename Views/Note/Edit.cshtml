@@ -1,0 +1,32 @@
+@model NoteFormViewModel
+
+@{
+    ViewData["Title"] = "编辑笔记";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack account-narrow">
+    <a class="account-back" asp-action="Details" asp-route-id="@Model.Id">← 返回笔记</a>
+
+    <header class="community-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>改完保存后，会回到这篇笔记的详情页。</p>
+    </header>
+
+    <form method="post" asp-action="Edit" asp-route-id="@Model.Id" class="account-card account-form">
+        <partial name="_Form" model="Model" />
+
+        <div class="account-form-actions">
+            <button class="btn account-primary" type="submit">保存修改</button>
+            <a class="btn account-secondary" asp-action="Details" asp-route-id="@Model.Id">取消</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,46 @@
+@model DiscussionRecentViewModel
+
+@{
+    ViewData["Title"] = "最新讨论";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack account-narrow">
+    <a class="account-back" asp-action="Index">← 返回讨论区</a>
+
+    <header class="community-heading">
+        <h1>最新讨论</h1>
+        <p>全站最近 30 条评论，按发表时间倒序排列。</p>
+    </header>
+
+    @if (TempData["CommentFlash"] is string flash)
+    {
+        <p class="account-flash" role="status">@flash</p>
+    }
+
+    @if (Model.Comments.Count == 0)
+    {
+        <div class="community-empty">
+            <p class="community-empty-title">还没有讨论</p>
+            <p>去某个实验的讨论页写下第一条观察。</p>
+            <a class="btn account-primary" asp-action="Index">看看四个实验</a>
+        </div>
+    }
+    else
+    {
+        <ul class="community-list">
+            @foreach (var comment in Model.Comments)
+            {
+                <partial name="_CommentItem" model="comment" />
+            }
+        </ul>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/discussion.js" asp-append-version="true" defer></script>
+}

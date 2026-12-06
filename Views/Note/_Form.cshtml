@@ -1,0 +1,49 @@
+@model NoteFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="account-validation" role="alert"></div>
+
+<div class="account-form-grid">
+    <div class="account-field">
+        <label asp-for="ExperimentId"></label>
+        <select asp-for="ExperimentId" class="form-select">
+            <option value="0">请选择实验</option>
+            @foreach (var experiment in Model.Experiments)
+            {
+                <option value="@experiment.Id">@experiment.Title</option>
+            }
+        </select>
+        <span asp-validation-for="ExperimentId" class="account-error"></span>
+    </div>
+
+    <div class="account-field">
+        <label asp-for="Visibility"></label>
+        <select asp-for="Visibility" class="form-select">
+            <option value="@NoteVisibility.Public">公开（所有人可读）</option>
+            <option value="@NoteVisibility.Private">私有（仅自己和管理员可读）</option>
+        </select>
+        <p class="account-hint">之后可以随时改成另一种可见性。</p>
+        <span asp-validation-for="Visibility" class="account-error"></span>
+    </div>
+
+    <div class="account-field account-field-wide">
+        <label asp-for="Title"></label>
+        <input asp-for="Title" class="form-control" maxlength="100"
+               placeholder="例如：调整阈值时我注意到的三件事" />
+        <span asp-validation-for="Title" class="account-error"></span>
+    </div>
+
+    <div class="account-field account-field-wide">
+        <label asp-for="Summary"></label>
+        <textarea asp-for="Summary" class="form-control" rows="2" maxlength="300"
+                  placeholder="一两句话说明这篇笔记讲什么，会显示在列表里"></textarea>
+        <span asp-validation-for="Summary" class="account-error"></span>
+    </div>
+
+    <div class="account-field account-field-wide">
+        <label asp-for="Body"></label>
+        <textarea asp-for="Body" class="form-control" rows="12" maxlength="8000"
+                  placeholder="记录你做了什么、结果如何、下次想再试什么"></textarea>
+        <p class="account-hint">纯文本保存，换行会在详情页保留；不解析 Markdown。</p>
+        <span asp-validation-for="Body" class="account-error"></span>
+    </div>
+</div>

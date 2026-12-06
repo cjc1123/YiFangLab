@@ -1,0 +1,110 @@
+@model CommentView
+@{
+    var deleteReturnUrl = (Context.Request.Path.Value ?? string.Empty) + (Context.Request.QueryString.Value ?? string.Empty);
+}
+
+<li class="community-item" id="comment-@Model.Id" data-comment-item data-comment-id="@Model.Id">
+    <div class="community-item-head">
+        <span class="community-author">
+            <img class="community-avatar" src="@Model.AvatarUrl" width="32" height="32" alt="" loading="lazy" />
+            <span class="community-author-name">@Model.AuthorName</span>
+        </span>
+        @if (Model.ParentId is not null)
+        {
+            <span class="community-badge">回复</span>
+        }
+        @if (Model.EditedAt is not null)
+        {
+            <span class="community-badge is-warn">已编辑</span>
+        }
+        <span class="community-item-meta">
+            @if (Model.ShowExperimentLink)
+            {
+                <a asp-controller="Discussion" asp-action="Experiment" asp-route-id="@Model.ExperimentId">@Model.ExperimentTitle</a>
+            }
+            <time datetime="@Model.CreatedAt.ToString("O")">@Model.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+        </span>
+    </div>
+
+    <p class="community-item-body">@Model.Body</p>
+
+    <div class="community-actions">
+        @if (Model.AllowReply)
+        {
+            <button class="community-link-button" type="button" data-reply-toggle
+                    aria-expanded="false" aria-controls="reply-form-@Model.Id">回复</button>
+        }
+        @if (Model.CanEdit)
+        {
+            <a asp-controller="Comment" asp-action="Edit" asp-route-id="@Model.Id">编辑</a>
+        }
+        @if (Model.CanDelete)
+        {
+            <form method="post" asp-controller="Comment" asp-action="Delete" asp-route-id="@Model.Id">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@deleteReturnUrl" />
+                <button class="community-link-button" type="submit" data-delete-submit>删除</button>
+            </form>
+        }
+    </div>
+
+    @if (Model.Replies.Count > 0)
+    {
+        <ul class="community-item-replies" data-reply-list aria-label="对 @Model.AuthorName 的回复">
+            @foreach (var reply in Model.Replies)
+            {
+                <li id="comment-@reply.Id" data-comment-item data-comment-id="@reply.Id">
+                    <div class="community-item-head">
+                        <span class="community-author">
+                            <img class="community-avatar" src="@reply.AvatarUrl" width="32" height="32" alt="" loading="lazy" />
+                            <span class="community-author-name">@reply.AuthorName</span>
+                        </span>
+                        @if (reply.EditedAt is not null)
+                        {
+                            <span class="community-badge is-warn">已编辑</span>
+                        }
+                        <span class="community-item-meta">
+                            <time datetime="@reply.CreatedAt.ToString("O")">@reply.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                        </span>
+                    </div>
+                    <p class="community-item-body">@reply.Body</p>
+                    @if (reply.CanEdit || reply.CanDelete)
+                    {
+                        <div class="community-actions">
+                            @if (reply.CanEdit)
+                            {
+                                <a asp-controller="Comment" asp-action="Edit" asp-route-id="@reply.Id">编辑</a>
+                            }
+                            @if (reply.CanDelete)
+                            {
+                                <form method="post" asp-controller="Comment" asp-action="Delete" asp-route-id="@reply.Id">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="returnUrl" value="@deleteReturnUrl" />
+                                    <button class="community-link-button" type="submit" data-delete-submit>删除</button>
+                                </form>
+                            }
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+    }
+
+    @if (Model.AllowReply)
+    {
+        <form class="community-composer account-form" method="post" asp-controller="Comment" asp-action="Reply"
+              id="reply-form-@Model.Id" data-reply-form data-parent-id="@Model.Id" hidden>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="parentId" value="@Model.Id" />
+            <div class="account-field">
+                <label for="reply-body-@Model.Id">回复 @Model.AuthorName</label>
+                <textarea class="form-control" id="reply-body-@Model.Id" name="body" rows="3" maxlength="2000"
+                          placeholder="就事论事地聊聊方法或数据观察。"></textarea>
+            </div>
+            <div class="account-form-actions">
+                <button class="btn account-primary" type="submit">发表回复</button>
+                <button class="btn account-secondary" type="button" data-reply-cancel>取消</button>
+            </div>
+        </form>
+    }
+</li>

@@ -1,0 +1,32 @@
+@model NoteFormViewModel
+
+@{
+    ViewData["Title"] = "写笔记";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack account-narrow">
+    <a class="account-back" asp-action="Index">← 返回笔记列表</a>
+
+    <header class="community-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>选一个实验，写下你做了什么、结果如何、下次想再试什么。</p>
+    </header>
+
+    <form method="post" asp-action="Create" class="account-card account-form">
+        <partial name="_Form" model="Model" />
+
+        <div class="account-form-actions">
+            <button class="btn account-primary" type="submit">保存笔记</button>
+            <a class="btn account-secondary" asp-action="Index">取消</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,130 @@
+@model NoteDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack account-narrow">
+    <a class="account-back" asp-action="Index">← 返回笔记列表</a>
+
+    <header class="community-heading">
+        <h1>@Model.Title</h1>
+        <p>@Model.Summary</p>
+    </header>
+
+    @if (TempData["NoteFlash"] is string flash)
+    {
+        <p class="account-flash" role="status">@flash</p>
+    }
+
+    <section class="community-card" aria-label="笔记信息">
+        <div class="community-item-head">
+            <span class="community-author">
+                @if (Model.HasAvatar)
+                {
+                    <img class="community-avatar" src="@Url.Action("Avatar", "Profile", new { id = Model.AuthorId })"
+                         width="32" height="32" alt="" />
+                }
+                else
+                {
+                    <img class="community-avatar" src="~/images/yifang-default-user-avatar.png"
+                         width="32" height="32" alt="" asp-append-version="true" />
+                }
+                <span class="community-author-name">@Model.AuthorName</span>
+            </span>
+            @if (Model.Visibility == NoteVisibility.Private)
+            {
+                <span class="community-badge is-muted">私有</span>
+            }
+            @if (Model.Status == ContentStatus.Hidden)
+            {
+                <span class="community-badge is-warn">已隐藏</span>
+            }
+            <span class="community-item-meta">
+                <span>更新于 <time datetime="@Model.UpdatedAt.ToString("O")">@Model.UpdatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time></span>
+            </span>
+        </div>
+
+        <dl class="community-facts">
+            <div>
+                <dt>所属实验</dt>
+                <dd><a href="@Model.ExperimentUrl">@Model.ExperimentTitle</a></dd>
+            </div>
+            <div>
+                <dt>可见性</dt>
+                <dd>@(Model.Visibility == NoteVisibility.Public ? "公开，所有人可读" : "私有，仅作者和管理员可读")</dd>
+            </div>
+            <div>
+                <dt>创建时间</dt>
+                <dd><time datetime="@Model.CreatedAt.ToString("O")">@Model.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time></dd>
+            </div>
+            <div>
+                <dt>最后更新</dt>
+                <dd><time datetime="@Model.UpdatedAt.ToString("O")">@Model.UpdatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time></dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="community-card" aria-labelledby="note-body-title">
+        <h2 id="note-body-title">笔记正文</h2>
+        <p class="community-text">@Model.Body</p>
+    </section>
+
+    @if (Model.CanEdit || Model.CanDelete)
+    {
+        <div class="community-actions">
+            @if (Model.CanEdit)
+            {
+                <a class="btn account-secondary" asp-action="Edit" asp-route-id="@Model.Id">编辑笔记</a>
+            }
+            @if (Model.CanDelete)
+            {
+                <form method="post" asp-action="Delete" asp-route-id="@Model.Id" data-confirm-delete>
+                    <button type="submit" class="community-link-button is-danger" data-confirm-label="确认删除">删除笔记</button>
+                </form>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            'use strict';
+
+            document.querySelectorAll('[data-confirm-delete]').forEach(function (form) {
+                var button = form.querySelector('button[type="submit"]');
+                if (!button) {
+                    return;
+                }
+
+                var originalLabel = button.textContent;
+                var armed = false;
+                var timer = 0;
+
+                form.addEventListener('submit', function (event) {
+                    if (armed) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    armed = true;
+                    button.textContent = button.dataset.confirmLabel || '确认删除';
+                    button.classList.add('is-danger');
+
+                    window.clearTimeout(timer);
+                    timer = window.setTimeout(function () {
+                        armed = false;
+                        button.textContent = originalLabel;
+                        button.classList.remove('is-danger');
+                    }, 5000);
+                });
+            });
+        })();
+    </script>
+}

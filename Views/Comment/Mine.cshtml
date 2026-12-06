@@ -1,0 +1,70 @@
+@model CommentMineViewModel
+
+@{
+    ViewData["Title"] = "我的评论";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack account-narrow">
+    <header class="community-heading">
+        <h1>我的评论</h1>
+        <p>你在各实验讨论区发表的评论都集中在这里，可以继续编辑或删除。</p>
+    </header>
+
+    @if (TempData["CommentFlash"] is string flash)
+    {
+        <p class="account-flash" role="status">@flash</p>
+    }
+
+    <div class="community-toolbar">
+        <ul class="community-chips" aria-label="按实验筛选评论">
+            <li>
+                <a class="community-chip" asp-action="Mine"
+                   aria-current="@(Model.SelectedExperimentId is null ? "page" : null)">全部</a>
+            </li>
+            @foreach (var experiment in Model.Experiments)
+            {
+                <li>
+                    <a class="community-chip" asp-action="Mine" asp-route-experimentId="@experiment.Id"
+                       aria-current="@(Model.SelectedExperimentId == experiment.Id ? "page" : null)">@experiment.Title</a>
+                </li>
+            }
+        </ul>
+        <span class="community-toolbar-end">共 @Model.Comments.Count 条</span>
+    </div>
+
+    @if (Model.Comments.Count == 0)
+    {
+        <div class="community-empty">
+            @if (Model.SelectedExperimentId is not null)
+            {
+                <p class="community-empty-title">这个实验下还没有你的评论</p>
+                <p>换个实验看看，或者去讨论区写一条。</p>
+                <a class="btn account-secondary" asp-action="Mine">查看全部评论</a>
+            }
+            else
+            {
+                <p class="community-empty-title">还没有发表过评论</p>
+                <p>去讨论区看看别人的做法，也说说你的观察。</p>
+                <a class="btn account-primary" asp-controller="Discussion" asp-action="Index">去讨论区</a>
+            }
+        </div>
+    }
+    else
+    {
+        <ul class="community-list">
+            @foreach (var comment in Model.Comments)
+            {
+                <partial name="~/Views/Discussion/_CommentItem.cshtml" model="comment" />
+            }
+        </ul>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/discussion.js" asp-append-version="true" defer></script>
+}

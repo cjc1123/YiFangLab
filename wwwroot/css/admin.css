@@ -1,4 +1,9 @@
-/* 管理后台基础组件：统计卡、面板与工具条。具体模块页面可在自己的 CSS 中扩展。 */
+/* 管理后台通用组件：页头、统计卡、面板、筛选条、数据表、徽章、空状态、危险操作。
+   页面根元素写 <div class="account-page admin-page admin-stack">；
+   常规按钮与表单沿用 account.css，这里只补后台特有的部分（危险按钮、行内小按钮、数据表等）。
+   只放跨页面通用的组件；某一页独有的样式写进该页自己的 CSS，类名用 ui- 前缀（见 .zcode/workflow/UI-SPEC.md）。 */
+
+/* ---------- 页面根与令牌 ---------- */
 .admin-page {
     --admin-ink: #18312c;
     --admin-muted: #51645d;
@@ -6,9 +11,22 @@
     --admin-green: #126046;
     --admin-green-dark: #0c4935;
     --admin-soft: #edf7f3;
+    --admin-danger: #a12d2d;
     color: var(--admin-ink);
 }
 
+/* 页面内链接统一用主绿，覆盖 Bootstrap 默认蓝；按钮、筛选标签、统计卡有自己的颜色。 */
+:where(.admin-page) a:not(.btn, .admin-chip, .admin-stat, .account-stat) {
+    color: var(--admin-green, #126046);
+    text-underline-offset: .2em;
+}
+
+:where(.admin-page) a:focus-visible {
+    outline: .1875rem solid #258cfb;
+    outline-offset: .125rem;
+}
+
+/* ---------- 页头与纵向节奏 ---------- */
 .admin-heading {
     margin-bottom: 1.25rem;
 }
@@ -21,10 +39,24 @@
 
 .admin-heading p {
     margin: 0;
-    color: var(--admin-muted);
+    color: var(--admin-muted, #51645d);
     line-height: 1.6;
 }
 
+/* 页面主体：区块直接排在 admin-stack 里，间距统一 1rem，区块自己不带上下外边距。
+   stack 通常就是页面根元素本身，也可以嵌在根元素里面。 */
+.admin-stack {
+    display: grid;
+    gap: 1rem;
+}
+
+.admin-page.admin-stack > *,
+.admin-page .admin-stack > * {
+    min-width: 0;
+    margin-block: 0;
+}
+
+/* ---------- 统计卡 ---------- */
 .admin-stats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
@@ -35,8 +67,9 @@
 .admin-stat {
     display: grid;
     gap: .15rem;
+    min-width: 0;
     padding: 1rem 1.15rem;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--admin-border, #dce7e1);
     border-radius: .8125rem;
     background-color: #fff;
     color: inherit;
@@ -46,8 +79,8 @@
 
 a.admin-stat:hover,
 a.admin-stat:focus-visible {
-    border-color: var(--admin-green);
-    background-color: var(--admin-soft);
+    border-color: var(--admin-green, #126046);
+    background-color: var(--admin-soft, #edf7f3);
     color: inherit;
 }
 
@@ -61,19 +94,34 @@ a.admin-stat:focus-visible {
     font-weight: 750;
     font-variant-numeric: tabular-nums;
     line-height: 1.2;
+    overflow-wrap: anywhere;
 }
 
 .admin-stat-label {
-    color: var(--admin-muted);
+    color: var(--admin-muted, #51645d);
     font-size: .9rem;
 }
 
+/* ---------- 面板 ---------- */
 .admin-panel {
     margin-bottom: 1rem;
     padding: clamp(1.1rem, 2.5vw, 1.75rem);
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--admin-border, #dce7e1);
     border-radius: .8125rem;
     background-color: #fff;
+}
+
+/* 危险操作区：停用账号、撤回发布等不可逆或影响他人的操作放在这里。 */
+.admin-panel.is-danger {
+    border-color: #e6c0c0;
+    background-color: #fdf6f6;
+}
+
+/* 面板里直接写的首个标题按区块标题处理，避免落到 Bootstrap 的大字号默认值。 */
+.admin-panel > :is(h2, h3):first-child {
+    margin-bottom: .75rem;
+    font-size: 1.2rem;
+    font-weight: 700;
 }
 
 .admin-panel-head {
@@ -91,11 +139,13 @@ a.admin-stat:focus-visible {
     font-weight: 700;
 }
 
-.admin-panel-head a {
-    color: var(--admin-green);
+/* 标题右侧放文字链接或计数；按钮（a.btn）保持自己的配色。 */
+.admin-panel-head a:not(.btn) {
+    color: var(--admin-green, #126046);
     text-underline-offset: .2em;
 }
 
+/* ---------- 筛选条 ---------- */
 .admin-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -104,9 +154,424 @@ a.admin-stat:focus-visible {
     margin-bottom: 1rem;
 }
 
+.admin-toolbar-end {
+    margin-inline-start: auto;
+    color: var(--admin-muted, #51645d);
+    font-size: .9rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-toolbar > .form-select {
+    width: auto;
+    min-width: 9rem;
+    max-width: 100%;
+    min-height: 44px;
+}
+
+/* 搜索框：输入框与按钮同宽一行，窄屏也不挤成两行；宽度有上限，不和后面的筛选项抢位置。 */
+.admin-search {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 1 1 16rem;
+    max-width: 28rem;
+    gap: .5rem;
+    min-width: 0;
+}
+
+.admin-search .form-control,
+.admin-search .form-select {
+    flex: 1 1 8rem;
+    min-width: 0;
+    min-height: 44px;
+}
+
+.admin-search .btn {
+    flex: none;
+}
+
+.admin-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem .5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    min-height: 2.25rem;
+    padding: .3rem .85rem;
+    border: 1px solid var(--admin-border, #dce7e1);
+    border-radius: 999px;
+    background-color: #fff;
+    color: var(--admin-muted, #51645d);
+    font-size: .925rem;
+    font-weight: 650;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out;
+}
+
+.admin-chip:hover {
+    border-color: var(--admin-green, #126046);
+    background-color: var(--admin-soft, #edf7f3);
+    color: var(--admin-green, #126046);
+}
+
+.admin-chip[aria-current="page"],
+.admin-chip[aria-pressed="true"],
+.admin-chip.is-active {
+    border-color: var(--admin-green, #126046);
+    background-color: var(--admin-green, #126046);
+    color: #fff;
+}
+
+/* ---------- 徽章 ---------- */
+.admin-badge {
+    display: inline-block;
+    padding: .1rem .5rem;
+    border-radius: 999px;
+    background-color: var(--admin-soft, #edf7f3);
+    color: var(--admin-green, #126046);
+    font-size: .8rem;
+    font-weight: 650;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.admin-badge.is-info {
+    background-color: #e8effc;
+    color: #284779;
+}
+
+.admin-badge.is-warn {
+    background-color: #fff6e5;
+    color: #79521b;
+}
+
+.admin-badge.is-danger {
+    background-color: #fbeded;
+    color: var(--admin-danger, #a12d2d);
+}
+
+.admin-badge.is-muted {
+    background-color: #eef2f0;
+    color: var(--admin-muted, #51645d);
+}
+
+/* ---------- 数据表 ---------- */
+.admin-table-wrap {
+    min-width: 0;
+    overflow-x: auto;
+    border: 1px solid var(--admin-border, #dce7e1);
+    border-radius: .5rem;
+    background-color: #fff;
+}
+
+.admin-table {
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: .55rem .75rem;
+    border-bottom: 1px solid var(--admin-border, #dce7e1);
+    text-align: start;
+    vertical-align: middle;
+}
+
+.admin-table th {
+    background-color: var(--admin-soft, #edf7f3);
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+/* 长文本在单元格内换行；单词和账号名不在中间断开，放不下时由包装层横向滚动（窄屏仍然可读）。 */
+.admin-table td {
+    overflow-wrap: break-word;
+}
+
+.admin-table time,
+.admin-table .admin-table-num {
+    white-space: nowrap;
+}
+
+.admin-table .admin-table-num {
+    text-align: end;
+}
+
+.admin-table .admin-table-actions {
+    text-align: end;
+    white-space: nowrap;
+}
+
+.admin-table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+@media (hover: hover) {
+
+    .admin-table tbody tr:hover {
+        background-color: #f7faf9;
+    }
+}
+
+/* ---------- 按钮 ---------- */
+/* 表格操作列里的按钮：比常规按钮矮，行高更紧凑。 */
+.btn.admin-row-button {
+    min-height: 2.25rem;
+    padding-block: .25rem;
+    font-size: .925rem;
+}
+
+/* 危险按钮：与 account-primary 同高同字重，默认红字白底，悬停时填充实红。 */
+.admin-danger {
+    min-height: 44px;
+    font-weight: 650;
+    --bs-btn-color: var(--admin-danger, #a12d2d);
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: #d9a8a8;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #a12d2d;
+    --bs-btn-hover-border-color: #a12d2d;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #8a2424;
+    --bs-btn-active-border-color: #8a2424;
+}
+
+.admin-chip:focus-visible,
+.admin-danger:focus-visible {
+    outline: .1875rem solid #258cfb;
+    outline-offset: .125rem;
+}
+
+/* ---------- 提示块 ---------- */
+.admin-callout {
+    margin: 0 0 1rem;
+    padding: .7rem .9rem;
+    border: 1px solid var(--admin-border, #dce7e1);
+    border-radius: .5rem;
+    background-color: #f7faf9;
+    color: var(--admin-muted, #51645d);
+    line-height: 1.6;
+}
+
+.admin-callout.is-success {
+    border-color: #d4e8df;
+    background-color: var(--admin-soft, #edf7f3);
+    color: var(--admin-green, #126046);
+}
+
+.admin-callout.is-warn {
+    border-color: #ecd6ac;
+    background-color: #fff6e5;
+    color: #79521b;
+}
+
+.admin-callout.is-danger {
+    border-color: #e6c0c0;
+    background-color: #fdf6f6;
+    color: var(--admin-danger, #a12d2d);
+}
+
+/* ---------- 空状态 ---------- */
+/* 虚线比同样颜色的实线更淡，所以比卡片边框深一档。 */
+.admin-empty {
+    padding: 1.75rem 1.15rem;
+    border: 1px dashed #b7cbc2;
+    border-radius: .8125rem;
+    background-color: #fff;
+    color: var(--admin-muted, #51645d);
+    text-align: center;
+    line-height: 1.65;
+}
+
+.admin-empty-title {
+    margin-bottom: .35rem;
+    color: var(--admin-ink, #18312c);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.admin-empty p {
+    margin: 0 0 .75rem;
+}
+
+.admin-empty p:last-child {
+    margin-bottom: 0;
+}
+
+/* 空状态里的按钮（a.btn）保持自己的配色，只有文字链接用主绿。 */
+.admin-empty a:not(.btn) {
+    color: var(--admin-green, #126046);
+    text-underline-offset: .2em;
+}
+
+/* ---------- 列表、键值与代码 ---------- */
+.admin-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-list > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .35rem 1rem;
+    min-width: 0;
+    padding: .65rem 0;
+    border-bottom: 1px solid var(--admin-border, #dce7e1);
+}
+
+.admin-list > li:first-child {
+    padding-top: 0;
+}
+
+.admin-list > li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.admin-list-title {
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.admin-list-meta {
+    color: var(--admin-muted, #51645d);
+    font-size: .9rem;
+    overflow-wrap: anywhere;
+}
+
+.admin-list time {
+    margin-inline-start: auto;
+    color: var(--admin-muted, #51645d);
+    font-size: .875rem;
+    white-space: nowrap;
+}
+
+.admin-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem 1.5rem;
+    margin: 0;
+}
+
+.admin-facts > div {
+    display: grid;
+    gap: .1rem;
+    min-width: 0;
+}
+
+.admin-facts dt {
+    color: var(--admin-muted, #51645d);
+    font-size: .875rem;
+}
+
+.admin-facts dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+/* 审计详情等等宽内容只能在这里横向滚动，不能撑宽页面。 */
+.admin-code {
+    max-width: 100%;
+    margin: 0;
+    padding: .75rem .9rem;
+    border: 1px solid var(--admin-border, #dce7e1);
+    border-radius: .5rem;
+    background-color: #f7faf9;
+    color: var(--admin-ink, #18312c);
+    font-size: .875rem;
+    line-height: 1.55;
+    white-space: pre;
+    overflow-x: auto;
+}
+
+/* ---------- 分页 ---------- */
+.admin-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem;
+    margin-top: 1rem;
+}
+
 .admin-hint {
     margin: 0;
-    color: var(--admin-muted);
+    color: var(--admin-muted, #51645d);
     font-size: .875rem;
     line-height: 1.6;
+}
+
+/* 说明文字后面的按钮留出间距。 */
+.admin-hint + .btn {
+    margin-top: .75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .admin-stat,
+    .admin-chip {
+        transition: none;
+    }
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 575.98px) {
+
+    .admin-empty {
+        padding: 1.25rem 1rem;
+    }
+
+    .admin-chip {
+        min-height: 2.5rem;
+    }
+
+    .admin-toolbar-end {
+        flex-basis: 100%;
+        margin-inline-start: 0;
+    }
+
+    /* 窄屏收紧单元格内边距，并让操作列的按钮换行。 */
+    .admin-table th,
+    .admin-table td {
+        padding: .45rem .55rem;
+    }
+
+    .admin-table .admin-table-actions {
+        text-align: start;
+        white-space: normal;
+    }
+
+    /* 五列以上的表在窄屏放不下：包装层下方给一句横向固定在左侧的滑动提示（触屏没有滚动条）。 */
+    .admin-table-wrap:has(.admin-table th:nth-child(5))::after {
+        content: "表格可以左右滑动查看";
+        position: sticky;
+        left: 0;
+        display: block;
+        width: max-content;
+        padding: .45rem .75rem;
+        color: var(--admin-muted, #51645d);
+        font-size: .8rem;
+    }
+
+    .admin-list time {
+        margin-inline-start: 0;
+    }
+}
+
+@media (max-width: 479.98px) {
+
+    .admin-facts {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

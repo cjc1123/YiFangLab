@@ -1,0 +1,69 @@
+@model IReadOnlyList<DecisionTreeRecordRow>
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "辛味药材小树记录";
+
+    string FormatScore(double score) =>
+        score.ToString("0.##", CultureInfo.InvariantCulture).Replace('-', '−');
+    string FormatPercent(double value) =>
+        (value * 100).ToString("0.0", CultureInfo.InvariantCulture) + "%";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+}
+
+<div class="account-page account-narrow">
+    <a class="account-back" asp-action="Index">← 回到实验三</a>
+
+    <header class="account-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>每次保存的阈值和检验结果会显示在这里，最多最近 50 条。</p>
+    </header>
+
+    @if (Model.Count == 0)
+    {
+        <section class="account-card account-empty-card">
+            <p class="account-empty">实验三还没有保存过记录。回到实验页拖动阈值、检验并保存，记录就会出现在这里。</p>
+            <a class="btn account-primary" asp-action="Index">回到实验三</a>
+        </section>
+    }
+    else
+    {
+        <div class="account-table-wrap">
+            <table class="account-table">
+                <thead>
+                    <tr>
+                        <th scope="col">时间</th>
+                        <th scope="col">四气阈值</th>
+                        <th scope="col">准确率</th>
+                        <th scope="col">基线</th>
+                        <th scope="col">判对</th>
+                        <th scope="col">漏判</th>
+                        <th scope="col">误判</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model)
+                    {
+                        var parameters = row.Parameters;
+                        var result = row.Result;
+                        <tr>
+                            <td>
+                                <time datetime="@row.CreatedAt.ToString("O")">@row.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                            </td>
+                            <td>@(parameters is null ? "—" : FormatScore(parameters.Threshold))</td>
+                            <td>@(result is null ? "—" : FormatPercent(result.Accuracy))</td>
+                            <td>@(result is null ? "—" : FormatPercent(result.Baseline))</td>
+                            <td>@(result is null ? "—" : (result.Tp + result.Tn).ToString(CultureInfo.InvariantCulture))</td>
+                            <td>@(result is null ? "—" : result.Fn.ToString(CultureInfo.InvariantCulture))</td>
+                            <td>@(result is null ? "—" : result.Fp.ToString(CultureInfo.InvariantCulture))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="account-hint">判对 = 混淆矩阵对角线上两格之和；漏判是辛味药被判成非辛味，误判是非辛药被判成辛味。</p>
+    }
+</div>

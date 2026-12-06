@@ -1,0 +1,420 @@
+@model TreeDepthIndexViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "多一层会更好吗";
+
+    string Pct(double value) =>
+        (value * 100).ToString("F1", CultureInfo.InvariantCulture) + "%";
+    string Dose(double value) =>
+        value.ToString("0.##", CultureInfo.InvariantCulture);
+    string Score(double value) => value switch
+    {
+        -2 => "−2",
+        -1 => "−1",
+        0 => "0",
+        0.5 => "0.5",
+        1 => "1",
+        2 => "2",
+        _ => value.ToString("0.##", CultureInfo.InvariantCulture)
+    };
+
+    var observer = (Name: "小芳", Avatar: "yifang-botanical-observer-avatar.png");
+    var experimenter = (Name: "小智", Avatar: "yifang-data-experimenter-avatar.png");
+    var dialogue = new[]
+    {
+        (Speaker: observer, Text: "刚才那棵树漏掉了 81 味辛味药，它们全被归到了“非辛味”那片叶子里。能不能再问一个问题，把它们捞回来？"),
+        (Speaker: experimenter, Text: "可以试。药典每味药都记了用量，我们就在那片叶子上再分一次：剂量上限不超过多少克，就改判成辛味。"),
+        (Speaker: observer, Text: "多问一句，准确率会更高吗？"),
+        (Speaker: experimenter, Text: "不一定，树不是越深越好。你来加一层，再和刚才的一层比一比。")
+    };
+
+    var authenticated = User.Identity?.IsAuthenticated == true;
+    var rightCount = Model.SingleConfusion.Tp + Model.SingleConfusion.Fp;
+    var defaultLowCount = Model.LeftBranchUppers.Count(upper => upper <= Model.DefaultDose);
+    var defaultHighCount = Model.LeftBranchCount - defaultLowCount;
+    var cvDiff = (Model.OfficialDoubleAccuracy - Model.SingleAccuracy) * 100;
+    var cvDiffText = Math.Abs(cvDiff) < 0.05
+        ? "两层和一层持平"
+        : cvDiff < 0
+            ? $"两层比一层低 {Math.Abs(cvDiff).ToString("F1", CultureInfo.InvariantCulture)} 个百分点"
+            : $"两层比一层高 {cvDiff.ToString("F1", CultureInfo.InvariantCulture)} 个百分点";
+    var loginUrl = Url.Action("Login", "Auth", new { returnUrl = Context.Request.Path.ToString() + Context.Request.QueryString.ToString() });
+
+    var doseHintText = "点「加一层」后可以拖动。";
+    if (Model.HasDepth2)
+    {
+        doseHintText += "算法自己找到的剂量阈值是 "
+            + Model.OfficialDoseThreshold.ToString("0.##", CultureInfo.InvariantCulture)
+            + " g，滑块上最近的位置是 "
+            + Model.DefaultDose.ToString("0.##", CultureInfo.InvariantCulture)
+            + " g。";
+    }
+
+    var knowledgeIntro = "给“非辛味”这片叶子再加一个关于剂量上限的判断，两层树并没有更准：在 "
+        + Model.N.ToString(CultureInfo.InvariantCulture)
+        + " 条记录上，不管剂量阈值放在 1 到 20 克之间的哪个位置，准确率都没有超过一层的 "
+        + (Model.SingleAccuracy * 100).ToString("F1", CultureInfo.InvariantCulture)
+        + "%";
+    if (Model.HasDepth2)
+    {
+        knowledgeIntro += "；让算法在每折训练集上自己挑阈值，5 折交叉验证的准确率是 "
+            + (Model.OfficialDoubleAccuracy * 100).ToString("F1", CultureInfo.InvariantCulture)
+            + "%，约 74%，也比一层低";
+    }
+
+    knowledgeIntro += "。原因在数据里：被第一层归到“非辛味”的 "
+        + Model.LeftBranchCount.ToString(CultureInfo.InvariantCulture)
+        + " 条记录中，"
+        + (Model.LeftBranchCount - Model.SingleConfusion.Fn).ToString(CultureInfo.InvariantCulture)
+        + " 条确实不是辛味，只有 "
+        + Model.SingleConfusion.Fn.ToString(CultureInfo.InvariantCulture)
+        + " 条是；在 1 到 20 克之间再切一刀，划到“辛味”一边的非辛药都不比辛药少，这一层自然帮不上忙。";
+}
+
+<section class="td-lab" aria-labelledby="td-title"
+         data-td-compare-url="@Url.Action("Compare", "TreeDepth")"
+         data-td-save-url="@Url.Action("SaveRecord", "TreeDepth")"
+         data-td-authenticated="@(authenticated ? "true" : "false")"
+         data-td-official-dose="@Dose(Model.OfficialDoseThreshold)"
+         data-td-baseline="@Model.Baseline.ToString("0.####", CultureInfo.InvariantCulture)"
+         data-td-login-url="@loginUrl">
+    @Html.AntiForgeryToken()
+
+    <header class="td-heading">
+        <a asp-controller="Lab" asp-action="Index" class="td-back">← 返回实验工作台</a>
+        <div class="td-title-row">
+            <h1 id="td-title">@ViewData["Title"]</h1>
+            <button class="btn td-scenario-toggle" type="button" data-fit-scenario-toggle
+                    aria-expanded="false" aria-controls="fit-scenario" hidden>
+                <span class="td-scenario-toggle-icon" aria-hidden="true"></span>
+                <span data-fit-scenario-toggle-label>情景引入</span>
+            </button>
+        </div>
+        <p>给“非辛味”叶子再加一个剂量判断，看看两层树会不会比一层更准</p>
+        <p class="td-subnav">
+            @if (authenticated)
+            {
+                <a asp-action="History">历史记录</a>
+                <span aria-hidden="true">·</span>
+            }
+            <a asp-controller="DecisionTree" asp-action="Index">上一关：辛味药材小树</a>
+        </p>
+    </header>
+
+    @await Component.InvokeAsync("ExperimentActions", new { type = ExperimentType.DecisionTreeTwoFeatures })
+
+    <div id="fit-scenario" class="td-scenario" role="region" aria-label="情景引入" inert>
+        <div class="td-scenario-clip">
+            <div class="td-card td-scenario-panel">
+                <div class="visually-hidden" aria-live="polite" data-fit-scenario-announcement></div>
+                <ol class="td-scenario-dialogue" aria-label="两位角色的对话" role="list">
+                    @foreach (var turn in dialogue)
+                    {
+                        <li class="td-scenario-step" data-fit-scenario-turn>
+                            <div class="td-scenario-message @(turn.Speaker == experimenter ? "td-scenario-experimenter" : null)">
+                                <img class="td-scenario-avatar" src="@Url.Content($"~/images/{turn.Speaker.Avatar}")"
+                                     asp-append-version="true" width="512" height="512" alt="" />
+                                <div class="td-scenario-copy">
+                                    <span class="td-scenario-speaker" data-fit-scenario-speaker>@turn.Speaker.Name</span>
+                                    <p class="td-scenario-bubble" data-fit-scenario-text>@turn.Text</p>
+                                </div>
+                            </div>
+                        </li>
+                    }
+                </ol>
+                <div class="td-scenario-enter-row" data-fit-scenario-finish>
+                    <span class="td-scenario-progress" aria-hidden="true">
+                        <span></span><span></span><span></span><span></span>
+                    </span>
+                    <button class="btn td-scenario-enter" type="button" data-fit-scenario-enter>进入实验</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <noscript><p>请启用 JavaScript 以使用多一层实验。</p></noscript>
+
+    <p class="td-workspace-instruction">
+        先看一层树的成绩，再点<span class="td-direction-wide">左侧</span><span class="td-direction-narrow">上方</span>的「加一层」。拖动剂量阈值时，<span class="td-direction-wide">右侧</span><span class="td-direction-narrow">下方</span>的对比条会跟着重算。
+    </p>
+
+    <div id="fit-workspace" class="td-workspace" role="region" aria-label="多一层会更好吗实验" tabindex="-1">
+        <section class="td-card td-controls" aria-labelledby="td-controls-title">
+            <h2 id="td-controls-title">操作台</h2>
+
+            <ol class="td-steps" aria-label="实验步骤">
+                <li class="td-step is-done" data-td-step="1">先看一层</li>
+                <li class="td-step is-current" data-td-step="2" aria-current="step">加一层</li>
+            </ol>
+
+            <p class="td-summary">@Model.N 条药典记录 · 含辛味 @Model.Positive 条 · 不含辛味 @Model.Negative 条。</p>
+
+            <div class="td-single">
+                <p class="td-metric-label">一层树的成绩（只问四气）</p>
+                <dl class="td-metrics">
+                    <div>
+                        <dt>准确率</dt>
+                        <dd>@Pct(Model.SingleAccuracy)</dd>
+                    </div>
+                    <div>
+                        <dt>基线</dt>
+                        <dd>@Pct(Model.Baseline)</dd>
+                    </div>
+                    <div>
+                        <dt>漏判</dt>
+                        <dd>@Model.SingleConfusion.Fn</dd>
+                    </div>
+                </dl>
+                <p class="td-explanation">规则是“四气评分 &gt; 0.25 → 辛味”。@Model.SingleConfusion.Fn 味辛味药因为四气偏凉或偏平，被归到了“非辛味”叶子里。</p>
+            </div>
+
+            <div class="td-field">
+                <label class="td-label" for="td-dose">第二层：剂量上限阈值</label>
+                <output class="td-output" for="td-dose" data-td-dose-output>@Dose(Model.DefaultDose) g</output>
+                <input class="td-range" type="range" id="td-dose" data-td-dose
+                       name="doseThreshold" min="@Dose(Model.MinDose)" max="@Dose(Model.MaxDose)"
+                       step="@Dose(Model.DoseStep)" value="@Dose(Model.DefaultDose)" disabled
+                       style="--td-fill: 2.63%"
+                       aria-valuetext="@Dose(Model.DefaultDose) 克"
+                       aria-describedby="td-dose-desc" />
+                <span id="td-dose-desc" class="visually-hidden">范围 1 到 20 克，步长 0.5 克。点“加一层”之后可以拖动。</span>
+                <div class="td-scale" aria-hidden="true">
+                    <span class="td-ticks"></span>
+                    <span class="td-scale-label td-scale-start" style="--at: 0%">1 g</span>
+                    <span class="td-scale-label" style="--at: 21.05%">5 g</span>
+                    <span class="td-scale-label" style="--at: 47.37%">10 g</span>
+                    <span class="td-scale-label" style="--at: 73.68%">15 g</span>
+                    <span class="td-scale-label td-scale-end" style="--at: 100%">20 g</span>
+                </div>
+                <p class="td-hint" data-td-dose-hint>@doseHintText</p>
+            </div>
+
+            <div class="td-preview" data-td-preview hidden>
+                <p class="td-rule">
+                    在 @Model.LeftBranchCount 条“非辛味”记录里：剂量上限
+                    <strong data-td-rule-lte>≤ @Dose(Model.DefaultDose) g</strong> → 改判为辛味；
+                    <strong data-td-rule-gt>&gt; @Dose(Model.DefaultDose) g</strong> → 仍判为非辛味
+                </p>
+                <p class="td-flow">
+                    改判为辛味 <strong data-td-flow-low>@defaultLowCount</strong> 条 ·
+                    仍判为非辛味 <strong data-td-flow-high>@defaultHighCount</strong> 条
+                </p>
+            </div>
+
+            <p class="td-quick" data-td-quick hidden>正在重算…</p>
+
+            <div class="td-actions">
+                <button class="btn td-submit" type="button" data-td-add>加一层</button>
+            </div>
+        </section>
+
+        <section class="td-completion" aria-labelledby="td-completion-title" data-td-completion hidden>
+            <div class="td-completion-bar">
+                <h2 id="td-completion-title" class="td-completion-title">
+                    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="12" r="12" fill="#34d399" />
+                        <path d="m6.5 12 3.6 3.6 7.4-7.4" fill="none" stroke="#fff" stroke-width="2"
+                              stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    实验完成
+                </h2>
+                <div class="td-completion-actions">
+                    <button class="btn td-save" type="button" data-td-save disabled>保存记录</button>
+                    @if (authenticated)
+                    {
+                        <a class="btn td-secondary" asp-action="History">我的记录</a>
+                    }
+                </div>
+                <p class="td-save-status" data-td-save-status aria-live="polite"></p>
+            </div>
+        </section>
+
+        <figure class="td-card td-figure">
+            <div class="td-figure-heading">
+                <h2>从一层到两层</h2>
+                <p>一层固定只问四气；第二层只在“非辛味”叶子上再问剂量。</p>
+            </div>
+            <svg class="td-tree" data-td-tree viewBox="0 0 360 304" role="img" aria-labelledby="td-tree-title td-tree-desc">
+                <title id="td-tree-title">一层树与两层树示意图</title>
+                <desc id="td-tree-desc" data-td-tree-desc>一层树：四气评分大于 0.25 判为辛味，共 @rightCount 条；其余 @Model.LeftBranchCount 条判为非辛味，其中 @Model.SingleConfusion.Fn 条其实是辛味。</desc>
+
+                <rect class="td-tree-node" x="100" y="8" width="160" height="60" rx="10" />
+                <text class="td-tree-node-title" x="180" y="32" text-anchor="middle">四气评分</text>
+                <text class="td-tree-node-rule" x="180" y="54" text-anchor="middle">&gt; 0.25 ？</text>
+                <path class="td-tree-branch" d="M180 68 V84 M118 84 H280 M118 84 V102 M280 84 V102" />
+                <text class="td-tree-branch-label" x="112" y="98" text-anchor="end">否</text>
+                <text class="td-tree-branch-label" x="286" y="98" text-anchor="start">是</text>
+
+                <g data-td-tree-shallow>
+                    <rect class="td-tree-leaf td-tree-leaf-plain" x="8" y="102" width="144" height="96" rx="10" />
+                    <text class="td-tree-leaf-label" x="80" y="132" text-anchor="middle">判为非辛味</text>
+                    <text class="td-tree-leaf-count" x="80" y="156" text-anchor="middle">@Model.LeftBranchCount 条</text>
+                    <text class="td-tree-leaf-warn" x="80" y="180" text-anchor="middle">其中 @Model.SingleConfusion.Fn 条其实是辛味</text>
+                    <rect class="td-tree-ghost" x="46" y="218" width="144" height="72" rx="10" />
+                    <text class="td-tree-ghost-text" x="118" y="249" text-anchor="middle">这里还能再分一次吗？</text>
+                    <text class="td-tree-ghost-text" x="118" y="270" text-anchor="middle">点「加一层」试试</text>
+                </g>
+
+                <g data-td-tree-layer2>
+                    <rect class="td-tree-node" x="46" y="102" width="144" height="60" rx="10" />
+                    <text class="td-tree-node-title" x="118" y="126" text-anchor="middle">剂量上限</text>
+                    <text class="td-tree-node-rule" x="118" y="148" text-anchor="middle">≤ <tspan data-td-tree-dose>@Dose(Model.DefaultDose)</tspan> g ？</text>
+                    <path class="td-tree-branch" d="M118 162 V178 M60 178 H177 M60 178 V196 M177 178 V196" />
+                    <text class="td-tree-branch-label" x="54" y="192" text-anchor="end">是</text>
+                    <text class="td-tree-branch-label" x="183" y="192" text-anchor="start">否</text>
+
+                    <rect class="td-tree-leaf td-tree-leaf-pungent" x="6" y="196" width="108" height="100" rx="10" />
+                    <text class="td-tree-leaf-caption" x="60" y="218" text-anchor="middle" data-td-tree-caption-low>剂量 ≤ @Dose(Model.DefaultDose) g</text>
+                    <text class="td-tree-leaf-label" x="60" y="240" text-anchor="middle">改判为辛味</text>
+                    <text class="td-tree-leaf-count" x="60" y="262" text-anchor="middle"><tspan data-td-tree-count-low>@defaultLowCount</tspan> 条</text>
+                    <text class="td-tree-leaf-mix" x="60" y="283" text-anchor="middle" data-td-tree-mix-low><tspan data-td-mix-low-pungent></tspan><tspan data-td-mix-low-not></tspan></text>
+
+                    <rect class="td-tree-leaf td-tree-leaf-plain" x="123" y="196" width="108" height="100" rx="10" />
+                    <text class="td-tree-leaf-caption" x="177" y="218" text-anchor="middle" data-td-tree-caption-high>剂量 &gt; @Dose(Model.DefaultDose) g</text>
+                    <text class="td-tree-leaf-label" x="177" y="240" text-anchor="middle">仍判为非辛味</text>
+                    <text class="td-tree-leaf-count" x="177" y="262" text-anchor="middle"><tspan data-td-tree-count-high>@defaultHighCount</tspan> 条</text>
+                    <text class="td-tree-leaf-mix" x="177" y="283" text-anchor="middle" data-td-tree-mix-high><tspan data-td-mix-high-pungent></tspan><tspan data-td-mix-high-not></tspan></text>
+                </g>
+
+                <rect class="td-tree-leaf td-tree-leaf-pungent" x="208" y="102" width="144" height="96" rx="10" />
+                <text class="td-tree-leaf-label" x="280" y="132" text-anchor="middle">判为辛味</text>
+                <text class="td-tree-leaf-count" x="280" y="156" text-anchor="middle">@rightCount 条</text>
+                <text class="td-tree-leaf-mix" x="280" y="178" text-anchor="middle" data-td-tree-mix-right><tspan data-td-mix-right-pungent>辛 @Model.SingleConfusion.Tp</tspan><tspan class="td-tree-mix-wrong" data-td-mix-right-not> · 非辛 @Model.SingleConfusion.Fp</tspan></text>
+            </svg>
+            <figcaption class="td-figure-caption">“剂量上限 ≤ T g ？”答“是”走左边（改判为辛味），答“否”走右边（仍判为非辛味）。</figcaption>
+        </figure>
+
+        <section class="td-card td-compare" aria-labelledby="td-compare-title" data-td-compare
+                 style="--td-baseline: @Pct(Model.Baseline)" hidden>
+            <h2 id="td-compare-title">一层和两层，哪个更准？</h2>
+
+            <p class="td-compare-caption">训练集准确率 <span class="td-tag">在用来建造这棵树的 @Model.N 条记录上统计；两层按你选的剂量阈值重算</span></p>
+            <div class="td-bar-row">
+                <span class="td-bar-label">一层树</span>
+                <span class="td-bar">
+                    <span class="td-bar-fill td-bar-single" data-td-bar-single style="--td-value: @Pct(Model.SingleAccuracy)"></span>
+                    <span class="td-bar-baseline"></span>
+                </span>
+                <span class="td-bar-value" data-td-single-accuracy>@Pct(Model.SingleAccuracy)</span>
+            </div>
+            <div class="td-bar-row">
+                <span class="td-bar-label">两层树</span>
+                <span class="td-bar">
+                    <span class="td-bar-ghost" data-td-bar-ghost style="--td-value: @Pct(Model.SingleAccuracy)"></span>
+                    <span class="td-bar-fill td-bar-double" data-td-bar-double></span>
+                    <span class="td-bar-baseline"></span>
+                </span>
+                <span class="td-bar-value" data-td-double-accuracy>—</span>
+            </div>
+            <p class="td-compare-diff" data-td-diff>—</p>
+
+            @if (Model.HasDepth2)
+            {
+                <p class="td-compare-caption">交叉验证准确率 <span class="td-tag">记录分成 5 折轮流检验，阈值只在训练的那几折上选</span></p>
+                <div class="td-bar-row">
+                    <span class="td-bar-label">一层树</span>
+                    <span class="td-bar">
+                        <span class="td-bar-fill td-bar-single" data-td-cv-bar-single style="--td-value: @Pct(Model.SingleAccuracy)"></span>
+                        <span class="td-bar-baseline"></span>
+                    </span>
+                    <span class="td-bar-value" data-td-cv-single-accuracy>@Pct(Model.SingleAccuracy)</span>
+                </div>
+                <div class="td-bar-row">
+                    <span class="td-bar-label">两层树</span>
+                    <span class="td-bar">
+                        <span class="td-bar-ghost" data-td-cv-bar-ghost style="--td-value: @Pct(Model.SingleAccuracy)"></span>
+                        <span class="td-bar-fill td-bar-double" data-td-cv-bar-double style="--td-value: @Pct(Model.OfficialDoubleAccuracy)"></span>
+                        <span class="td-bar-baseline"></span>
+                    </span>
+                    <span class="td-bar-value" data-td-cv-double-accuracy>@Pct(Model.OfficialDoubleAccuracy)</span>
+                </div>
+                <p class="td-compare-diff" data-td-cv-diff>@cvDiffText</p>
+            }
+
+            <p class="td-legend">图例：竖线是基线 @Pct(Model.Baseline)；绿边是一层树的长度。</p>
+            <p class="td-conclusion" data-td-conclusion>
+                <strong data-td-conclusion-title>—</strong>
+                <span data-td-conclusion-detail>—</span>
+            </p>
+            @if (Model.HasDepth2)
+            {
+                <p class="td-explanation">两层通常只有约 74%，不比一层的 @Pct(Model.SingleAccuracy) 高。</p>
+            }
+        </section>
+
+        <section class="td-card td-knowledge" aria-labelledby="td-knowledge-title" data-td-knowledge hidden>
+            <div class="td-knowledge-copy">
+                <h2 id="td-knowledge-title">树不是越深越好</h2>
+                <p>@knowledgeIntro</p>
+                <p>树每深一层，就多一个可以从样本里“挑”出来的阈值。样本越少，越容易碰巧找到一个只在这批样本上显得准的切法，换一批没见过的样本就不灵了，这就是过拟合。所以一层该不该加，要看它在没见过的样本上的表现（比如交叉验证），而不是看它在手里的样本上有多准。</p>
+            </div>
+            <partial name="_ExperimentResource" />
+        </section>
+    </div>
+
+    <details class="td-card td-sources">
+        <summary>样本与来源（@Model.N 条）</summary>
+        <p>@Model.Scope</p>
+        <p>第一层规则：四气评分 &gt; 0.25 → 辛味，其余 → 非辛味。下表按打开页面时的第一层规则标出去向，不随滑块变化。</p>
+
+        <div class="td-filter" role="group" aria-label="按结果筛选">
+            <button class="td-filter-button" type="button" data-td-filter="all" aria-pressed="true">全部 @Model.N</button>
+            <button class="td-filter-button" type="button" data-td-filter="pungent" aria-pressed="false">辛味 @Model.Positive</button>
+            <button class="td-filter-button" type="button" data-td-filter="plain" aria-pressed="false">非辛味 @Model.Negative</button>
+        </div>
+
+        <div class="td-table-wrap" tabindex="0" role="region" aria-label="药典样本表">
+            <table class="td-table">
+                <thead>
+                    <tr>
+                        <th scope="col">药典条目</th>
+                        <th scope="col">四气评分</th>
+                        <th scope="col">药典记载的辛味</th>
+                        <th scope="col">剂量上限（g）</th>
+                        <th scope="col">第一层去向</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var sample in Model.Samples)
+                    {
+                        <tr data-td-row data-pungent="@(sample.IsPungent ? "1" : "0")">
+                            <th scope="row"><a href="@sample.SourceUrl" target="_blank" rel="noopener noreferrer">@sample.Name</a></th>
+                            <td>@Score(sample.QiScore)</td>
+                            <td>
+                                <span class="td-badge @(sample.IsPungent ? "td-badge-pungent" : "td-badge-plain")">@(sample.IsPungent ? "辛" : "非辛")</span>
+                            </td>
+                            <td>@Dose(sample.Upper)</td>
+                            <td>@(sample.QiScore > Model.QiThreshold ? "辛味" : "非辛味")</td>
+                        </tr>
+                    }
+                    <tr class="td-table-empty" data-td-table-empty hidden>
+                        <td colspan="5">没有符合条件的药材。</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="td-table-status" data-td-table-status aria-live="polite">显示 40 条，共 @Model.N 条符合条件。</p>
+        <button class="td-table-more" type="button" data-td-table-more hidden>展开全部 @Model.N 条</button>
+
+        <p><a href="https://ydz.chp.org.cn/#/database?bookId=1" target="_blank" rel="noopener noreferrer">国家药典委员会 · 2020 年版在线数据库</a></p>
+        <p>本实验统计的是《中国药典》2020 年版一部记载的性味属性，只用于讲解分类方法，不涉及功效，也不构成用药参考。</p>
+    </details>
+
+    <div class="visually-hidden" aria-live="polite" aria-atomic="true" data-td-announcement></div>
+
+    <div class="td-toast-region" role="status" aria-live="polite" aria-atomic="true">
+        <div class="toast td-toast" data-td-toast>
+            <div class="toast-body">
+                <strong data-td-toast-title></strong>
+                <p data-td-toast-detail hidden></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script id="td-left-uppers" type="application/json">@Json.Serialize(Model.LeftBranchUppers)</script>
+    <script src="~/js/linear-fit-scenario.js" asp-append-version="true" defer></script>
+    <script src="~/js/tree-depth.js" asp-append-version="true" defer></script>
+}

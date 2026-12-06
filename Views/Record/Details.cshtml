@@ -1,0 +1,176 @@
+@model RecordDetailsViewModel
+
+@{
+    ViewData["Title"] = "记录详情";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack account-narrow">
+    <a class="account-back" asp-controller="Record" asp-action="Index">← 返回我的记录</a>
+
+    <header class="community-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>这条记录里保存的实验参数、结果，以及当时提交的数据点。</p>
+    </header>
+
+    <section class="community-card">
+        <h2>基本信息</h2>
+        <dl class="community-facts">
+            <div>
+                <dt>实验</dt>
+                <dd>@Model.ExperimentTitle</dd>
+            </div>
+            <div>
+                <dt>类型</dt>
+                <dd>@Model.TypeLabel</dd>
+            </div>
+            <div>
+                <dt>状态</dt>
+                <dd>
+                    @if (Model.Status == RecordStatus.Completed)
+                    {
+                        <span class="community-badge">已完成</span>
+                    }
+                    else
+                    {
+                        <span class="community-badge is-warn">进行中</span>
+                    }
+                </dd>
+            </div>
+            <div>
+                <dt>用时</dt>
+                <dd>@Model.DurationText</dd>
+            </div>
+            <div>
+                <dt>保存时间</dt>
+                <dd><time datetime="@Model.CreatedAt.ToString("O")">@Model.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time></dd>
+            </div>
+            <div>
+                <dt>记录编号</dt>
+                <dd>#@Model.Id</dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="community-card">
+        <h2>参数</h2>
+        @if (string.IsNullOrWhiteSpace(Model.ParametersJson))
+        {
+            <p class="account-hint">这条记录没有保存参数。</p>
+        }
+        else
+        {
+            <pre class="community-code" tabindex="0">@Model.ParametersJson</pre>
+        }
+    </section>
+
+    <section class="community-card">
+        <h2>结果</h2>
+        @if (string.IsNullOrWhiteSpace(Model.ResultJson))
+        {
+            <p class="account-hint">这条记录没有保存结果。</p>
+        }
+        else
+        {
+            <pre class="community-code" tabindex="0">@Model.ResultJson</pre>
+        }
+    </section>
+
+    @if (Model.Points.Count > 0)
+    {
+        <section class="community-card">
+            <div class="account-panel-head">
+                <h2>数据点</h2>
+                <span class="account-panel-count">@Model.Points.Count 个</span>
+            </div>
+            <div class="account-table-wrap" tabindex="0">
+                <table class="account-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">序号</th>
+                            <th scope="col">横坐标 X</th>
+                            <th scope="col">纵坐标 Y</th>
+                            <th scope="col">数据划分</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var point in Model.Points)
+                        {
+                            <tr>
+                                <td>@point.Sequence</td>
+                                <td>@point.X.ToString("0.###")</td>
+                                <td>@point.Y.ToString("0.###")</td>
+                                <td>@point.SplitLabel</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+
+    <section class="community-card">
+        <h2>操作</h2>
+        <div class="community-actions">
+            <a class="btn account-secondary" href="@Model.ExperimentUrl">回到这个实验</a>
+            <form method="post" asp-controller="Record" asp-action="Delete" asp-route-id="@Model.Id" data-record-delete>
+                @Html.AntiForgeryToken()
+                <button class="community-link-button" type="submit" data-record-delete-button>删除这条记录</button>
+            </form>
+        </div>
+        <p class="account-status" aria-live="polite" aria-atomic="true" data-record-delete-status></p>
+        <p class="account-hint">删除后无法恢复，这条记录关联的数据点也会一起删除。</p>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            'use strict';
+
+            var form = document.querySelector('[data-record-delete]');
+            if (!form) {
+                return;
+            }
+
+            var button = form.querySelector('[data-record-delete-button]');
+            var status = document.querySelector('[data-record-delete-status]');
+            if (!button) {
+                return;
+            }
+
+            var original = button.textContent;
+            var armed = false;
+            var timer = 0;
+
+            function reset() {
+                armed = false;
+                window.clearTimeout(timer);
+                button.textContent = original;
+                button.classList.remove('is-danger');
+                if (status) {
+                    status.textContent = '';
+                }
+            }
+
+            button.addEventListener('click', function (event) {
+                if (armed) {
+                    return;
+                }
+
+                event.preventDefault();
+                armed = true;
+                button.textContent = '确认删除';
+                button.classList.add('is-danger');
+                if (status) {
+                    status.textContent = '再点一次「确认删除」即可删除这条记录，5 秒后恢复。';
+                }
+                timer = window.setTimeout(reset, 5000);
+            });
+        })();
+    </script>
+}

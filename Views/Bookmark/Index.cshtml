@@ -1,0 +1,65 @@
+@model IReadOnlyList<BookmarkCardItem>
+
+@{
+    ViewData["Title"] = "我的收藏";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack">
+    <header class="community-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>收藏的实验会集中显示在这里，点开卡片就能回到实验页继续。</p>
+    </header>
+
+    @if (TempData["BookmarkFlash"] is string flash)
+    {
+        <p class="account-flash" role="status">@flash</p>
+    }
+
+    @if (Model.Count > 0)
+    {
+        <div class="community-toolbar">
+            <span class="community-toolbar-end">共 @Model.Count 个收藏</span>
+            <a class="btn account-secondary" asp-controller="Lab" asp-action="Index">去实验工作台</a>
+        </div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <section class="community-empty">
+            <p class="community-empty-title">还没有收藏实验</p>
+            <p>在各实验页点「收藏」，就能把想复习的实验收在一起。</p>
+            <a class="btn account-primary" asp-controller="Lab" asp-action="Index">去实验工作台</a>
+        </section>
+    }
+    else
+    {
+        <div class="community-grid">
+            @foreach (var bookmark in Model)
+            {
+                <article class="community-card">
+                    <h2><a href="@bookmark.ExperimentUrl">@bookmark.Title</a></h2>
+                    @if (!string.IsNullOrWhiteSpace(bookmark.Summary))
+                    {
+                        <p class="account-hint">@bookmark.Summary</p>
+                    }
+                    <div class="community-actions">
+                        <span class="community-item-meta">
+                            <time datetime="@bookmark.CreatedAt.ToString("O")">收藏于 @bookmark.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                        </span>
+                        <a href="@bookmark.ExperimentUrl">回到实验</a>
+                        <form method="post" asp-controller="Bookmark" asp-action="Remove">
+                            <input type="hidden" name="experimentId" value="@bookmark.ExperimentId" />
+                            <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                            <button type="submit" class="community-link-button">取消收藏</button>
+                        </form>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>

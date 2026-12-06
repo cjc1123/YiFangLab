@@ -1,0 +1,93 @@
+@model DiscussionExperimentViewModel
+
+@{
+    ViewData["Title"] = Model.Experiment.Title + " · 讨论";
+    var returnUrl = (Context.Request.Path.Value ?? string.Empty) + (Context.Request.QueryString.Value ?? string.Empty);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack account-narrow">
+    <a class="account-back" asp-action="Index">← 返回讨论区</a>
+
+    <header class="community-heading">
+        <h1>@Model.Experiment.Title</h1>
+        <p>@Model.Experiment.Summary</p>
+    </header>
+
+    @if ((TempData["DiscussionFlash"] ?? TempData["CommentFlash"]) is string flash)
+    {
+        <p class="account-flash" role="status">@flash</p>
+    }
+
+    <div class="community-toolbar">
+        <a class="btn account-secondary" href="@Model.Experiment.Url">去实验页面</a>
+        <a class="btn account-secondary" asp-action="Recent">最新讨论</a>
+        @if (Model.IsAuthenticated)
+        {
+            <a class="btn account-secondary" asp-controller="Comment" asp-action="Mine">我的评论</a>
+        }
+        <span class="community-toolbar-end">
+            共 <span data-thread-count data-count="@Model.CommentCount">@Model.CommentCount</span> 条讨论
+        </span>
+    </div>
+
+    @if (Model.IsAuthenticated)
+    {
+        <form class="community-composer account-form" method="post" asp-action="Post" asp-route-id="@Model.Experiment.Id">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="account-validation" role="alert"></div>
+            <div class="account-field">
+                <label asp-for="Body"></label>
+                <textarea asp-for="Body" class="form-control" rows="3" maxlength="2000"
+                          placeholder="记录你的参数调整、观察到的现象，或者想问的方法问题。"></textarea>
+                <span asp-validation-for="Body" class="account-error"></span>
+                <p class="account-hint">只讨论实验方法，不讨论诊疗；最多 2000 字。</p>
+            </div>
+            <div class="account-form-actions">
+                <button class="btn account-primary" type="submit">发表</button>
+            </div>
+        </form>
+    }
+    else
+    {
+        <p class="community-callout">
+            登录后才能发言，现在可以先阅读全部讨论。
+            <a asp-controller="Auth" asp-action="Login" asp-route-returnUrl="@returnUrl">去登录</a>
+        </p>
+    }
+
+    <section class="community-card" aria-labelledby="discussion-thread-title">
+        <div class="account-panel-head">
+            <h2 id="discussion-thread-title">讨论</h2>
+            <span class="account-panel-count">@Model.Thread.Count 个主题</span>
+        </div>
+
+        @if (Model.Thread.Count == 0)
+        {
+            <div class="community-empty">
+                <p class="community-empty-title">还没有人讨论这个实验</p>
+                <p>说说你在调整参数或看结果时的发现，方法上的疑问也欢迎。</p>
+            </div>
+        }
+        else
+        {
+            <ul class="community-list" data-thread-list>
+                @foreach (var comment in Model.Thread)
+                {
+                    <partial name="_CommentItem" model="comment" />
+                }
+            </ul>
+        }
+    </section>
+
+    <p class="account-status" data-comment-status role="status" aria-live="polite" aria-atomic="true"></p>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/discussion.js" asp-append-version="true" defer></script>
+}

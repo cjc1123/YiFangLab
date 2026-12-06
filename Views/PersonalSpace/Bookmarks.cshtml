@@ -6,6 +6,7 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
 }
 
 <div class="account-page account-narrow">
@@ -16,10 +17,15 @@
         <p>收藏的实验会集中显示在这里，方便快速回到想复习的内容。</p>
     </header>
 
+    @if (TempData["BookmarkFlash"] is string flash)
+    {
+        <p class="account-flash" role="status">@flash</p>
+    }
+
     @if (Model.Count == 0)
     {
         <section class="account-card account-empty-card">
-            <p class="account-empty">还没有收藏实验。收藏功能开放后，可以在实验页面把想复习的实验加进来。</p>
+            <p class="account-empty">还没有收藏实验。在各实验页点「收藏」，就能把想复习的实验收在一起。</p>
             <a class="btn account-primary" asp-controller="Lab" asp-action="Index">去实验工作台</a>
         </section>
     }
@@ -32,6 +38,11 @@
                     <li>
                         <a class="account-record-title" href="@bookmark.ExperimentUrl">@bookmark.ExperimentTitle</a>
                         <time datetime="@bookmark.CreatedAt.ToString("O")">收藏于 @bookmark.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                        <form method="post" asp-controller="Bookmark" asp-action="Remove">
+                            <input type="hidden" name="experimentUrl" value="@bookmark.ExperimentUrl" />
+                            <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                            <button type="submit" class="community-link-button">取消收藏</button>
+                        </form>
                     </li>
                 }
             </ul>

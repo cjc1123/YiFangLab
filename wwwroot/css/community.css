@@ -1,13 +1,32 @@
-/* 讨论区与笔记等社区页面的基础组件：条目、元信息、回复与空状态。 */
+/* 社区、学习、工具页共用的前台组件。
+   页面根元素写 <div class="account-page community-page community-stack [account-narrow]">；
+   按钮、表单、表格、提示继续用 account.css 的类，这里只补卡片、条目、徽章、筛选、空状态等通用件。
+   只放跨页面通用的组件；某一页独有的组件写进该页自己的 CSS，类名用 ui- 前缀（见 .zcode/workflow/UI-SPEC.md）。 */
+
+/* ---------- 页面根与令牌 ---------- */
 .community-page {
     --community-ink: #18312c;
     --community-muted: #51645d;
     --community-border: #dce7e1;
     --community-green: #126046;
+    --community-green-dark: #0c4935;
     --community-soft: #edf7f3;
+    --community-danger: #a12d2d;
     color: var(--community-ink);
 }
 
+/* 页面内链接统一用主绿，覆盖 Bootstrap 默认蓝；按钮、筛选标签、统计卡有自己的颜色。 */
+:where(.community-page) a:not(.btn, .community-chip, .community-stat, .account-stat) {
+    color: var(--community-green, #126046);
+    text-underline-offset: .2em;
+}
+
+:where(.community-page) a:focus-visible {
+    outline: .1875rem solid #258cfb;
+    outline-offset: .125rem;
+}
+
+/* ---------- 页头与纵向节奏 ---------- */
 .community-heading {
     margin-bottom: 1.25rem;
 }
@@ -20,10 +39,191 @@
 
 .community-heading p {
     margin: 0;
-    color: var(--community-muted);
+    color: var(--community-muted, #51645d);
     line-height: 1.6;
 }
 
+/* 页面主体：区块直接排在 community-stack 里，间距统一 1rem，区块自己不带上下外边距。
+   stack 通常就是页面根元素本身，也可以嵌在根元素里面。 */
+.community-stack {
+    display: grid;
+    gap: 1rem;
+}
+
+.community-page.community-stack > *,
+.community-page .community-stack > * {
+    min-width: 0;
+    margin-block: 0;
+}
+
+/* ---------- 卡片与网格 ---------- */
+.community-card {
+    min-width: 0;
+    padding: clamp(1.1rem, 2.5vw, 1.75rem);
+    border: 1px solid var(--community-border, #dce7e1);
+    border-radius: .8125rem;
+    background-color: #fff;
+}
+
+/* 卡片里直接写的首个标题按区块标题处理，避免落到 Bootstrap 的大字号默认值。 */
+.community-card > :is(h2, h3):first-child {
+    margin-bottom: .75rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.community-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 1rem;
+}
+
+.community-grid > * {
+    min-width: 0;
+}
+
+/* 整张卡片是一个链接时使用，卡片内不能再放别的链接。 */
+.community-card.community-card-link {
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+
+.community-card.community-card-link:hover,
+.community-card.community-card-link:focus-visible {
+    border-color: var(--community-green, #126046);
+    background-color: var(--community-soft, #edf7f3);
+}
+
+/* ---------- 统计卡 ---------- */
+.community-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+    gap: 1rem;
+}
+
+.community-stat {
+    display: grid;
+    gap: .15rem;
+    min-width: 0;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--community-border, #dce7e1);
+    border-radius: .8125rem;
+    background-color: #fff;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+
+a.community-stat:hover,
+a.community-stat:focus-visible {
+    border-color: var(--community-green, #126046);
+    background-color: var(--community-soft, #edf7f3);
+    color: inherit;
+}
+
+a.community-stat:focus-visible {
+    outline: .1875rem solid #258cfb;
+    outline-offset: .125rem;
+}
+
+.community-stat-value {
+    font-size: 1.8rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.community-stat-label {
+    color: var(--community-muted, #51645d);
+    font-size: .9rem;
+}
+
+/* ---------- 工具栏与筛选 ---------- */
+.community-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem .75rem;
+    margin-bottom: 1rem;
+}
+
+.community-toolbar-end {
+    margin-inline-start: auto;
+    color: var(--community-muted, #51645d);
+    font-size: .9rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.community-toolbar > .form-select {
+    width: auto;
+    min-width: 9rem;
+    max-width: 100%;
+    min-height: 44px;
+}
+
+.community-search {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 1 1 16rem;
+    max-width: 28rem;
+    gap: .5rem;
+    min-width: 0;
+}
+
+.community-search .form-control,
+.community-search .form-select {
+    flex: 1 1 8rem;
+    min-width: 0;
+    min-height: 44px;
+}
+
+.community-search .btn {
+    flex: none;
+}
+
+.community-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem .5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.community-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    min-height: 2.25rem;
+    padding: .3rem .85rem;
+    border: 1px solid var(--community-border, #dce7e1);
+    border-radius: 999px;
+    background-color: #fff;
+    color: var(--community-muted, #51645d);
+    font-size: .925rem;
+    font-weight: 650;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out;
+}
+
+.community-chip:hover {
+    border-color: var(--community-green, #126046);
+    background-color: var(--community-soft, #edf7f3);
+    color: var(--community-green, #126046);
+}
+
+.community-chip[aria-current="page"],
+.community-chip[aria-pressed="true"],
+.community-chip.is-active {
+    border-color: var(--community-green, #126046);
+    background-color: var(--community-green, #126046);
+    color: #fff;
+}
+
+/* ---------- 列表与条目 ---------- */
 .community-list {
     display: grid;
     gap: .75rem;
@@ -33,8 +233,9 @@
 }
 
 .community-item {
+    min-width: 0;
     padding: 1rem 1.15rem;
-    border: 1px solid var(--community-border);
+    border: 1px solid var(--community-border, #dce7e1);
     border-radius: .8125rem;
     background-color: #fff;
 }
@@ -54,7 +255,7 @@
 }
 
 .community-item-title a {
-    color: var(--community-green);
+    color: var(--community-green, #126046);
     text-underline-offset: .2em;
 }
 
@@ -62,46 +263,230 @@
     display: flex;
     flex-wrap: wrap;
     gap: .25rem .75rem;
-    color: var(--community-muted);
+    color: var(--community-muted, #51645d);
     font-size: .875rem;
     font-variant-numeric: tabular-nums;
 }
 
-.community-item-body {
-    margin: 0;
-    line-height: 1.7;
-    text-wrap: pretty;
+/* 作者区：头像 + 昵称；头像旁有昵称时 alt 留空。 */
+.community-author {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .5rem;
+    min-width: 0;
+    font-weight: 650;
+}
+
+.community-avatar {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background-color: var(--community-soft, #edf7f3);
+    object-fit: cover;
+}
+
+.community-author-name {
+    min-width: 0;
     overflow-wrap: anywhere;
 }
 
+/* 条目正文折叠空白，标签可以随意换行缩进。 */
+.community-item-body {
+    margin: 0;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+}
+
+/* 长正文（笔记、帮助文章）保留用户输入的换行。
+   开标签后不能有换行或缩进，否则首行上方会多出一个空行：<p class="community-text">@note.Body</p> */
+.community-text {
+    margin: 0;
+    line-height: 1.7;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+}
+
+.community-item-body.is-clamp {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+/* 楼层：回复列表只嵌一层，挂在顶层评论下面。 */
 .community-item-replies {
     display: grid;
     gap: .6rem;
+    min-width: 0;
     margin: .75rem 0 0;
-    padding: .75rem 0 0 1rem;
-    border-top: 1px solid var(--community-border);
-    border-inline-start: 2px solid var(--community-soft);
+    padding: .75rem .9rem;
+    border-top: 1px solid var(--community-border, #dce7e1);
+    border-inline-start: 2px solid var(--community-soft, #edf7f3);
+    border-radius: 0 .5rem .5rem 0;
+    background-color: #f7faf9;
     list-style: none;
 }
 
+.community-item-replies > li {
+    min-width: 0;
+}
+
+.community-item-replies > li + li {
+    padding-top: .6rem;
+    border-top: 1px solid var(--community-border, #dce7e1);
+}
+
+.community-item-replies .community-item-body {
+    font-size: .95rem;
+}
+
+/* 卡片内的列表不再套一层边框，改用分隔线。 */
+.community-card .community-list {
+    gap: 0;
+}
+
+.community-card .community-item {
+    padding: .9rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--community-border, #dce7e1);
+    border-radius: 0;
+}
+
+.community-card .community-item:first-child {
+    padding-top: 0;
+}
+
+.community-card .community-item:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+/* ---------- 徽章 ---------- */
 .community-badge {
     display: inline-block;
     padding: .1rem .5rem;
     border-radius: 999px;
-    background-color: var(--community-soft);
-    color: var(--community-green);
+    background-color: var(--community-soft, #edf7f3);
+    color: var(--community-green, #126046);
     font-size: .8rem;
     font-weight: 650;
+    line-height: 1.5;
+    white-space: nowrap;
 }
 
+.community-badge.is-info {
+    background-color: #e8effc;
+    color: #284779;
+}
+
+.community-badge.is-warn {
+    background-color: #fff6e5;
+    color: #79521b;
+}
+
+.community-badge.is-danger {
+    background-color: #fbeded;
+    color: var(--community-danger, #a12d2d);
+}
+
+.community-badge.is-muted {
+    background-color: #eef2f0;
+    color: var(--community-muted, #51645d);
+}
+
+/* ---------- 操作区 ---------- */
+.community-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem 1rem;
+    margin-top: .65rem;
+    font-size: .925rem;
+}
+
+.community-actions .is-danger {
+    color: var(--community-danger, #a12d2d);
+}
+
+/* 需要走 POST 的行内操作（回复、删除、取消收藏）用按钮，外观与文字链接一致。 */
+.community-link-button {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--community-green, #126046);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+    cursor: pointer;
+}
+
+.community-link-button:disabled {
+    color: var(--community-muted, #51645d);
+    cursor: progress;
+}
+
+/* ---------- 发帖框与提示块 ---------- */
+.community-composer {
+    padding: clamp(1.1rem, 2.5vw, 1.75rem);
+    border: 1px solid var(--community-border, #dce7e1);
+    border-radius: .8125rem;
+    background-color: #f7faf9;
+}
+
+.community-callout {
+    margin: 0 0 1rem;
+    padding: .7rem .9rem;
+    border: 1px solid var(--community-border, #dce7e1);
+    border-radius: .5rem;
+    background-color: #f7faf9;
+    color: var(--community-muted, #51645d);
+    line-height: 1.6;
+}
+
+.community-callout.is-success {
+    border-color: #d4e8df;
+    background-color: var(--community-soft, #edf7f3);
+    color: var(--community-green, #126046);
+}
+
+.community-callout.is-warn {
+    border-color: #ecd6ac;
+    background-color: #fff6e5;
+    color: #79521b;
+}
+
+.community-callout.is-danger {
+    border-color: #e6c0c0;
+    background-color: #fdf6f6;
+    color: var(--community-danger, #a12d2d);
+}
+
+.community-callout:is(.is-success, .is-warn, .is-danger) a:not(.btn) {
+    color: inherit;
+}
+
+/* ---------- 空状态 ---------- */
+/* 虚线比同样颜色的实线更淡，所以比卡片边框深一档。 */
 .community-empty {
-    padding: 1.5rem 1.15rem;
-    border: 1px dashed var(--community-border);
+    padding: 1.75rem 1.15rem;
+    border: 1px dashed #b7cbc2;
     border-radius: .8125rem;
     background-color: #fff;
-    color: var(--community-muted);
+    color: var(--community-muted, #51645d);
     text-align: center;
     line-height: 1.65;
+}
+
+.community-empty-title {
+    margin-bottom: .35rem;
+    color: var(--community-ink, #18312c);
+    font-size: 1.1rem;
+    font-weight: 700;
 }
 
 .community-empty p {
@@ -112,7 +497,141 @@
     margin-bottom: 0;
 }
 
-.community-empty a {
-    color: var(--community-green);
+/* 空状态里的按钮（a.btn）保持自己的配色，只有文字链接用主绿。 */
+.community-empty a:not(.btn) {
+    color: var(--community-green, #126046);
     text-underline-offset: .2em;
+}
+
+/* ---------- 键值与代码 ---------- */
+.community-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem 1.5rem;
+    margin: 0;
+}
+
+.community-facts > div {
+    display: grid;
+    gap: .1rem;
+    min-width: 0;
+}
+
+.community-facts dt {
+    color: var(--community-muted, #51645d);
+    font-size: .875rem;
+}
+
+.community-facts dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+/* JSON 等等宽内容只能在这里横向滚动，不能撑宽页面。 */
+.community-code {
+    max-width: 100%;
+    margin: 0;
+    padding: .75rem .9rem;
+    border: 1px solid var(--community-border, #dce7e1);
+    border-radius: .5rem;
+    background-color: #f7faf9;
+    color: var(--community-ink, #18312c);
+    font-size: .875rem;
+    line-height: 1.55;
+    white-space: pre;
+    overflow-x: auto;
+}
+
+/* ---------- 折叠问答 ---------- */
+.community-disclosure {
+    border-bottom: 1px solid var(--community-border, #dce7e1);
+}
+
+.community-disclosure:last-child {
+    border-bottom: 0;
+}
+
+.community-disclosure summary {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .85rem 0;
+    list-style: none;
+    cursor: pointer;
+    font-weight: 650;
+}
+
+.community-disclosure summary::-webkit-details-marker {
+    display: none;
+}
+
+.community-disclosure summary::before {
+    content: "+";
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid var(--community-border, #dce7e1);
+    border-radius: 50%;
+    color: var(--community-green, #126046);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.community-disclosure[open] summary::before {
+    content: "−";
+    background-color: var(--community-soft, #edf7f3);
+}
+
+.community-disclosure-content {
+    padding: 0 0 1rem 2.1rem;
+    color: var(--community-muted, #51645d);
+    line-height: 1.7;
+}
+
+.community-chip:focus-visible,
+.community-link-button:focus-visible,
+.community-disclosure summary:focus-visible {
+    outline: .1875rem solid #258cfb;
+    outline-offset: .125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .community-card-link,
+    .community-stat,
+    .community-chip {
+        transition: none;
+    }
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 575.98px) {
+
+    .community-item {
+        padding: .9rem 1rem;
+    }
+
+    .community-empty {
+        padding: 1.25rem 1rem;
+    }
+
+    .community-chip {
+        min-height: 2.5rem;
+    }
+
+    .community-toolbar-end {
+        flex-basis: 100%;
+        margin-inline-start: 0;
+    }
+}
+
+@media (max-width: 479.98px) {
+
+    .community-facts {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

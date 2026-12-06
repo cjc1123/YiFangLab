@@ -1,0 +1,51 @@
+@model CommentEditViewModel
+
+@{
+    ViewData["Title"] = "编辑评论";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack account-narrow">
+    <a class="account-back" asp-action="Mine">← 返回我的评论</a>
+
+    <header class="community-heading">
+        <h1>编辑评论</h1>
+        <p>
+            @Model.ExperimentTitle · 写于
+            <time datetime="@Model.CreatedAt.ToString("O")">@Model.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+            @if (Model.EditedAt is DateTime editedAt)
+            {
+                <text> · 上次编辑于 </text>
+                <time datetime="@editedAt.ToString("O")">@editedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+            }
+        </p>
+    </header>
+
+    @if (TempData["CommentFlash"] is string flash)
+    {
+        <p class="account-flash" role="status">@flash</p>
+    }
+
+    <form class="account-card account-form" method="post" asp-action="Edit" asp-route-id="@Model.Id">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="account-validation" role="alert"></div>
+        <div class="account-field">
+            <label asp-for="Body"></label>
+            <textarea asp-for="Body" class="form-control" rows="5" maxlength="2000"></textarea>
+            <span asp-validation-for="Body" class="account-error"></span>
+            <p class="account-hint">编辑后会标注“已编辑”；最多 2000 字。</p>
+        </div>
+        <div class="account-form-actions">
+            <button class="btn account-primary" type="submit">保存修改</button>
+            <a class="btn account-secondary" href="@Model.ExperimentUrl">取消</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

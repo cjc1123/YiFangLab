@@ -1,0 +1,108 @@
+@model RecordIndexViewModel
+
+@{
+    ViewData["Title"] = "我的实验记录";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack">
+    <a class="account-back" asp-controller="PersonalSpace" asp-action="Index">← 返回个人空间</a>
+
+    <header class="community-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>在实验里保存的每一次结果都在这里。按实验筛选，点「详情」可以查看参数、结果和数据点。</p>
+    </header>
+
+    @if (TempData["RecordDeleted"] is string deleted)
+    {
+        <p class="account-flash" role="status">@deleted</p>
+    }
+
+    @if (Model.Total == 0)
+    {
+        <div class="community-empty">
+            <p class="community-empty-title">还没有实验记录</p>
+            <p>先去实验工作台完成一次实验，保存结果后，记录会出现在这里。</p>
+            <a class="btn account-primary" asp-controller="Lab" asp-action="Index">去实验工作台</a>
+        </div>
+    }
+    else
+    {
+        <section class="community-card">
+            <div class="community-toolbar">
+                <ul class="community-chips" aria-label="按实验筛选记录">
+                    <li>
+                        <a class="community-chip"
+                           asp-controller="Record" asp-action="Index"
+                           aria-current="@(Model.Type is null ? "page" : null)">全部 · @Model.Total</a>
+                    </li>
+                    @foreach (var filter in Model.Filters)
+                    {
+                        <li>
+                            <a class="community-chip"
+                               asp-controller="Record" asp-action="Index" asp-route-type="@filter.Type"
+                               aria-current="@(Model.Type == filter.Type ? "page" : null)">@filter.Label · @filter.Count</a>
+                        </li>
+                    }
+                </ul>
+                <span class="community-toolbar-end">共 @Model.Records.Count 条</span>
+            </div>
+
+            @if (Model.Records.Count == 0)
+            {
+                <div class="community-empty">
+                    <p class="community-empty-title">这个实验还没有记录</p>
+                    <p>换一个实验筛选，或者回到这个实验保存一次结果。</p>
+                    <a class="btn account-secondary" asp-controller="Record" asp-action="Index">查看全部记录</a>
+                </div>
+            }
+            else
+            {
+                <div class="account-table-wrap" tabindex="0">
+                    <table class="account-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">实验</th>
+                                <th scope="col">结果摘要</th>
+                                <th scope="col">用时</th>
+                                <th scope="col">状态</th>
+                                <th scope="col">保存时间</th>
+                                <th scope="col">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var record in Model.Records)
+                            {
+                                <tr>
+                                    <td>@record.ExperimentTitle</td>
+                                    <td>@record.Summary</td>
+                                    <td>@record.DurationText</td>
+                                    <td>
+                                        @if (record.Status == RecordStatus.Completed)
+                                        {
+                                            <span class="community-badge">已完成</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="community-badge is-warn">进行中</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <time datetime="@record.CreatedAt.ToString("O")">@record.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                                    </td>
+                                    <td>
+                                        <a asp-controller="Record" asp-action="Details" asp-route-id="@record.Id">详情</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+</div>

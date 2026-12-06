@@ -1,0 +1,72 @@
+@model DiscussionIndexViewModel
+
+@{
+    ViewData["Title"] = "实验讨论区";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack">
+    <header class="community-heading">
+        <h1>实验讨论区</h1>
+        <p>按实验看看大家怎么调参数、怎么读结果。这里只讨论实验方法，不作诊疗结论。</p>
+    </header>
+
+    @if (TempData["CommentFlash"] is string flash)
+    {
+        <p class="account-flash" role="status">@flash</p>
+    }
+
+    <div class="community-toolbar">
+        <a class="btn account-secondary" asp-action="Recent">最新讨论</a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a class="btn account-secondary" asp-controller="Comment" asp-action="Mine">我的评论</a>
+        }
+    </div>
+
+    <section class="community-grid" aria-label="按实验查看讨论">
+        @foreach (var experiment in Model.Experiments)
+        {
+            <a class="community-card community-card-link" asp-action="Experiment" asp-route-id="@experiment.Id"
+               aria-label="进入「@experiment.Title」的讨论">
+                <h2 class="community-item-title">@experiment.Title</h2>
+                <span class="community-item-meta">
+                    <span class="community-badge @(experiment.CommentCount == 0 ? "is-muted" : null)">@(experiment.CommentCount == 0 ? "还没有讨论" : $"{experiment.CommentCount} 条讨论")</span>
+                </span>
+                <p class="community-item-body is-clamp">@experiment.Summary</p>
+            </a>
+        }
+    </section>
+
+    <section class="community-card" aria-labelledby="discussion-latest-title">
+        <div class="account-panel-head">
+            <h2 id="discussion-latest-title">最新讨论</h2>
+            <a asp-action="Recent">查看全部</a>
+        </div>
+
+        @if (Model.LatestComments.Count == 0)
+        {
+            <div class="community-empty">
+                <p class="community-empty-title">还没有讨论</p>
+                <p>说说你在拟合直线或划分数据时先调哪个参数。</p>
+            </div>
+        }
+        else
+        {
+            <ul class="community-list">
+                @foreach (var comment in Model.LatestComments)
+                {
+                    <partial name="_CommentItem" model="comment" />
+                }
+            </ul>
+        }
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/discussion.js" asp-append-version="true" defer></script>
+}

@@ -1,0 +1,101 @@
+@model NoteIndexViewModel
+
+@{
+    ViewData["Title"] = "学习笔记";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack">
+    <header class="community-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>同学们在实验里记下的方法与心得。公开笔记所有人可读，私有笔记只有作者和管理员能看。</p>
+    </header>
+
+    @if (TempData["NoteFlash"] is string flash)
+    {
+        <p class="account-flash" role="status">@flash</p>
+    }
+
+    <div class="community-toolbar">
+        <ul class="community-chips" aria-label="按实验筛选">
+            <li>
+                <a class="community-chip" asp-action="Index"
+                   aria-current="@(Model.ExperimentId is null ? "page" : null)">全部</a>
+            </li>
+            @foreach (var experiment in Model.Experiments)
+            {
+                var count = Model.ExperimentCounts.TryGetValue(experiment.Id, out var value) ? value : 0;
+                <li>
+                    <a class="community-chip" asp-action="Index" asp-route-experimentId="@experiment.Id"
+                       aria-current="@(Model.ExperimentId == experiment.Id ? "page" : null)">
+                        @experiment.Title
+                        <span>@count</span>
+                    </a>
+                </li>
+            }
+        </ul>
+        <span class="community-toolbar-end">共 @Model.Notes.Count 篇</span>
+        @if (Model.IsAuthenticated)
+        {
+            <a class="btn account-secondary" asp-controller="PersonalSpace" asp-action="Notes">我的笔记</a>
+            <a class="btn account-primary" asp-action="Create" asp-route-experimentId="@Model.ExperimentId">写一篇笔记</a>
+        }
+    </div>
+
+    @if (Model.Notes.Count == 0)
+    {
+        <section class="community-empty">
+            <p class="community-empty-title">这里还没有公开笔记</p>
+            <p>@(Model.ExperimentId is null
+                ? "写一篇笔记，记录你调参时先看哪个指标、踩过哪些坑。"
+                : "这个实验下还没有人公开笔记，换个实验看看，或者写下第一篇。")</p>
+            @if (Model.IsAuthenticated)
+            {
+                <a class="btn account-primary" asp-action="Create" asp-route-experimentId="@Model.ExperimentId">写第一篇笔记</a>
+            }
+            else
+            {
+                <a class="btn account-primary" asp-controller="Auth" asp-action="Login">登录后写笔记</a>
+            }
+        </section>
+    }
+    else
+    {
+        <section class="community-card" aria-label="公开笔记列表">
+            <ul class="community-list">
+                @foreach (var note in Model.Notes)
+                {
+                    <li class="community-item">
+                        <div class="community-item-head">
+                            <h2 class="community-item-title">
+                                <a asp-action="Details" asp-route-id="@note.Id">@note.Title</a>
+                            </h2>
+                            <span class="community-item-meta">
+                                <span>@note.ExperimentTitle</span>
+                                <span class="community-author">
+                                    @if (note.HasAvatar)
+                                    {
+                                        <img class="community-avatar" src="@Url.Action("Avatar", "Profile", new { id = note.AuthorId })"
+                                             width="32" height="32" alt="" />
+                                    }
+                                    else
+                                    {
+                                        <img class="community-avatar" src="~/images/yifang-default-user-avatar.png"
+                                             width="32" height="32" alt="" asp-append-version="true" />
+                                    }
+                                    <span class="community-author-name">@note.AuthorName</span>
+                                </span>
+                                <time datetime="@note.UpdatedAt.ToString("O")">@note.UpdatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                            </span>
+                        </div>
+                        <p class="community-item-body is-clamp">@note.Summary</p>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</div>
