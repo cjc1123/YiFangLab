@@ -1,0 +1,112 @@
+/* 管理后台基础组件：统计卡、面板与工具条。具体模块页面可在自己的 CSS 中扩展。 */
+.admin-page {
+    --admin-ink: #18312c;
+    --admin-muted: #51645d;
+    --admin-border: #dce7e1;
+    --admin-green: #126046;
+    --admin-green-dark: #0c4935;
+    --admin-soft: #edf7f3;
+    color: var(--admin-ink);
+}
+
+.admin-heading {
+    margin-bottom: 1.25rem;
+}
+
+.admin-heading h1 {
+    margin-bottom: .35rem;
+    font-size: clamp(1.7rem, 3vw, 2.2rem);
+    font-weight: 750;
+}
+
+.admin-heading p {
+    margin: 0;
+    color: var(--admin-muted);
+    line-height: 1.6;
+}
+
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.admin-stat {
+    display: grid;
+    gap: .15rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--admin-border);
+    border-radius: .8125rem;
+    background-color: #fff;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+
+a.admin-stat:hover,
+a.admin-stat:focus-visible {
+    border-color: var(--admin-green);
+    background-color: var(--admin-soft);
+    color: inherit;
+}
+
+a.admin-stat:focus-visible {
+    outline: .1875rem solid #258cfb;
+    outline-offset: .125rem;
+}
+
+.admin-stat-value {
+    font-size: 1.8rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+.admin-stat-label {
+    color: var(--admin-muted);
+    font-size: .9rem;
+}
+
+.admin-panel {
+    margin-bottom: 1rem;
+    padding: clamp(1.1rem, 2.5vw, 1.75rem);
+    border: 1px solid var(--admin-border);
+    border-radius: .8125rem;
+    background-color: #fff;
+}
+
+.admin-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    margin-bottom: .85rem;
+}
+
+.admin-panel-head h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.admin-panel-head a {
+    color: var(--admin-green);
+    text-underline-offset: .2em;
+}
+
+.admin-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem .75rem;
+    margin-bottom: 1rem;
+}
+
+.admin-hint {
+    margin: 0;
+    color: var(--admin-muted);
+    font-size: .875rem;
+    line-height: 1.6;
+}

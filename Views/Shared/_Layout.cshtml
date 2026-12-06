@@ -5,16 +5,18 @@
     var currentAction = routeValues["action"];
     var currentSection = (currentController, currentAction) switch
     {
-        ("PersonalSpace" or "Profile", _) => "PersonalSpace",
+        ("PersonalSpace" or "Profile" or "Note" or "Bookmark" or "Record" or "StudyLog" or "Export" or "Feedback", _) => "PersonalSpace",
         ("Auth", "Login" or "Register") => null,
-        ("LinearFit" or "TrainTest", _) => "Lab",
+        ("LinearFit" or "TrainTest" or "DecisionTree" or "TreeDepth", _) => "Lab",
         ("DatasetDownload", _) => "Dataset",
+        ("AdminDashboard" or "AdminUser" or "AdminExperiment" or "AdminDataset" or "AuditLog", _) => "Admin",
         _ => currentController
     };
     var currentKind = currentAction == "Index" ? "page" : "location";
     string? NavCurrent(string section) => currentSection == section ? currentKind : null;
 
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole("Admin");
     var displayName = User.FindFirstValue("DisplayName") ?? User.Identity?.Name ?? "用户";
     var accountId = User.FindFirstValue(ClaimTypes.NameIdentifier);
     var avatarVersion = User.FindFirstValue("AvatarVersion");
@@ -29,6 +31,8 @@
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/experiment-resource.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/experiment-actions.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/YiFangLab.styles.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
@@ -78,7 +82,13 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li><a class="dropdown-item" asp-controller="PersonalSpace" asp-action="Index">个人空间</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Record" asp-action="Index">我的记录</a></li>
                                     <li><a class="dropdown-item" asp-controller="Profile" asp-action="Index">编辑资料</a></li>
+                                    @if (isAdmin)
+                                    {
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li><a class="dropdown-item" asp-controller="AdminDashboard" asp-action="Index">管理后台</a></li>
+                                    }
                                     <li><hr class="dropdown-divider" /></li>
                                     <li>
                                         <form method="post" asp-controller="Auth" asp-action="Logout">

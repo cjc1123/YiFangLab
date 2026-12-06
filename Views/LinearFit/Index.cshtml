@@ -28,6 +28,8 @@
         <p>帮助小芳找到方剂各药材剂量上下限之间的线性关系</p>
     </header>
 
+    @await Component.InvokeAsync("ExperimentActions", new { type = ExperimentType.LinearFit })
+
     <div id="fit-scenario" class="fit-scenario" role="region" aria-label="情景引入" inert>
         <div class="fit-scenario-clip">
             <div class="fit-card fit-scenario-panel">

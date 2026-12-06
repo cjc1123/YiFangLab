@@ -10,6 +10,8 @@ namespace YiFangLab.Services
         {
             ExperimentType.LinearFit => url.Action("Index", "LinearFit") ?? "/LinearFit",
             ExperimentType.TrainTestSplit => url.Action("Index", "TrainTest") ?? "/TrainTest",
+            ExperimentType.DecisionTreeSingleFeature => url.Action("Index", "DecisionTree") ?? "/DecisionTree",
+            ExperimentType.DecisionTreeTwoFeatures => url.Action("Index", "TreeDepth") ?? "/TreeDepth",
             _ => url.Action("Index", "Lab") ?? "/Lab"
         };
     }

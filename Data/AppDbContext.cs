@@ -27,6 +27,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     public DbSet<ExperimentBookmark> ExperimentBookmarks => Set<ExperimentBookmark>();
 
+    public DbSet<QuizAttempt> QuizAttempts => Set<QuizAttempt>();
+
+    public DbSet<FeedbackEntry> FeedbackEntries => Set<FeedbackEntry>();
+
+    public DbSet<AuditLogEntry> AuditLogEntries => Set<AuditLogEntry>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<AppUser>(user =>
@@ -166,6 +172,40 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             bookmark.HasOne<AppUser>().WithMany()
                 .HasForeignKey(b => b.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<QuizAttempt>(attempt =>
+        {
+            attempt.Property(a => a.AnswersJson).HasMaxLength(2000);
+            attempt.HasOne<AppUser>().WithMany()
+                .HasForeignKey(a => a.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            attempt.HasIndex(a => new { a.UserId, a.CreatedAt });
+        });
+
+        modelBuilder.Entity<FeedbackEntry>(feedback =>
+        {
+            feedback.Property(f => f.Category).HasMaxLength(50);
+            feedback.Property(f => f.Body).HasMaxLength(2000);
+            feedback.Property(f => f.Contact).HasMaxLength(100);
+            feedback.Property(f => f.Status).HasConversion<string>().HasMaxLength(20);
+            // Feedback should outlive the account that submitted it.
+            feedback.HasOne<AppUser>().WithMany()
+                .HasForeignKey(f => f.UserId)
+                .OnDelete(DeleteBehavior.SetNull);
+            feedback.HasIndex(f => new { f.Status, f.CreatedAt });
+        });
+
+        modelBuilder.Entity<AuditLogEntry>(audit =>
+        {
+            audit.Property(a => a.Action).HasMaxLength(50);
+            audit.Property(a => a.TargetType).HasMaxLength(50);
+            audit.Property(a => a.Detail).HasMaxLength(2000);
+            // Audit history is kept even if the operator account is removed.
+            audit.HasOne<AppUser>().WithMany()
+                .HasForeignKey(a => a.ActorId)
+                .OnDelete(DeleteBehavior.SetNull);
+            audit.HasIndex(a => a.CreatedAt);
         });
     }
 }

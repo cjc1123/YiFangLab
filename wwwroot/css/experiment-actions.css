@@ -1,0 +1,74 @@
+/* 实验页通用操作条：收藏、写笔记、去讨论（ExperimentActions 组件）。 */
+.exp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem .65rem;
+    margin-top: 1rem;
+}
+
+.exp-actions-button {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    min-height: 38px;
+    padding: .35rem .85rem;
+    border: 1px solid #dce7e1;
+    border-radius: .5rem;
+    background-color: #fff;
+    color: #126046;
+    font-weight: 650;
+    font-size: .925rem;
+    text-decoration: none;
+}
+
+.exp-actions-button:hover,
+.exp-actions-button:focus-visible {
+    border-color: #126046;
+    background-color: #edf7f3;
+    color: #0c4935;
+}
+
+.exp-actions-button:focus-visible {
+    outline: .1875rem solid #258cfb;
+    outline-offset: .125rem;
+}
+
+.exp-actions-button[aria-pressed="true"] {
+    border-color: #126046;
+    background-color: #edf7f3;
+}
+
+.exp-actions-button[disabled] {
+    cursor: progress;
+    opacity: .65;
+}
+
+.exp-actions-icon {
+    display: inline-flex;
+    color: currentColor;
+}
+
+.exp-actions-count {
+    min-width: 1.35rem;
+    padding: 0 .3rem;
+    border-radius: 999px;
+    background-color: #edf7f3;
+    color: #126046;
+    font-size: .8rem;
+    line-height: 1.35rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.exp-actions-status {
+    flex-basis: 100%;
+    min-height: 1.2em;
+    margin: 0;
+    color: #51645d;
+    font-size: .875rem;
+}
+
+.exp-actions-status:empty {
+    display: none;
+}

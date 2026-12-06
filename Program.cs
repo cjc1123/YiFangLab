@@ -12,6 +12,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddSingleton<LinearFitDatasetReader>();
+builder.Services.AddSingleton<PungencyDatasetReader>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -38,6 +39,17 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 builder.Services.AddScoped<IPasswordHasher<AppUser>, PasswordHasher<AppUser>>();
 
 var app = builder.Build();
+
+// Reset scripts call this mode to rebuild the database without starting the web server.
+if (args.Contains("--init-db", StringComparer.OrdinalIgnoreCase))
+{
+    using var initScope = app.Services.CreateScope();
+    var initDb = initScope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await initDb.Database.MigrateAsync();
+    await SeedData.InitializeAsync(initDb, app.Environment.ContentRootFileProvider);
+    Console.WriteLine("数据库已初始化");
+    return;
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

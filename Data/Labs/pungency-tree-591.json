@@ -1,0 +1,5356 @@
+{
+  "scope": "《中国药典》2020 年版一部「药材和饮片」：取主分析样本 599 条（首个内服克数区间可用者），再剔除 8 条没有【性味与归经】段落的词条，得到 591 条辛味二分类样本。",
+  "source": "单条 API：https://ydz.chp.org.cn/front-api/entry/{entryId}；单条页面：https://ydz.chp.org.cn/#/item?bookId=1&entryId={entryId}；2020 年版发布公告：https://www.nmpa.gov.cn/xxgk/ggtg/ypggtg/ypqtggtg/20200702151301219.html",
+  "method": "对每条 htmlContent 取第一个【性味与归经】段落并做 NFKC 规范化；按第一个“归”切成性味部分：含“辛”记为 isPungent=1。四气按 微寒→-1、寒/大寒→-2、凉→-1、平→0、微温→0.5、温→1、热/大热→2 编码（先匹配“微寒”再“寒”，先匹配“微温”再“温”）。模型：DecisionTreeClassifier(max_depth=1, min_samples_leaf=10, class_weight='balanced', random_state=42)，唯一特征 qiScore；StratifiedKFold(n_splits=5, shuffle=True, random_state=42)；accuracy/AUC 取 5 折均值，混淆矩阵来自 cross_val_predict 的样本外预测。",
+  "official": {
+    "n": 591,
+    "positive": 221,
+    "negative": 370,
+    "threshold": 0.25,
+    "accuracy": 0.753,
+    "baseline": 0.6261,
+    "auc": 0.7291,
+    "confusion": {
+      "tn": 305,
+      "fp": 65,
+      "fn": 81,
+      "tp": 140
+    },
+    "groupMeans": {
+      "pungent": 0.357466,
+      "notPungent": -0.754054
+    }
+  },
+  "depth2": {
+    "doseThreshold": 1.35,
+    "accuracy": 0.7378,
+    "confusion": {
+      "tn": 290,
+      "fp": 80,
+      "fn": 75,
+      "tp": 146
+    },
+    "method": "第一层固定 qiScore > 0.25（不重新学习）。在 qiScore <= 0.25 的非辛分支内，以 doseUpper 为唯一特征拟合深度 1 的 CART 决策树桩：DecisionTreeClassifier(max_depth=1, min_samples_leaf=10, class_weight='balanced', random_state=42)，即按加权基尼不纯度下降最大搜索阈值，左右叶各至少 10 条，叶节点判加权多数类。全量数据上的最佳切分：doseUpper <= 1.350 判 辛味（13 条），doseUpper > 1.350 判 非辛味（373 条）。5 折 CV 中该树桩只在每折训练集上重新拟合，再预测该折验证集；depth2.accuracy 为 5 折平均准确率，confusion 为同一批样本外预测的合并矩阵。注意：非辛分支内没有任何阈值的原始（未加权）准确率能超过常数“非辛”（305/386），因此加权树桩会牺牲部分总体准确率；这正是两层反而略低的原因。"
+  },
+  "samples": [
+    {
+      "entryId": 1,
+      "name": "一枝黄花",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=1"
+    },
+    {
+      "entryId": 2,
+      "name": "丁公藤",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=2"
+    },
+    {
+      "entryId": 3,
+      "name": "丁香",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 1.0,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=3"
+    },
+    {
+      "entryId": 4,
+      "name": "八角茴香",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=4"
+    },
+    {
+      "entryId": 5,
+      "name": "人工牛黄",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 0.15,
+      "upper": 0.35,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=5"
+    },
+    {
+      "entryId": 6,
+      "name": "人参",
+      "qiScore": 0.5,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=6"
+    },
+    {
+      "entryId": 7,
+      "name": "人参叶",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=7"
+    },
+    {
+      "entryId": 8,
+      "name": "儿茶",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 1.0,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=8"
+    },
+    {
+      "entryId": 9,
+      "name": "九里香",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=9"
+    },
+    {
+      "entryId": 10,
+      "name": "九香虫",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=10"
+    },
+    {
+      "entryId": 11,
+      "name": "刀豆",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=11"
+    },
+    {
+      "entryId": 12,
+      "name": "三七",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=12"
+    },
+    {
+      "entryId": 13,
+      "name": "三白草",
+      "qiScore": -2.0,
+      "isPungent": 1,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=13"
+    },
+    {
+      "entryId": 14,
+      "name": "三棱",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=14"
+    },
+    {
+      "entryId": 15,
+      "name": "三颗针",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=15"
+    },
+    {
+      "entryId": 16,
+      "name": "干姜",
+      "qiScore": 2.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=16"
+    },
+    {
+      "entryId": 17,
+      "name": "炮姜",
+      "qiScore": 2.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=17"
+    },
+    {
+      "entryId": 18,
+      "name": "干漆",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 2.0,
+      "upper": 5.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=18"
+    },
+    {
+      "entryId": 19,
+      "name": "土木香",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=19"
+    },
+    {
+      "entryId": 20,
+      "name": "土贝母",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=20"
+    },
+    {
+      "entryId": 22,
+      "name": "土茯苓",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 60.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=22"
+    },
+    {
+      "entryId": 23,
+      "name": "土鳖虫（䗪虫）",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=23"
+    },
+    {
+      "entryId": 24,
+      "name": "大叶紫珠",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=24"
+    },
+    {
+      "entryId": 25,
+      "name": "大血藤",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=25"
+    },
+    {
+      "entryId": 26,
+      "name": "大豆黄卷",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=26"
+    },
+    {
+      "entryId": 27,
+      "name": "大皂角",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 1.0,
+      "upper": 1.5,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=27"
+    },
+    {
+      "entryId": 28,
+      "name": "大青叶",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=28"
+    },
+    {
+      "entryId": 29,
+      "name": "大青盐",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 1.2,
+      "upper": 2.5,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=29"
+    },
+    {
+      "entryId": 30,
+      "name": "大枣",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=30"
+    },
+    {
+      "entryId": 31,
+      "name": "大黄",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=31"
+    },
+    {
+      "entryId": 32,
+      "name": "大蒜",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=32"
+    },
+    {
+      "entryId": 33,
+      "name": "大蓟",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=33"
+    },
+    {
+      "entryId": 34,
+      "name": "大蓟炭",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=34"
+    },
+    {
+      "entryId": 35,
+      "name": "大腹皮",
+      "qiScore": 0.5,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=35"
+    },
+    {
+      "entryId": 36,
+      "name": "山麦冬",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=36"
+    },
+    {
+      "entryId": 37,
+      "name": "山豆根",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=37"
+    },
+    {
+      "entryId": 38,
+      "name": "山茱萸",
+      "qiScore": 0.5,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=38"
+    },
+    {
+      "entryId": 39,
+      "name": "山药",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=39"
+    },
+    {
+      "entryId": 40,
+      "name": "山柰",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=40"
+    },
+    {
+      "entryId": 41,
+      "name": "山香圆叶",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=41"
+    },
+    {
+      "entryId": 42,
+      "name": "山银花",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=42"
+    },
+    {
+      "entryId": 43,
+      "name": "山楂",
+      "qiScore": 0.5,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=43"
+    },
+    {
+      "entryId": 44,
+      "name": "山楂叶",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=44"
+    },
+    {
+      "entryId": 45,
+      "name": "山慈菇",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=45"
+    },
+    {
+      "entryId": 46,
+      "name": "千年健",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=46"
+    },
+    {
+      "entryId": 47,
+      "name": "千里光",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=47"
+    },
+    {
+      "entryId": 48,
+      "name": "千金子",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 1.0,
+      "upper": 2.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=48"
+    },
+    {
+      "entryId": 49,
+      "name": "千金子霜",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 0.5,
+      "upper": 1.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=49"
+    },
+    {
+      "entryId": 50,
+      "name": "川木香",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=50"
+    },
+    {
+      "entryId": 51,
+      "name": "川木通",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=51"
+    },
+    {
+      "entryId": 52,
+      "name": "川贝母",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=52"
+    },
+    {
+      "entryId": 53,
+      "name": "川牛膝",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=53"
+    },
+    {
+      "entryId": 55,
+      "name": "制川乌",
+      "qiScore": 2.0,
+      "isPungent": 1,
+      "lower": 1.5,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=55"
+    },
+    {
+      "entryId": 56,
+      "name": "川芎",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=56"
+    },
+    {
+      "entryId": 57,
+      "name": "川射干",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=57"
+    },
+    {
+      "entryId": 58,
+      "name": "川楝子",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=58"
+    },
+    {
+      "entryId": 59,
+      "name": "广东紫珠",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=59"
+    },
+    {
+      "entryId": 61,
+      "name": "广金钱草",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=61"
+    },
+    {
+      "entryId": 62,
+      "name": "广藿香",
+      "qiScore": 0.5,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=62"
+    },
+    {
+      "entryId": 63,
+      "name": "女贞子",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=63"
+    },
+    {
+      "entryId": 65,
+      "name": "小驳骨",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=65"
+    },
+    {
+      "entryId": 66,
+      "name": "小茴香",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=66"
+    },
+    {
+      "entryId": 67,
+      "name": "小通草",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=67"
+    },
+    {
+      "entryId": 68,
+      "name": "小蓟",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=68"
+    },
+    {
+      "entryId": 69,
+      "name": "飞扬草",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=69"
+    },
+    {
+      "entryId": 70,
+      "name": "马齿苋",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=70"
+    },
+    {
+      "entryId": 71,
+      "name": "马勃",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 2.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=71"
+    },
+    {
+      "entryId": 72,
+      "name": "马钱子",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 0.3,
+      "upper": 0.6,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=72"
+    },
+    {
+      "entryId": 73,
+      "name": "马钱子粉",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 0.3,
+      "upper": 0.6,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=73"
+    },
+    {
+      "entryId": 74,
+      "name": "马鞭草",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=74"
+    },
+    {
+      "entryId": 75,
+      "name": "王不留行",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=75"
+    },
+    {
+      "entryId": 77,
+      "name": "天仙子",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 0.06,
+      "upper": 0.6,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=77"
+    },
+    {
+      "entryId": 78,
+      "name": "天冬",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=78"
+    },
+    {
+      "entryId": 79,
+      "name": "天花粉",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 10.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=79"
+    },
+    {
+      "entryId": 80,
+      "name": "天竺黄",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=80"
+    },
+    {
+      "entryId": 82,
+      "name": "制天南星",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=82"
+    },
+    {
+      "entryId": 83,
+      "name": "天麻",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=83"
+    },
+    {
+      "entryId": 84,
+      "name": "天葵子",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=84"
+    },
+    {
+      "entryId": 85,
+      "name": "天然冰片（右旋龙脑）",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 0.3,
+      "upper": 0.9,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=85"
+    },
+    {
+      "entryId": 86,
+      "name": "云芝",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 27.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=86"
+    },
+    {
+      "entryId": 87,
+      "name": "木瓜",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=87"
+    },
+    {
+      "entryId": 88,
+      "name": "木芙蓉叶",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 10.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=88"
+    },
+    {
+      "entryId": 89,
+      "name": "木香",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=89"
+    },
+    {
+      "entryId": 90,
+      "name": "木贼",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=90"
+    },
+    {
+      "entryId": 91,
+      "name": "木通",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=91"
+    },
+    {
+      "entryId": 92,
+      "name": "木棉花",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=92"
+    },
+    {
+      "entryId": 93,
+      "name": "木蝴蝶",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 1.0,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=93"
+    },
+    {
+      "entryId": 94,
+      "name": "木鳖子",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 0.9,
+      "upper": 1.2,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=94"
+    },
+    {
+      "entryId": 95,
+      "name": "五加皮",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=95"
+    },
+    {
+      "entryId": 96,
+      "name": "五味子",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 2.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=96"
+    },
+    {
+      "entryId": 97,
+      "name": "五倍子",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=97"
+    },
+    {
+      "entryId": 98,
+      "name": "太子参",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=98"
+    },
+    {
+      "entryId": 99,
+      "name": "车前子",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=99"
+    },
+    {
+      "entryId": 100,
+      "name": "车前草",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=100"
+    },
+    {
+      "entryId": 101,
+      "name": "瓦松",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=101"
+    },
+    {
+      "entryId": 102,
+      "name": "瓦楞子",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=102"
+    },
+    {
+      "entryId": 103,
+      "name": "牛黄",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 0.15,
+      "upper": 0.35,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=103"
+    },
+    {
+      "entryId": 104,
+      "name": "牛蒡子",
+      "qiScore": -2.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=104"
+    },
+    {
+      "entryId": 105,
+      "name": "牛膝",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=105"
+    },
+    {
+      "entryId": 107,
+      "name": "升麻",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=107"
+    },
+    {
+      "entryId": 108,
+      "name": "片姜黄",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=108"
+    },
+    {
+      "entryId": 109,
+      "name": "化橘红",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=109"
+    },
+    {
+      "entryId": 110,
+      "name": "月季花",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=110"
+    },
+    {
+      "entryId": 111,
+      "name": "丹参",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 10.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=111"
+    },
+    {
+      "entryId": 112,
+      "name": "乌药",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=112"
+    },
+    {
+      "entryId": 113,
+      "name": "乌梢蛇",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=113"
+    },
+    {
+      "entryId": 114,
+      "name": "乌梅",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=114"
+    },
+    {
+      "entryId": 115,
+      "name": "火麻仁",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 10.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=115"
+    },
+    {
+      "entryId": 117,
+      "name": "巴豆霜",
+      "qiScore": 2.0,
+      "isPungent": 1,
+      "lower": 0.1,
+      "upper": 0.3,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=117"
+    },
+    {
+      "entryId": 118,
+      "name": "巴戟天",
+      "qiScore": 0.5,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=118"
+    },
+    {
+      "entryId": 120,
+      "name": "水牛角",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=120"
+    },
+    {
+      "entryId": 121,
+      "name": "水红花子",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=121"
+    },
+    {
+      "entryId": 122,
+      "name": "水蛭",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 1.0,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=122"
+    },
+    {
+      "entryId": 123,
+      "name": "玉竹",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=123"
+    },
+    {
+      "entryId": 124,
+      "name": "功劳木",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=124"
+    },
+    {
+      "entryId": 125,
+      "name": "甘松",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=125"
+    },
+    {
+      "entryId": 126,
+      "name": "甘草",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 2.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=126"
+    },
+    {
+      "entryId": 127,
+      "name": "炙甘草",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 2.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=127"
+    },
+    {
+      "entryId": 128,
+      "name": "甘遂",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 0.5,
+      "upper": 1.5,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=128"
+    },
+    {
+      "entryId": 129,
+      "name": "艾片（左旋龙脑）",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 0.15,
+      "upper": 0.3,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=129"
+    },
+    {
+      "entryId": 130,
+      "name": "艾叶",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=130"
+    },
+    {
+      "entryId": 131,
+      "name": "石韦",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=131"
+    },
+    {
+      "entryId": 132,
+      "name": "石吊兰",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=132"
+    },
+    {
+      "entryId": 133,
+      "name": "石决明",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 20.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=133"
+    },
+    {
+      "entryId": 134,
+      "name": "石菖蒲",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=134"
+    },
+    {
+      "entryId": 135,
+      "name": "石斛",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=135"
+    },
+    {
+      "entryId": 136,
+      "name": "石榴皮",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=136"
+    },
+    {
+      "entryId": 137,
+      "name": "石膏",
+      "qiScore": -2.0,
+      "isPungent": 1,
+      "lower": 15.0,
+      "upper": 60.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=137"
+    },
+    {
+      "entryId": 139,
+      "name": "布渣叶",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=139"
+    },
+    {
+      "entryId": 140,
+      "name": "龙胆",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=140"
+    },
+    {
+      "entryId": 141,
+      "name": "龙眼肉",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=141"
+    },
+    {
+      "entryId": 142,
+      "name": "龙脷叶",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=142"
+    },
+    {
+      "entryId": 143,
+      "name": "平贝母",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=143"
+    },
+    {
+      "entryId": 144,
+      "name": "北刘寄奴",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=144"
+    },
+    {
+      "entryId": 145,
+      "name": "北豆根",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=145"
+    },
+    {
+      "entryId": 146,
+      "name": "北沙参",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=146"
+    },
+    {
+      "entryId": 147,
+      "name": "四季青",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 60.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=147"
+    },
+    {
+      "entryId": 148,
+      "name": "生姜",
+      "qiScore": 0.5,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=148"
+    },
+    {
+      "entryId": 149,
+      "name": "仙茅",
+      "qiScore": 2.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=149"
+    },
+    {
+      "entryId": 150,
+      "name": "仙鹤草",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=150"
+    },
+    {
+      "entryId": 151,
+      "name": "白及",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=151"
+    },
+    {
+      "entryId": 152,
+      "name": "白术",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=152"
+    },
+    {
+      "entryId": 153,
+      "name": "白头翁",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=153"
+    },
+    {
+      "entryId": 154,
+      "name": "白芍",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=154"
+    },
+    {
+      "entryId": 155,
+      "name": "白芷",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=155"
+    },
+    {
+      "entryId": 156,
+      "name": "白附子",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=156"
+    },
+    {
+      "entryId": 157,
+      "name": "白茅根",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=157"
+    },
+    {
+      "entryId": 158,
+      "name": "白矾",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 0.6,
+      "upper": 1.5,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=158"
+    },
+    {
+      "entryId": 159,
+      "name": "白果",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=159"
+    },
+    {
+      "entryId": 160,
+      "name": "白屈菜",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 18.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=160"
+    },
+    {
+      "entryId": 161,
+      "name": "白前",
+      "qiScore": 0.5,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=161"
+    },
+    {
+      "entryId": 162,
+      "name": "白扁豆",
+      "qiScore": 0.5,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=162"
+    },
+    {
+      "entryId": 163,
+      "name": "白蔹",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=163"
+    },
+    {
+      "entryId": 164,
+      "name": "白鲜皮",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=164"
+    },
+    {
+      "entryId": 165,
+      "name": "白薇",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=165"
+    },
+    {
+      "entryId": 166,
+      "name": "瓜子金",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=166"
+    },
+    {
+      "entryId": 167,
+      "name": "瓜蒌",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=167"
+    },
+    {
+      "entryId": 168,
+      "name": "瓜蒌子",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=168"
+    },
+    {
+      "entryId": 169,
+      "name": "炒瓜蒌子",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=169"
+    },
+    {
+      "entryId": 170,
+      "name": "瓜蒌皮",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=170"
+    },
+    {
+      "entryId": 171,
+      "name": "冬瓜皮",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=171"
+    },
+    {
+      "entryId": 172,
+      "name": "冬虫夏草",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=172"
+    },
+    {
+      "entryId": 173,
+      "name": "冬凌草",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 30.0,
+      "upper": 60.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=173"
+    },
+    {
+      "entryId": 175,
+      "name": "玄明粉",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=175"
+    },
+    {
+      "entryId": 176,
+      "name": "玄参",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=176"
+    },
+    {
+      "entryId": 177,
+      "name": "半边莲",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=177"
+    },
+    {
+      "entryId": 178,
+      "name": "半枝莲",
+      "qiScore": -2.0,
+      "isPungent": 1,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=178"
+    },
+    {
+      "entryId": 179,
+      "name": "半夏",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=179"
+    },
+    {
+      "entryId": 180,
+      "name": "法半夏",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=180"
+    },
+    {
+      "entryId": 181,
+      "name": "姜半夏",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=181"
+    },
+    {
+      "entryId": 182,
+      "name": "清半夏",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=182"
+    },
+    {
+      "entryId": 183,
+      "name": "母丁香",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 1.0,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=183"
+    },
+    {
+      "entryId": 184,
+      "name": "丝瓜络",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=184"
+    },
+    {
+      "entryId": 185,
+      "name": "老鹳草",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=185"
+    },
+    {
+      "entryId": 186,
+      "name": "地龙",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=186"
+    },
+    {
+      "entryId": 187,
+      "name": "地枫皮",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=187"
+    },
+    {
+      "entryId": 188,
+      "name": "地肤子",
+      "qiScore": -2.0,
+      "isPungent": 1,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=188"
+    },
+    {
+      "entryId": 189,
+      "name": "地骨皮",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=189"
+    },
+    {
+      "entryId": 190,
+      "name": "地黄",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 12.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=190"
+    },
+    {
+      "entryId": 191,
+      "name": "熟地黄",
+      "qiScore": 0.5,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=191"
+    },
+    {
+      "entryId": 192,
+      "name": "地榆",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=192"
+    },
+    {
+      "entryId": 193,
+      "name": "地锦草",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 9.0,
+      "upper": 20.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=193"
+    },
+    {
+      "entryId": 194,
+      "name": "芒硝",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=194"
+    },
+    {
+      "entryId": 196,
+      "name": "亚麻子",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=196"
+    },
+    {
+      "entryId": 197,
+      "name": "西瓜霜",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 0.5,
+      "upper": 1.5,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=197"
+    },
+    {
+      "entryId": 198,
+      "name": "西红花",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 1.0,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=198"
+    },
+    {
+      "entryId": 199,
+      "name": "西青果",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 1.5,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=199"
+    },
+    {
+      "entryId": 200,
+      "name": "西河柳",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=200"
+    },
+    {
+      "entryId": 201,
+      "name": "西洋参",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=201"
+    },
+    {
+      "entryId": 202,
+      "name": "百合",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=202"
+    },
+    {
+      "entryId": 203,
+      "name": "百部",
+      "qiScore": 0.5,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=203"
+    },
+    {
+      "entryId": 204,
+      "name": "当归",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=204"
+    },
+    {
+      "entryId": 205,
+      "name": "当药",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=205"
+    },
+    {
+      "entryId": 207,
+      "name": "肉苁蓉",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=207"
+    },
+    {
+      "entryId": 208,
+      "name": "肉豆蔻",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=208"
+    },
+    {
+      "entryId": 209,
+      "name": "肉桂",
+      "qiScore": 2.0,
+      "isPungent": 1,
+      "lower": 1.0,
+      "upper": 5.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=209"
+    },
+    {
+      "entryId": 210,
+      "name": "朱砂",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 0.1,
+      "upper": 0.5,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=210"
+    },
+    {
+      "entryId": 211,
+      "name": "朱砂根",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=211"
+    },
+    {
+      "entryId": 212,
+      "name": "竹节参",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=212"
+    },
+    {
+      "entryId": 213,
+      "name": "竹茹",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=213"
+    },
+    {
+      "entryId": 214,
+      "name": "延胡索（元胡）",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=214"
+    },
+    {
+      "entryId": 215,
+      "name": "华山参",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 0.1,
+      "upper": 0.2,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=215"
+    },
+    {
+      "entryId": 216,
+      "name": "自然铜",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=216"
+    },
+    {
+      "entryId": 217,
+      "name": "伊贝母",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=217"
+    },
+    {
+      "entryId": 218,
+      "name": "血余炭",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=218"
+    },
+    {
+      "entryId": 219,
+      "name": "血竭",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 1.0,
+      "upper": 2.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=219"
+    },
+    {
+      "entryId": 220,
+      "name": "全蝎",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=220"
+    },
+    {
+      "entryId": 221,
+      "name": "合欢皮",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=221"
+    },
+    {
+      "entryId": 222,
+      "name": "合欢花",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=222"
+    },
+    {
+      "entryId": 223,
+      "name": "决明子",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=223"
+    },
+    {
+      "entryId": 224,
+      "name": "冰片（合成龙脑）",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 0.15,
+      "upper": 0.3,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=224"
+    },
+    {
+      "entryId": 225,
+      "name": "关黄柏",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=225"
+    },
+    {
+      "entryId": 226,
+      "name": "灯心草",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 1.0,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=226"
+    },
+    {
+      "entryId": 227,
+      "name": "灯盏细辛（灯盏花）",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=227"
+    },
+    {
+      "entryId": 228,
+      "name": "安息香",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 0.6,
+      "upper": 1.5,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=228"
+    },
+    {
+      "entryId": 229,
+      "name": "防己",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=229"
+    },
+    {
+      "entryId": 230,
+      "name": "防风",
+      "qiScore": 0.5,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=230"
+    },
+    {
+      "entryId": 231,
+      "name": "红大戟",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 1.5,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=231"
+    },
+    {
+      "entryId": 232,
+      "name": "红花",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=232"
+    },
+    {
+      "entryId": 233,
+      "name": "红花龙胆",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=233"
+    },
+    {
+      "entryId": 234,
+      "name": "红芪",
+      "qiScore": 0.5,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=234"
+    },
+    {
+      "entryId": 235,
+      "name": "炙红芪",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=235"
+    },
+    {
+      "entryId": 236,
+      "name": "红豆蔻",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=236"
+    },
+    {
+      "entryId": 237,
+      "name": "红参",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=237"
+    },
+    {
+      "entryId": 239,
+      "name": "红景天",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=239"
+    },
+    {
+      "entryId": 240,
+      "name": "麦冬",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=240"
+    },
+    {
+      "entryId": 241,
+      "name": "麦芽",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 10.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=241"
+    },
+    {
+      "entryId": 242,
+      "name": "远志",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=242"
+    },
+    {
+      "entryId": 243,
+      "name": "赤小豆",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=243"
+    },
+    {
+      "entryId": 244,
+      "name": "赤石脂",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=244"
+    },
+    {
+      "entryId": 245,
+      "name": "赤芍",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=245"
+    },
+    {
+      "entryId": 246,
+      "name": "芫花",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 1.5,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=246"
+    },
+    {
+      "entryId": 247,
+      "name": "花椒",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=247"
+    },
+    {
+      "entryId": 248,
+      "name": "花蕊石",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 4.5,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=248"
+    },
+    {
+      "entryId": 249,
+      "name": "芥子",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=249"
+    },
+    {
+      "entryId": 250,
+      "name": "苍术",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=250"
+    },
+    {
+      "entryId": 251,
+      "name": "苍耳子",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=251"
+    },
+    {
+      "entryId": 252,
+      "name": "芡实",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=252"
+    },
+    {
+      "entryId": 253,
+      "name": "芦荟",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 2.0,
+      "upper": 5.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=253"
+    },
+    {
+      "entryId": 254,
+      "name": "芦根",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=254"
+    },
+    {
+      "entryId": 255,
+      "name": "苏木",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=255"
+    },
+    {
+      "entryId": 256,
+      "name": "苏合香",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 0.3,
+      "upper": 1.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=256"
+    },
+    {
+      "entryId": 257,
+      "name": "杜仲",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=257"
+    },
+    {
+      "entryId": 258,
+      "name": "杜仲叶",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 10.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=258"
+    },
+    {
+      "entryId": 259,
+      "name": "杠板归",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=259"
+    },
+    {
+      "entryId": 260,
+      "name": "巫山淫羊藿",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=260"
+    },
+    {
+      "entryId": 261,
+      "name": "豆蔻",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=261"
+    },
+    {
+      "entryId": 262,
+      "name": "两头尖",
+      "qiScore": 2.0,
+      "isPungent": 1,
+      "lower": 1.0,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=262"
+    },
+    {
+      "entryId": 263,
+      "name": "两面针",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=263"
+    },
+    {
+      "entryId": 264,
+      "name": "连钱草",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=264"
+    },
+    {
+      "entryId": 265,
+      "name": "连翘",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=265"
+    },
+    {
+      "entryId": 266,
+      "name": "吴茱萸",
+      "qiScore": 2.0,
+      "isPungent": 1,
+      "lower": 2.0,
+      "upper": 5.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=266"
+    },
+    {
+      "entryId": 267,
+      "name": "牡丹皮",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=267"
+    },
+    {
+      "entryId": 269,
+      "name": "牡蛎",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=269"
+    },
+    {
+      "entryId": 270,
+      "name": "体外培育牛黄",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 0.15,
+      "upper": 0.35,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=270"
+    },
+    {
+      "entryId": 271,
+      "name": "何首乌",
+      "qiScore": 0.5,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=271"
+    },
+    {
+      "entryId": 272,
+      "name": "制何首乌",
+      "qiScore": 0.5,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=272"
+    },
+    {
+      "entryId": 273,
+      "name": "伸筋草",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=273"
+    },
+    {
+      "entryId": 274,
+      "name": "皂角刺",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=274"
+    },
+    {
+      "entryId": 275,
+      "name": "皂矾（绿矾）",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 0.8,
+      "upper": 1.6,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=275"
+    },
+    {
+      "entryId": 276,
+      "name": "佛手",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=276"
+    },
+    {
+      "entryId": 277,
+      "name": "余甘子",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=277"
+    },
+    {
+      "entryId": 278,
+      "name": "谷芽",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=278"
+    },
+    {
+      "entryId": 279,
+      "name": "谷精草",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=279"
+    },
+    {
+      "entryId": 280,
+      "name": "龟甲",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 24.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=280"
+    },
+    {
+      "entryId": 281,
+      "name": "龟甲胶",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=281"
+    },
+    {
+      "entryId": 282,
+      "name": "辛夷",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=282"
+    },
+    {
+      "entryId": 283,
+      "name": "羌活",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=283"
+    },
+    {
+      "entryId": 284,
+      "name": "沙苑子",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=284"
+    },
+    {
+      "entryId": 285,
+      "name": "沙棘",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=285"
+    },
+    {
+      "entryId": 286,
+      "name": "沉香",
+      "qiScore": 0.5,
+      "isPungent": 1,
+      "lower": 1.0,
+      "upper": 5.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=286"
+    },
+    {
+      "entryId": 287,
+      "name": "没药",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 5.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=287"
+    },
+    {
+      "entryId": 288,
+      "name": "诃子",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=288"
+    },
+    {
+      "entryId": 289,
+      "name": "补骨脂",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=289"
+    },
+    {
+      "entryId": 290,
+      "name": "灵芝",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=290"
+    },
+    {
+      "entryId": 291,
+      "name": "阿胶",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=291"
+    },
+    {
+      "entryId": 292,
+      "name": "阿魏",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 1.0,
+      "upper": 1.5,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=292"
+    },
+    {
+      "entryId": 293,
+      "name": "陈皮",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=293"
+    },
+    {
+      "entryId": 294,
+      "name": "附子",
+      "qiScore": 2.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=294"
+    },
+    {
+      "entryId": 295,
+      "name": "忍冬藤",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=295"
+    },
+    {
+      "entryId": 296,
+      "name": "鸡内金",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=296"
+    },
+    {
+      "entryId": 297,
+      "name": "鸡血藤",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=297"
+    },
+    {
+      "entryId": 298,
+      "name": "鸡骨草",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=298"
+    },
+    {
+      "entryId": 299,
+      "name": "鸡冠花",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=299"
+    },
+    {
+      "entryId": 300,
+      "name": "青风藤",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=300"
+    },
+    {
+      "entryId": 301,
+      "name": "青叶胆",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 10.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=301"
+    },
+    {
+      "entryId": 302,
+      "name": "青皮",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=302"
+    },
+    {
+      "entryId": 303,
+      "name": "青果",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=303"
+    },
+    {
+      "entryId": 304,
+      "name": "青葙子",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=304"
+    },
+    {
+      "entryId": 305,
+      "name": "青蒿",
+      "qiScore": -2.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=305"
+    },
+    {
+      "entryId": 306,
+      "name": "青礞石",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=306"
+    },
+    {
+      "entryId": 307,
+      "name": "青黛",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 1.0,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=307"
+    },
+    {
+      "entryId": 308,
+      "name": "玫瑰花",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=308"
+    },
+    {
+      "entryId": 309,
+      "name": "苦木",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 4.5,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=309"
+    },
+    {
+      "entryId": 310,
+      "name": "苦玄参",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=310"
+    },
+    {
+      "entryId": 311,
+      "name": "苦地丁",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=311"
+    },
+    {
+      "entryId": 312,
+      "name": "苦杏仁",
+      "qiScore": 0.5,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=312"
+    },
+    {
+      "entryId": 313,
+      "name": "苦参",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 4.5,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=313"
+    },
+    {
+      "entryId": 314,
+      "name": "苦楝皮",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=314"
+    },
+    {
+      "entryId": 315,
+      "name": "苘麻子",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=315"
+    },
+    {
+      "entryId": 316,
+      "name": "枇杷叶",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=316"
+    },
+    {
+      "entryId": 317,
+      "name": "板蓝根",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=317"
+    },
+    {
+      "entryId": 319,
+      "name": "枫香脂",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 1.0,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=319"
+    },
+    {
+      "entryId": 320,
+      "name": "刺五加",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 9.0,
+      "upper": 27.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=320"
+    },
+    {
+      "entryId": 321,
+      "name": "郁李仁",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=321"
+    },
+    {
+      "entryId": 322,
+      "name": "郁金",
+      "qiScore": -2.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=322"
+    },
+    {
+      "entryId": 323,
+      "name": "虎杖",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=323"
+    },
+    {
+      "entryId": 324,
+      "name": "昆布",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=324"
+    },
+    {
+      "entryId": 325,
+      "name": "明党参",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=325"
+    },
+    {
+      "entryId": 326,
+      "name": "岩白菜",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=326"
+    },
+    {
+      "entryId": 327,
+      "name": "罗布麻叶",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=327"
+    },
+    {
+      "entryId": 328,
+      "name": "罗汉果",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=328"
+    },
+    {
+      "entryId": 329,
+      "name": "知母",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=329"
+    },
+    {
+      "entryId": 330,
+      "name": "垂盆草",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=330"
+    },
+    {
+      "entryId": 331,
+      "name": "委陵菜",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=331"
+    },
+    {
+      "entryId": 332,
+      "name": "使君子",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=332"
+    },
+    {
+      "entryId": 333,
+      "name": "侧柏叶",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=333"
+    },
+    {
+      "entryId": 334,
+      "name": "佩兰",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=334"
+    },
+    {
+      "entryId": 335,
+      "name": "金龙胆草",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=335"
+    },
+    {
+      "entryId": 336,
+      "name": "金果榄",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=336"
+    },
+    {
+      "entryId": 337,
+      "name": "金沸草",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=337"
+    },
+    {
+      "entryId": 338,
+      "name": "金荞麦",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 15.0,
+      "upper": 45.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=338"
+    },
+    {
+      "entryId": 339,
+      "name": "金钱白花蛇",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 2.0,
+      "upper": 5.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=339"
+    },
+    {
+      "entryId": 340,
+      "name": "金钱草",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 60.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=340"
+    },
+    {
+      "entryId": 341,
+      "name": "金铁锁",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 0.1,
+      "upper": 0.3,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=341"
+    },
+    {
+      "entryId": 342,
+      "name": "金银花",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=342"
+    },
+    {
+      "entryId": 343,
+      "name": "金樱子",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=343"
+    },
+    {
+      "entryId": 344,
+      "name": "金礞石",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=344"
+    },
+    {
+      "entryId": 345,
+      "name": "乳香",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 5.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=345"
+    },
+    {
+      "entryId": 346,
+      "name": "肿节风",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=346"
+    },
+    {
+      "entryId": 347,
+      "name": "鱼腥草",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 15.0,
+      "upper": 25.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=347"
+    },
+    {
+      "entryId": 348,
+      "name": "狗脊",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=348"
+    },
+    {
+      "entryId": 349,
+      "name": "京大戟",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 1.5,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=349"
+    },
+    {
+      "entryId": 350,
+      "name": "闹羊花",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 0.6,
+      "upper": 1.5,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=350"
+    },
+    {
+      "entryId": 351,
+      "name": "卷柏",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=351"
+    },
+    {
+      "entryId": 353,
+      "name": "油松节",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=353"
+    },
+    {
+      "entryId": 354,
+      "name": "泽兰",
+      "qiScore": 0.5,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=354"
+    },
+    {
+      "entryId": 355,
+      "name": "泽泻",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=355"
+    },
+    {
+      "entryId": 356,
+      "name": "降香",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=356"
+    },
+    {
+      "entryId": 357,
+      "name": "细辛",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 1.0,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=357"
+    },
+    {
+      "entryId": 358,
+      "name": "贯叶金丝桃",
+      "qiScore": -2.0,
+      "isPungent": 1,
+      "lower": 2.0,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=358"
+    },
+    {
+      "entryId": 359,
+      "name": "珍珠",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 0.1,
+      "upper": 0.3,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=359"
+    },
+    {
+      "entryId": 360,
+      "name": "珍珠母",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 10.0,
+      "upper": 25.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=360"
+    },
+    {
+      "entryId": 361,
+      "name": "荆芥",
+      "qiScore": 0.5,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=361"
+    },
+    {
+      "entryId": 362,
+      "name": "荆芥炭",
+      "qiScore": 0.5,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=362"
+    },
+    {
+      "entryId": 363,
+      "name": "荆芥穗",
+      "qiScore": 0.5,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=363"
+    },
+    {
+      "entryId": 364,
+      "name": "荆芥穗炭",
+      "qiScore": 0.5,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=364"
+    },
+    {
+      "entryId": 365,
+      "name": "茜草",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=365"
+    },
+    {
+      "entryId": 366,
+      "name": "荜茇",
+      "qiScore": 2.0,
+      "isPungent": 1,
+      "lower": 1.0,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=366"
+    },
+    {
+      "entryId": 367,
+      "name": "荜澄茄",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 1.0,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=367"
+    },
+    {
+      "entryId": 369,
+      "name": "制草乌",
+      "qiScore": 2.0,
+      "isPungent": 1,
+      "lower": 1.5,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=369"
+    },
+    {
+      "entryId": 370,
+      "name": "草乌叶",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 1.0,
+      "upper": 1.2,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=370"
+    },
+    {
+      "entryId": 371,
+      "name": "草豆蔻",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=371"
+    },
+    {
+      "entryId": 372,
+      "name": "草果",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=372"
+    },
+    {
+      "entryId": 373,
+      "name": "茵陈",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=373"
+    },
+    {
+      "entryId": 374,
+      "name": "茯苓",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 10.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=374"
+    },
+    {
+      "entryId": 375,
+      "name": "茯苓皮",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=375"
+    },
+    {
+      "entryId": 376,
+      "name": "茺蔚子",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=376"
+    },
+    {
+      "entryId": 377,
+      "name": "胡芦巴",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=377"
+    },
+    {
+      "entryId": 378,
+      "name": "胡黄连",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=378"
+    },
+    {
+      "entryId": 379,
+      "name": "胡椒",
+      "qiScore": 2.0,
+      "isPungent": 1,
+      "lower": 0.6,
+      "upper": 1.5,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=379"
+    },
+    {
+      "entryId": 380,
+      "name": "荔枝核",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=380"
+    },
+    {
+      "entryId": 381,
+      "name": "南五味子",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 2.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=381"
+    },
+    {
+      "entryId": 382,
+      "name": "南沙参",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=382"
+    },
+    {
+      "entryId": 383,
+      "name": "南板蓝根",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=383"
+    },
+    {
+      "entryId": 384,
+      "name": "南鹤虱",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=384"
+    },
+    {
+      "entryId": 385,
+      "name": "枳壳",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=385"
+    },
+    {
+      "entryId": 386,
+      "name": "枳实",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=386"
+    },
+    {
+      "entryId": 387,
+      "name": "柏子仁",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=387"
+    },
+    {
+      "entryId": 388,
+      "name": "栀子",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=388"
+    },
+    {
+      "entryId": 389,
+      "name": "焦栀子",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=389"
+    },
+    {
+      "entryId": 390,
+      "name": "枸杞子",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=390"
+    },
+    {
+      "entryId": 391,
+      "name": "枸骨叶",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=391"
+    },
+    {
+      "entryId": 392,
+      "name": "柿蒂",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=392"
+    },
+    {
+      "entryId": 393,
+      "name": "威灵仙",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=393"
+    },
+    {
+      "entryId": 394,
+      "name": "厚朴",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=394"
+    },
+    {
+      "entryId": 395,
+      "name": "厚朴花",
+      "qiScore": 0.5,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=395"
+    },
+    {
+      "entryId": 396,
+      "name": "砂仁",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=396"
+    },
+    {
+      "entryId": 397,
+      "name": "牵牛子",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=397"
+    },
+    {
+      "entryId": 398,
+      "name": "轻粉",
+      "qiScore": -2.0,
+      "isPungent": 1,
+      "lower": 0.1,
+      "upper": 0.2,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=398"
+    },
+    {
+      "entryId": 399,
+      "name": "鸦胆子",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 0.5,
+      "upper": 2.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=399"
+    },
+    {
+      "entryId": 400,
+      "name": "韭菜子",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=400"
+    },
+    {
+      "entryId": 401,
+      "name": "哈蟆油",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=401"
+    },
+    {
+      "entryId": 402,
+      "name": "骨碎补",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=402"
+    },
+    {
+      "entryId": 403,
+      "name": "钟乳石",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=403"
+    },
+    {
+      "entryId": 404,
+      "name": "钩藤",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=404"
+    },
+    {
+      "entryId": 405,
+      "name": "香加皮",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=405"
+    },
+    {
+      "entryId": 406,
+      "name": "香附",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=406"
+    },
+    {
+      "entryId": 407,
+      "name": "香橼",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=407"
+    },
+    {
+      "entryId": 408,
+      "name": "香薷",
+      "qiScore": 0.5,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=408"
+    },
+    {
+      "entryId": 409,
+      "name": "重楼",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=409"
+    },
+    {
+      "entryId": 410,
+      "name": "禹州漏芦",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=410"
+    },
+    {
+      "entryId": 411,
+      "name": "禹余粮",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=411"
+    },
+    {
+      "entryId": 412,
+      "name": "胆南星",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=412"
+    },
+    {
+      "entryId": 414,
+      "name": "独一味",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 2.0,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=414"
+    },
+    {
+      "entryId": 415,
+      "name": "独活",
+      "qiScore": 0.5,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=415"
+    },
+    {
+      "entryId": 416,
+      "name": "急性子",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 5.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=416"
+    },
+    {
+      "entryId": 417,
+      "name": "姜黄",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=417"
+    },
+    {
+      "entryId": 418,
+      "name": "前胡",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=418"
+    },
+    {
+      "entryId": 419,
+      "name": "首乌藤",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=419"
+    },
+    {
+      "entryId": 420,
+      "name": "洪连",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 1.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=420"
+    },
+    {
+      "entryId": 421,
+      "name": "洋金花",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 0.3,
+      "upper": 0.6,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=421"
+    },
+    {
+      "entryId": 422,
+      "name": "穿山龙",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=422"
+    },
+    {
+      "entryId": 423,
+      "name": "穿心莲",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=423"
+    },
+    {
+      "entryId": 424,
+      "name": "络石藤",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=424"
+    },
+    {
+      "entryId": 425,
+      "name": "秦艽",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=425"
+    },
+    {
+      "entryId": 426,
+      "name": "秦皮",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=426"
+    },
+    {
+      "entryId": 427,
+      "name": "珠子参",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=427"
+    },
+    {
+      "entryId": 428,
+      "name": "莱菔子",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=428"
+    },
+    {
+      "entryId": 429,
+      "name": "莲子",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=429"
+    },
+    {
+      "entryId": 430,
+      "name": "莲子心",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 2.0,
+      "upper": 5.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=430"
+    },
+    {
+      "entryId": 431,
+      "name": "莲房",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=431"
+    },
+    {
+      "entryId": 432,
+      "name": "莲须",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 5.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=432"
+    },
+    {
+      "entryId": 433,
+      "name": "莪术",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=433"
+    },
+    {
+      "entryId": 434,
+      "name": "荷叶",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=434"
+    },
+    {
+      "entryId": 435,
+      "name": "桂枝",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=435"
+    },
+    {
+      "entryId": 436,
+      "name": "桔梗",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=436"
+    },
+    {
+      "entryId": 437,
+      "name": "桃仁",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=437"
+    },
+    {
+      "entryId": 438,
+      "name": "桃枝",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=438"
+    },
+    {
+      "entryId": 439,
+      "name": "核桃仁",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=439"
+    },
+    {
+      "entryId": 440,
+      "name": "夏天无",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=440"
+    },
+    {
+      "entryId": 441,
+      "name": "夏枯草",
+      "qiScore": -2.0,
+      "isPungent": 1,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=441"
+    },
+    {
+      "entryId": 442,
+      "name": "柴胡",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=442"
+    },
+    {
+      "entryId": 443,
+      "name": "党参",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=443"
+    },
+    {
+      "entryId": 444,
+      "name": "鸭跖草",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=444"
+    },
+    {
+      "entryId": 445,
+      "name": "铁皮石斛",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=445"
+    },
+    {
+      "entryId": 446,
+      "name": "积雪草",
+      "qiScore": -2.0,
+      "isPungent": 1,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=446"
+    },
+    {
+      "entryId": 447,
+      "name": "臭灵丹草",
+      "qiScore": -2.0,
+      "isPungent": 1,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=447"
+    },
+    {
+      "entryId": 448,
+      "name": "射干",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=448"
+    },
+    {
+      "entryId": 449,
+      "name": "徐长卿",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=449"
+    },
+    {
+      "entryId": 451,
+      "name": "凌霄花",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=451"
+    },
+    {
+      "entryId": 452,
+      "name": "高山辣根菜",
+      "qiScore": -2.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=452"
+    },
+    {
+      "entryId": 453,
+      "name": "高良姜",
+      "qiScore": 2.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=453"
+    },
+    {
+      "entryId": 454,
+      "name": "拳参",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=454"
+    },
+    {
+      "entryId": 455,
+      "name": "粉萆薢",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=455"
+    },
+    {
+      "entryId": 456,
+      "name": "粉葛",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 10.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=456"
+    },
+    {
+      "entryId": 457,
+      "name": "益母草",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=457"
+    },
+    {
+      "entryId": 458,
+      "name": "益智",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=458"
+    },
+    {
+      "entryId": 459,
+      "name": "浙贝母",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=459"
+    },
+    {
+      "entryId": 460,
+      "name": "娑罗子",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=460"
+    },
+    {
+      "entryId": 461,
+      "name": "海马",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=461"
+    },
+    {
+      "entryId": 462,
+      "name": "海风藤",
+      "qiScore": 0.5,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=462"
+    },
+    {
+      "entryId": 463,
+      "name": "海龙",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=463"
+    },
+    {
+      "entryId": 464,
+      "name": "海金沙",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=464"
+    },
+    {
+      "entryId": 465,
+      "name": "海螵蛸",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=465"
+    },
+    {
+      "entryId": 466,
+      "name": "海藻",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=466"
+    },
+    {
+      "entryId": 467,
+      "name": "浮萍",
+      "qiScore": -2.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=467"
+    },
+    {
+      "entryId": 468,
+      "name": "通关藤",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 20.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=468"
+    },
+    {
+      "entryId": 469,
+      "name": "通草",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 5.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=469"
+    },
+    {
+      "entryId": 470,
+      "name": "预知子",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=470"
+    },
+    {
+      "entryId": 471,
+      "name": "桑叶",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=471"
+    },
+    {
+      "entryId": 472,
+      "name": "桑白皮",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=472"
+    },
+    {
+      "entryId": 473,
+      "name": "桑枝",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=473"
+    },
+    {
+      "entryId": 474,
+      "name": "桑寄生",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=474"
+    },
+    {
+      "entryId": 475,
+      "name": "桑椹",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=475"
+    },
+    {
+      "entryId": 476,
+      "name": "桑螵蛸",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=476"
+    },
+    {
+      "entryId": 477,
+      "name": "黄山药",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=477"
+    },
+    {
+      "entryId": 478,
+      "name": "黄芩",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=478"
+    },
+    {
+      "entryId": 479,
+      "name": "黄芪",
+      "qiScore": 0.5,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=479"
+    },
+    {
+      "entryId": 480,
+      "name": "炙黄芪",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=480"
+    },
+    {
+      "entryId": 481,
+      "name": "黄连",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 2.0,
+      "upper": 5.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=481"
+    },
+    {
+      "entryId": 482,
+      "name": "黄柏",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=482"
+    },
+    {
+      "entryId": 483,
+      "name": "黄蜀葵花",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 10.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=483"
+    },
+    {
+      "entryId": 484,
+      "name": "黄精",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=484"
+    },
+    {
+      "entryId": 485,
+      "name": "黄藤",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 30.0,
+      "upper": 60.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=485"
+    },
+    {
+      "entryId": 486,
+      "name": "菥蓂",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=486"
+    },
+    {
+      "entryId": 487,
+      "name": "菝葜",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 10.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=487"
+    },
+    {
+      "entryId": 488,
+      "name": "菟丝子",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=488"
+    },
+    {
+      "entryId": 489,
+      "name": "菊苣",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 18.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=489"
+    },
+    {
+      "entryId": 490,
+      "name": "菊花",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=490"
+    },
+    {
+      "entryId": 491,
+      "name": "梅花",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 5.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=491"
+    },
+    {
+      "entryId": 492,
+      "name": "救必应",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=492"
+    },
+    {
+      "entryId": 493,
+      "name": "常山",
+      "qiScore": -2.0,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=493"
+    },
+    {
+      "entryId": 494,
+      "name": "野马追",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 30.0,
+      "upper": 60.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=494"
+    },
+    {
+      "entryId": 495,
+      "name": "野木瓜",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=495"
+    },
+    {
+      "entryId": 496,
+      "name": "野菊花",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=496"
+    },
+    {
+      "entryId": 497,
+      "name": "蛇床子",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=497"
+    },
+    {
+      "entryId": 498,
+      "name": "蛇蜕",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 2.0,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=498"
+    },
+    {
+      "entryId": 499,
+      "name": "银杏叶",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=499"
+    },
+    {
+      "entryId": 500,
+      "name": "银柴胡",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=500"
+    },
+    {
+      "entryId": 501,
+      "name": "甜瓜子",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=501"
+    },
+    {
+      "entryId": 502,
+      "name": "猪牙皂",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 1.0,
+      "upper": 1.5,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=502"
+    },
+    {
+      "entryId": 503,
+      "name": "猪苓",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=503"
+    },
+    {
+      "entryId": 504,
+      "name": "猪胆粉",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 0.3,
+      "upper": 0.6,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=504"
+    },
+    {
+      "entryId": 505,
+      "name": "猫爪草",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=505"
+    },
+    {
+      "entryId": 506,
+      "name": "麻黄",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 2.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=506"
+    },
+    {
+      "entryId": 507,
+      "name": "麻黄根",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=507"
+    },
+    {
+      "entryId": 508,
+      "name": "鹿角",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=508"
+    },
+    {
+      "entryId": 509,
+      "name": "鹿角胶",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=509"
+    },
+    {
+      "entryId": 510,
+      "name": "鹿角霜",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=510"
+    },
+    {
+      "entryId": 511,
+      "name": "鹿茸",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 1.0,
+      "upper": 2.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=511"
+    },
+    {
+      "entryId": 512,
+      "name": "鹿衔草",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=512"
+    },
+    {
+      "entryId": 513,
+      "name": "商陆",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=513"
+    },
+    {
+      "entryId": 514,
+      "name": "旋覆花",
+      "qiScore": 0.5,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=514"
+    },
+    {
+      "entryId": 515,
+      "name": "羚羊角",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 1.0,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=515"
+    },
+    {
+      "entryId": 516,
+      "name": "断血流",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=516"
+    },
+    {
+      "entryId": 517,
+      "name": "淫羊藿",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=517"
+    },
+    {
+      "entryId": 518,
+      "name": "淡竹叶",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=518"
+    },
+    {
+      "entryId": 519,
+      "name": "淡豆豉",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=519"
+    },
+    {
+      "entryId": 520,
+      "name": "密蒙花",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=520"
+    },
+    {
+      "entryId": 521,
+      "name": "续断",
+      "qiScore": 0.5,
+      "isPungent": 1,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=521"
+    },
+    {
+      "entryId": 522,
+      "name": "绵马贯众",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 4.5,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=522"
+    },
+    {
+      "entryId": 523,
+      "name": "绵马贯众炭",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=523"
+    },
+    {
+      "entryId": 524,
+      "name": "绵萆薢",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=524"
+    },
+    {
+      "entryId": 525,
+      "name": "斑蝥",
+      "qiScore": 2.0,
+      "isPungent": 1,
+      "lower": 0.03,
+      "upper": 0.06,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=525"
+    },
+    {
+      "entryId": 526,
+      "name": "款冬花",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=526"
+    },
+    {
+      "entryId": 527,
+      "name": "葛根",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 10.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=527"
+    },
+    {
+      "entryId": 528,
+      "name": "葶苈子",
+      "qiScore": -2.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=528"
+    },
+    {
+      "entryId": 529,
+      "name": "萹蓄",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=529"
+    },
+    {
+      "entryId": 530,
+      "name": "楮实子",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=530"
+    },
+    {
+      "entryId": 531,
+      "name": "棕榈",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=531"
+    },
+    {
+      "entryId": 532,
+      "name": "硫黄",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 1.5,
+      "upper": 3.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=532"
+    },
+    {
+      "entryId": 533,
+      "name": "雄黄",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 0.05,
+      "upper": 0.1,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=533"
+    },
+    {
+      "entryId": 534,
+      "name": "紫石英",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=534"
+    },
+    {
+      "entryId": 535,
+      "name": "紫花地丁",
+      "qiScore": -2.0,
+      "isPungent": 1,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=535"
+    },
+    {
+      "entryId": 536,
+      "name": "紫花前胡",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=536"
+    },
+    {
+      "entryId": 537,
+      "name": "紫苏子",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=537"
+    },
+    {
+      "entryId": 538,
+      "name": "紫苏叶",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=538"
+    },
+    {
+      "entryId": 539,
+      "name": "紫苏梗",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=539"
+    },
+    {
+      "entryId": 540,
+      "name": "紫草",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=540"
+    },
+    {
+      "entryId": 541,
+      "name": "紫珠叶",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=541"
+    },
+    {
+      "entryId": 542,
+      "name": "紫萁贯众",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=542"
+    },
+    {
+      "entryId": 543,
+      "name": "紫菀",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=543"
+    },
+    {
+      "entryId": 544,
+      "name": "蛤壳",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=544"
+    },
+    {
+      "entryId": 545,
+      "name": "蛤蚧",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=545"
+    },
+    {
+      "entryId": 546,
+      "name": "黑芝麻",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=546"
+    },
+    {
+      "entryId": 547,
+      "name": "黑豆",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=547"
+    },
+    {
+      "entryId": 548,
+      "name": "黑种草子",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 2.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=548"
+    },
+    {
+      "entryId": 549,
+      "name": "锁阳",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=549"
+    },
+    {
+      "entryId": 550,
+      "name": "筋骨草",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=550"
+    },
+    {
+      "entryId": 551,
+      "name": "鹅不食草",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=551"
+    },
+    {
+      "entryId": 552,
+      "name": "番泻叶",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 2.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=552"
+    },
+    {
+      "entryId": 553,
+      "name": "湖北贝母",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=553"
+    },
+    {
+      "entryId": 554,
+      "name": "滑石",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 10.0,
+      "upper": 20.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=554"
+    },
+    {
+      "entryId": 555,
+      "name": "滑石粉",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 10.0,
+      "upper": 20.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=555"
+    },
+    {
+      "entryId": 556,
+      "name": "蓍草",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 45.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=556"
+    },
+    {
+      "entryId": 557,
+      "name": "蓝布正",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=557"
+    },
+    {
+      "entryId": 558,
+      "name": "蓖麻子",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 2.0,
+      "upper": 5.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=558"
+    },
+    {
+      "entryId": 559,
+      "name": "蒺藜",
+      "qiScore": 0.5,
+      "isPungent": 1,
+      "lower": 6.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=559"
+    },
+    {
+      "entryId": 560,
+      "name": "蒲公英",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 10.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=560"
+    },
+    {
+      "entryId": 561,
+      "name": "蒲黄",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=561"
+    },
+    {
+      "entryId": 562,
+      "name": "椿皮",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=562"
+    },
+    {
+      "entryId": 563,
+      "name": "槐花",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=563"
+    },
+    {
+      "entryId": 564,
+      "name": "槐角",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=564"
+    },
+    {
+      "entryId": 565,
+      "name": "雷丸",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 21.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=565"
+    },
+    {
+      "entryId": 566,
+      "name": "路路通",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=566"
+    },
+    {
+      "entryId": 567,
+      "name": "蜈蚣",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 5.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=567"
+    },
+    {
+      "entryId": 568,
+      "name": "蜂房",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 5.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=568"
+    },
+    {
+      "entryId": 569,
+      "name": "蜂胶",
+      "qiScore": -2.0,
+      "isPungent": 1,
+      "lower": 0.2,
+      "upper": 0.6,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=569"
+    },
+    {
+      "entryId": 571,
+      "name": "蜂蜜",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=571"
+    },
+    {
+      "entryId": 572,
+      "name": "锦灯笼",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=572"
+    },
+    {
+      "entryId": 573,
+      "name": "矮地茶",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=573"
+    },
+    {
+      "entryId": 574,
+      "name": "满山红",
+      "qiScore": -2.0,
+      "isPungent": 1,
+      "lower": 25.0,
+      "upper": 50.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=574"
+    },
+    {
+      "entryId": 575,
+      "name": "滇鸡血藤",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 15.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=575"
+    },
+    {
+      "entryId": 577,
+      "name": "蔓荆子",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=577"
+    },
+    {
+      "entryId": 578,
+      "name": "蓼大青叶",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=578"
+    },
+    {
+      "entryId": 579,
+      "name": "榧子",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=579"
+    },
+    {
+      "entryId": 580,
+      "name": "榼藤子",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 10.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=580"
+    },
+    {
+      "entryId": 581,
+      "name": "槟榔",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=581"
+    },
+    {
+      "entryId": 582,
+      "name": "焦槟榔",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=582"
+    },
+    {
+      "entryId": 583,
+      "name": "酸枣仁",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 10.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=583"
+    },
+    {
+      "entryId": 584,
+      "name": "磁石",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=584"
+    },
+    {
+      "entryId": 585,
+      "name": "豨莶草",
+      "qiScore": -2.0,
+      "isPungent": 1,
+      "lower": 9.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=585"
+    },
+    {
+      "entryId": 586,
+      "name": "蜘蛛香",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=586"
+    },
+    {
+      "entryId": 587,
+      "name": "蝉蜕",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=587"
+    },
+    {
+      "entryId": 588,
+      "name": "罂粟壳",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=588"
+    },
+    {
+      "entryId": 589,
+      "name": "辣椒",
+      "qiScore": 2.0,
+      "isPungent": 1,
+      "lower": 0.9,
+      "upper": 2.4,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=589"
+    },
+    {
+      "entryId": 590,
+      "name": "漏芦",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=590"
+    },
+    {
+      "entryId": 591,
+      "name": "赭石",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=591"
+    },
+    {
+      "entryId": 592,
+      "name": "蕤仁",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 5.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=592"
+    },
+    {
+      "entryId": 593,
+      "name": "蕲蛇",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=593"
+    },
+    {
+      "entryId": 594,
+      "name": "槲寄生",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=594"
+    },
+    {
+      "entryId": 595,
+      "name": "暴马子皮",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 30.0,
+      "upper": 45.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=595"
+    },
+    {
+      "entryId": 596,
+      "name": "墨旱莲",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=596"
+    },
+    {
+      "entryId": 597,
+      "name": "稻芽",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=597"
+    },
+    {
+      "entryId": 598,
+      "name": "僵蚕",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=598"
+    },
+    {
+      "entryId": 599,
+      "name": "鹤虱",
+      "qiScore": 0.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=599"
+    },
+    {
+      "entryId": 600,
+      "name": "薤白",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 5.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=600"
+    },
+    {
+      "entryId": 601,
+      "name": "薏苡仁",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 30.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=601"
+    },
+    {
+      "entryId": 602,
+      "name": "薄荷",
+      "qiScore": -1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 6.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=602"
+    },
+    {
+      "entryId": 604,
+      "name": "橘红",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=604"
+    },
+    {
+      "entryId": 605,
+      "name": "橘核",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 3.0,
+      "upper": 9.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=605"
+    },
+    {
+      "entryId": 607,
+      "name": "藁本",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 3.0,
+      "upper": 10.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=607"
+    },
+    {
+      "entryId": 608,
+      "name": "檀香",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 2.0,
+      "upper": 5.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=608"
+    },
+    {
+      "entryId": 610,
+      "name": "藕节",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=610"
+    },
+    {
+      "entryId": 611,
+      "name": "覆盆子",
+      "qiScore": 1.0,
+      "isPungent": 0,
+      "lower": 6.0,
+      "upper": 12.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=611"
+    },
+    {
+      "entryId": 612,
+      "name": "瞿麦",
+      "qiScore": -2.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=612"
+    },
+    {
+      "entryId": 613,
+      "name": "翻白草",
+      "qiScore": 0.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 15.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=613"
+    },
+    {
+      "entryId": 614,
+      "name": "蟾酥",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 0.015,
+      "upper": 0.03,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=614"
+    },
+    {
+      "entryId": 615,
+      "name": "鳖甲",
+      "qiScore": -1.0,
+      "isPungent": 0,
+      "lower": 9.0,
+      "upper": 24.0,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=615"
+    },
+    {
+      "entryId": 616,
+      "name": "麝香",
+      "qiScore": 1.0,
+      "isPungent": 1,
+      "lower": 0.03,
+      "upper": 0.1,
+      "sourceUrl": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=616"
+    }
+  ]
+}

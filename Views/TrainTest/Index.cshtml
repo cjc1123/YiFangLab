@@ -31,6 +31,8 @@
         </p>
     </header>
 
+    @await Component.InvokeAsync("ExperimentActions", new { type = ExperimentType.TrainTestSplit })
+
     <div id="fit-scenario" class="fit-scenario" role="region" aria-label="情景引入" inert>
         <div class="fit-scenario-clip">
             <div class="fit-card fit-scenario-panel">
@@ -157,6 +159,7 @@
                 <p>如果直线只是把训练记录“背”得很熟，换一批没见过的记录就可能误差很大。把记录分成两组，正是为了提前发现这种情况：训练集学规律，测试集验真假。</p>
                 <p>这也是机器学习里划分“训练集”和“测试集”的用意——考试题目不能和练习题一模一样，才能检验出真实的水平。</p>
             </div>
+            <partial name="_ExperimentResource" />
         </section>
     </section>
 

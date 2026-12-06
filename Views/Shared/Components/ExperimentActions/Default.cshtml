@@ -1,0 +1,30 @@
+@model YiFangLab.ViewComponents.ExperimentActionsModel
+
+<div class="exp-actions" data-experiment-actions data-authenticated="@(Model.IsAuthenticated ? "true" : "false")">
+    @Html.AntiForgeryToken()
+    <button class="btn exp-actions-button exp-actions-bookmark" type="button"
+            data-bookmark-toggle
+            data-experiment-id="@Model.ExperimentId"
+            data-authenticated="@(Model.IsAuthenticated ? "true" : "false")"
+            aria-pressed="@(Model.Bookmarked ? "true" : "false")">
+        <span class="exp-actions-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+                <path fill="currentColor"
+                      d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v13.5a.5.5 0 0 1-.777.416L8 12.101l-5.223 3.815A.5.5 0 0 1 2 15.5z" />
+            </svg>
+        </span>
+        <span data-bookmark-label>@(Model.Bookmarked ? "已收藏" : "收藏")</span>
+    </button>
+
+    <a class="btn exp-actions-button" asp-controller="Note" asp-action="Create"
+       asp-route-experimentId="@Model.ExperimentId">写笔记</a>
+
+    <a class="btn exp-actions-button" asp-controller="Discussion" asp-action="Experiment"
+       asp-route-id="@Model.ExperimentId">
+        讨论<span class="exp-actions-count" aria-label="（@Model.CommentCount 条讨论）">@Model.CommentCount</span>
+    </a>
+
+    <p class="exp-actions-status" data-bookmark-status aria-live="polite"></p>
+</div>
+
+<script src="~/js/experiment-actions.js" asp-append-version="true" defer></script>

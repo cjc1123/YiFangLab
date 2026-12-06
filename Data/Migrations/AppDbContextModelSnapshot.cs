@@ -61,6 +61,47 @@ namespace YiFangLab.Data.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("YiFangLab.Models.AuditLogEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int?>("ActorId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Detail")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int?>("TargetId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TargetType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.ToTable("AuditLogEntries");
+                });
+
             modelBuilder.Entity("YiFangLab.Models.DataSource", b =>
                 {
                     b.Property<int>("Id")
@@ -356,6 +397,48 @@ namespace YiFangLab.Data.Migrations
                     b.ToTable("ExperimentRecords");
                 });
 
+            modelBuilder.Entity("YiFangLab.Models.FeedbackEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Contact")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("FeedbackEntries");
+                });
+
             modelBuilder.Entity("YiFangLab.Models.ImportBatch", b =>
                 {
                     b.Property<int>("Id")
@@ -405,6 +488,38 @@ namespace YiFangLab.Data.Migrations
                     b.HasIndex("UploadedById");
 
                     b.ToTable("ImportBatches");
+                });
+
+            modelBuilder.Entity("YiFangLab.Models.QuizAttempt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AnswersJson")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Total")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("QuizAttempts");
                 });
 
             modelBuilder.Entity("YiFangLab.Models.RecordPoint", b =>
@@ -478,6 +593,14 @@ namespace YiFangLab.Data.Migrations
                     b.HasKey("UserId");
 
                     b.ToTable("UserProfiles");
+                });
+
+            modelBuilder.Entity("YiFangLab.Models.AuditLogEntry", b =>
+                {
+                    b.HasOne("YiFangLab.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("YiFangLab.Models.DataSource", b =>
@@ -576,6 +699,14 @@ namespace YiFangLab.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("YiFangLab.Models.FeedbackEntry", b =>
+                {
+                    b.HasOne("YiFangLab.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
             modelBuilder.Entity("YiFangLab.Models.ImportBatch", b =>
                 {
                     b.HasOne("YiFangLab.Models.Dataset", "Dataset")
@@ -590,6 +721,15 @@ namespace YiFangLab.Data.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Dataset");
+                });
+
+            modelBuilder.Entity("YiFangLab.Models.QuizAttempt", b =>
+                {
+                    b.HasOne("YiFangLab.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("YiFangLab.Models.RecordPoint", b =>
