@@ -57,3 +57,7 @@ public sealed record DatasetDetailViewModel(
     IReadOnlyList<DatasetField> Fields,
     IReadOnlyList<DatasetSampleRow> Preview,
     DatasetScatter Scatter);
+
+public sealed record DatasetDownloadItem(int Id, string Name, string Version, int RecordCount);
+
+public sealed record DatasetDownloadViewModel(IReadOnlyList<DatasetDownloadItem> Datasets);

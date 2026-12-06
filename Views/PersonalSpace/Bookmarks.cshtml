@@ -1,0 +1,40 @@
+@model IReadOnlyList<PersonalBookmarkItem>
+
+@{
+    ViewData["Title"] = "我的收藏";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+}
+
+<div class="account-page account-narrow">
+    <a class="account-back" asp-controller="PersonalSpace" asp-action="Index">← 返回个人空间</a>
+
+    <header class="account-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>收藏的实验会集中显示在这里，方便快速回到想复习的内容。</p>
+    </header>
+
+    @if (Model.Count == 0)
+    {
+        <section class="account-card account-empty-card">
+            <p class="account-empty">还没有收藏实验。收藏功能开放后，可以在实验页面把想复习的实验加进来。</p>
+            <a class="btn account-primary" asp-controller="Lab" asp-action="Index">去实验工作台</a>
+        </section>
+    }
+    else
+    {
+        <section class="account-card account-panel">
+            <ul class="account-record-list">
+                @foreach (var bookmark in Model)
+                {
+                    <li>
+                        <a class="account-record-title" href="@bookmark.ExperimentUrl">@bookmark.ExperimentTitle</a>
+                        <time datetime="@bookmark.CreatedAt.ToString("O")">收藏于 @bookmark.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</div>

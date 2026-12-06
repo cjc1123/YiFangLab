@@ -110,3 +110,9 @@ html {
     width: 85%;
   }
 }
+
+.home-meta a,
+.account-panel a:not(.btn) {
+  color: #126046;
+  text-underline-offset: .2em;
+}

@@ -131,9 +131,13 @@
                 }
                 else
                 {
-                    <text><a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("LinearFit")">登录</a>后提交，结果会自动保存到实验记录。</text>
+                    <text><a asp-controller="Auth" asp-action="Login" asp-route-returnUrl="@Url.Action("Index", "LinearFit")">登录</a>后提交，结果会自动保存到实验记录。</text>
                 }
             </p>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <p class="fit-chart-note"><a asp-action="History">查看我的拟合记录</a></p>
+            }
         </section>
     </div>
 

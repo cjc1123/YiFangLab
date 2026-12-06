@@ -23,6 +23,7 @@
     <p class="dataset-lead">
         这里的数据用来学机器学习：先看清一行记录、每一列的含义和它们的来源，再带着数据进入实验。
     </p>
+    <p class="dataset-note"><a asp-controller="DatasetDownload" asp-action="Index">进入数据下载中心</a></p>
 
     <ul class="dataset-legend" aria-label="数据类别说明">
         <li>
@@ -75,7 +76,7 @@
 
                         <div class="dataset-actions">
                             <a class="btn dataset-primary" asp-action="Details" asp-route-id="@dataset.Id">查看数据集</a>
-                            <a class="btn dataset-secondary" asp-action="Download" asp-route-id="@dataset.Id">下载 CSV</a>
+                            <a class="btn dataset-secondary" asp-controller="DatasetDownload" asp-action="Csv" asp-route-id="@dataset.Id">下载 CSV</a>
                         </div>
                     </article>
                 }

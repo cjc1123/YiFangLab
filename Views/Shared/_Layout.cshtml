@@ -5,8 +5,10 @@
     var currentAction = routeValues["action"];
     var currentSection = (currentController, currentAction) switch
     {
-        ("Lab", "Records") => "Account",
-        ("Account", "Login" or "Register") => null,
+        ("PersonalSpace" or "Profile", _) => "PersonalSpace",
+        ("Auth", "Login" or "Register") => null,
+        ("LinearFit" or "TrainTest", _) => "Lab",
+        ("DatasetDownload", _) => "Dataset",
         _ => currentController
     };
     var currentKind = currentAction == "Index" ? "page" : "location";
@@ -53,7 +55,7 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Lab" asp-action="Index" aria-current="@NavCurrent("Lab")"><span class="nav-label">实验工作台</span></a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Account" asp-action="Index" aria-current="@NavCurrent("Account")"><span class="nav-label">个人空间</span></a>
+                            <a class="nav-link text-dark" asp-controller="PersonalSpace" asp-action="Index" aria-current="@NavCurrent("PersonalSpace")"><span class="nav-label">个人空间</span></a>
                         </li>
                     </ul>
                     <ul class="navbar-nav account-nav">
@@ -64,7 +66,7 @@
                                         data-bs-toggle="dropdown" aria-expanded="false">
                                     @if (hasAvatar)
                                     {
-                                        <img class="account-nav-avatar" src="@Url.Action("Avatar", "Account", new { id = accountId, v = avatarVersion })"
+                                        <img class="account-nav-avatar" src="@Url.Action("Avatar", "Profile", new { id = accountId, v = avatarVersion })"
                                              width="28" height="28" alt="" />
                                     }
                                     else
@@ -75,11 +77,11 @@
                                     <span class="account-nav-name">@displayName</span>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
-                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="Index">个人空间</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile">编辑资料</a></li>
+                                    <li><a class="dropdown-item" asp-controller="PersonalSpace" asp-action="Index">个人空间</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Profile" asp-action="Index">编辑资料</a></li>
                                     <li><hr class="dropdown-divider" /></li>
                                     <li>
-                                        <form method="post" asp-controller="Account" asp-action="Logout">
+                                        <form method="post" asp-controller="Auth" asp-action="Logout">
                                             @Html.AntiForgeryToken()
                                             <button class="dropdown-item" type="submit">退出登录</button>
                                         </form>
@@ -90,7 +92,7 @@
                         else
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">登录</a>
+                                <a class="nav-link text-dark" asp-controller="Auth" asp-action="Login">登录</a>
                             </li>
                         }
                     </ul>

@@ -120,7 +120,7 @@
             <section class="dataset-card dataset-panel" aria-labelledby="dataset-preview-title">
                 <header class="dataset-panel-head">
                     <h2 id="dataset-preview-title">样本预览（前 20 条）</h2>
-                    <a asp-controller="Lab" asp-action="LinearFit" asp-fragment="fit-sources">在实验中查看全部样本</a>
+                    <a asp-controller="LinearFit" asp-action="Index" asp-fragment="fit-sources">在实验中查看全部样本</a>
                 </header>
                 <div class="dataset-table-wrap">
                     <table class="dataset-table">
@@ -171,6 +171,7 @@
                     </ul>
                 }
                 <p class="dataset-note">整理脚本、原始抓取结果和提取口径在仓库的 <code>docs/data-provenance/</code>。</p>
+                <p><a asp-action="Sources" asp-route-id="@Model.Dataset.Id">查看完整来源与口径</a></p>
             </section>
 
             <section class="dataset-card dataset-panel" aria-labelledby="dataset-experiments-title">
@@ -193,8 +194,8 @@
             <section class="dataset-card dataset-panel" aria-labelledby="dataset-download-title">
                 <h2 id="dataset-download-title">下载</h2>
                 <div class="dataset-downloads">
-                    <a class="btn dataset-primary" asp-action="Download" asp-route-id="@dataset.Id">下载 CSV</a>
-                    <a class="btn dataset-secondary" asp-action="Download" asp-route-id="@dataset.Id" asp-route-format="json">原始 JSON</a>
+                    <a class="btn dataset-primary" asp-controller="DatasetDownload" asp-action="Csv" asp-route-id="@dataset.Id">下载 CSV</a>
+                    <a class="btn dataset-secondary" asp-controller="DatasetDownload" asp-action="Json" asp-route-id="@dataset.Id">原始 JSON</a>
                 </div>
                 <p class="dataset-note">CSV 带 UTF-8 BOM，可直接用 Excel 打开。</p>
             </section>

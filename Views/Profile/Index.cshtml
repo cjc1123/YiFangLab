@@ -11,7 +11,7 @@
 }
 
 <div class="account-page account-narrow">
-    <a class="account-back" asp-action="Index">← 返回个人空间</a>
+    <a class="account-back" asp-controller="PersonalSpace" asp-action="Index">← 返回个人空间</a>
 
     <header class="account-heading">
         <h1>@ViewData["Title"]</h1>
@@ -83,7 +83,7 @@
 
         <div class="account-form-actions">
             <button class="btn account-primary" type="submit">保存资料</button>
-            <a class="btn account-secondary" asp-action="Index">取消</a>
+            <a class="btn account-secondary" asp-controller="PersonalSpace" asp-action="Index">取消</a>
         </div>
     </form>
 </div>

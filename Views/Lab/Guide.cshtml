@@ -1,0 +1,47 @@
+@{
+    ViewData["Title"] = "实验指南";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+}
+
+<div class="account-page account-narrow">
+    <a class="account-back" asp-controller="Lab" asp-action="Index">← 返回实验工作台</a>
+
+    <header class="account-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>每个实验都从一份真实数据集出发：先观察数据，再动手操作，最后对照误差和理解规律。</p>
+    </header>
+
+    <section class="account-card account-panel">
+        <h2>推荐顺序</h2>
+        <ol>
+            <li>
+                <strong>认识数据</strong>：先到
+                <a asp-controller="Dataset" asp-action="Index">数据集页</a>
+                看清字段、统计和来源，知道每一列代表什么。
+            </li>
+            <li>
+                <strong>拟合一条直线</strong>：在
+                <a asp-controller="LinearFit" asp-action="Index">实验一</a>
+                拖动斜率和截距，把均方误差降到 50 g² 以下再提交。
+            </li>
+            <li>
+                <strong>训练集与测试集</strong>：在
+                <a asp-controller="TrainTest" asp-action="Index">实验二</a>
+                先用训练集拟合，再用测试集检验，比较两组 MSE。
+            </li>
+            <li>
+                <strong>回看记录</strong>：登录后到
+                <a asp-controller="PersonalSpace" asp-action="Index">个人空间</a>
+                或本页的「我的进度」查看已保存的结果。
+            </li>
+        </ol>
+    </section>
+
+    <section class="account-card account-panel">
+        <h2>关于数据</h2>
+        <p>实验使用《中国药典》2020 年版一部的剂量区间记录，描述的是药典文本的写法，不是临床用量建议。具体抽取口径和数据来源可以在数据集详情页查看。</p>
+    </section>
+</div>

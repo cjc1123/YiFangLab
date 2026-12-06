@@ -1,0 +1,38 @@
+@model HomeSummaryViewModel
+
+@{
+    ViewData["Title"] = "站点统计";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+}
+
+<div class="account-page account-narrow">
+    <a class="account-back" asp-controller="Home" asp-action="Index">← 返回首页</a>
+
+    <header class="account-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>当前站点收录的数据、已开放的实验，以及用户累计提交的实验记录。</p>
+    </header>
+
+    <section class="account-stats" aria-label="站点统计">
+        <a class="account-stat" asp-controller="Dataset" asp-action="Index">
+            <span class="account-stat-value">@Model.DatasetCount</span>
+            <span class="account-stat-label">数据集</span>
+        </a>
+        <a class="account-stat" asp-controller="Lab" asp-action="Index">
+            <span class="account-stat-value">@Model.ExperimentCount</span>
+            <span class="account-stat-label">已开放实验</span>
+        </a>
+        <div class="account-stat">
+            <span class="account-stat-value">@Model.RecordCount</span>
+            <span class="account-stat-label">累计实验记录</span>
+        </div>
+    </section>
+
+    <section class="account-card account-panel">
+        <h2>怎么理解这些数字</h2>
+        <p>实验记录只统计提交成功并写入数据库的结果；浏览页面、拖动滑块不会产生记录。数据集和实验数量来自数据库中的已发布条目。</p>
+    </section>
+</div>

@@ -38,6 +38,18 @@
     color: var(--fit-muted);
 }
 
+.fit-subnav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem .6rem;
+    margin-top: .5rem;
+}
+
+.fit-subnav a {
+    color: var(--fit-green);
+    text-underline-offset: .2em;
+}
+
 .fit-scenario-toggle,
 .fit-scenario-enter {
     min-height: 44px;

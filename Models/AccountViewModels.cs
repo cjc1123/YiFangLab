@@ -100,3 +100,16 @@ public sealed record PersonalSpaceViewModel(
     int NoteCount,
     int BookmarkCount,
     IReadOnlyList<RecordSummary> RecentRecords);
+
+public sealed record PersonalNoteItem(
+    int Id,
+    string ExperimentTitle,
+    string NoteTitle,
+    string Summary,
+    DateTime UpdatedAt,
+    string ExperimentUrl);
+
+public sealed record PersonalBookmarkItem(
+    string ExperimentTitle,
+    DateTime CreatedAt,
+    string ExperimentUrl);

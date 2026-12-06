@@ -1,0 +1,30 @@
+@model IReadOnlyList<RecordSummary>
+
+@{
+    ViewData["Title"] = "我的实验进度";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+}
+
+<div class="account-page account-narrow">
+    <a class="account-back" asp-controller="Lab" asp-action="Index">← 返回实验工作台</a>
+
+    <header class="account-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>这里汇总你在各个实验中提交成功的结果，最多显示最近 50 条。</p>
+    </header>
+
+    @if (Model.Count == 0)
+    {
+        <section class="account-card account-empty-card">
+            <p class="account-empty">还没有实验记录。先从实验一完成一次拟合，提交成功后就会出现在这里。</p>
+            <a class="btn account-primary" asp-controller="LinearFit" asp-action="Index">去做第一次拟合</a>
+        </section>
+    }
+    else
+    {
+        <partial name="_RecordTable" model="Model" />
+    }
+</div>

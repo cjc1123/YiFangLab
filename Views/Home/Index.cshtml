@@ -1,4 +1,6 @@
-﻿@{
+﻿@model HomeSummaryViewModel
+
+@{
     ViewData["Title"] = "首页";
 }
 
@@ -13,3 +15,11 @@
         </div>
     </div>
 </section>
+
+<div class="home-meta d-flex flex-wrap align-items-center gap-3 gap-md-4 mt-4 text-muted">
+    <span>数据集 <strong>@Model.DatasetCount</strong> 个</span>
+    <span>已开放实验 <strong>@Model.ExperimentCount</strong> 个</span>
+    <span>累计实验记录 <strong>@Model.RecordCount</strong> 条</span>
+    <a class="ms-md-auto" asp-action="Stats">站点统计</a>
+    <a asp-action="About">关于本站</a>
+</div>

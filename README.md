@@ -19,25 +19,26 @@ dotnet run
 ## 当前进度
 
 - 一级页面：首页、数据集、实验工作台、个人空间。数据集页已实现目录、详情和下载；个人空间已接通登录、资料和实验记录。
-- 实验工作台规划了四个实验，前两个已经完成：「拟合一条直线」在 `/Lab/LinearFit`，「训练集与测试集」在 `/Lab/TrainTest`；其余两个显示「待开放」。
+- 实验工作台规划了四个实验，前两个已经完成：「拟合一条直线」在 `/LinearFit`，「训练集与测试集」在 `/TrainTest`；其余两个显示「待开放」。
+- 控制器按账户、实验、数据集和平台页面拆分，目前有 9 个 Controller，每个都包含至少 3 个 Action 并与数据库交互。
 - 数据库层已建立：EF Core + SQL Server，11 张表，关系图见 `docs/一方数智-数据库ER图.drawio`。
 - 登录、注册、注销、头像上传和实验记录已实现；笔记和收藏目前是空状态，下一轮开放。
 
 ## 账号与个人空间
 
-- `/Account/Login`、`/Account/Register`：自建 Cookie 认证，密码用 ASP.NET Core 共享框架里的 `PasswordHasher` 做 PBKDF2 哈希，数据库不保存明文。
-- `/Account/Index`：个人空间，显示头像、昵称、学院/专业/年级、简介，以及实验记录、笔记、收藏的统计和最近记录。
-- `/Account/Profile`：编辑资料和上传头像。头像限制 1MB 以内的 JPEG、PNG 或 WebP，浏览器先裁成 256×256，服务端再按文件头校验后存入 `varbinary(max)`；读取走 `/Account/Avatar/{id}`，带 ETag 和缓存头。
-- `/Lab/Records`：当前用户的实验记录。登录后在实验一提交成功，会由服务端重新计算 MSE 和 R² 并写入数据库；匿名提交只提示登录，不写库。
+- `/Auth/Login`、`/Auth/Register`：自建 Cookie 认证，密码用 ASP.NET Core 共享框架里的 `PasswordHasher` 做 PBKDF2 哈希，数据库不保存明文。
+- `/PersonalSpace`：个人空间，显示头像、昵称、学院/专业/年级、简介，以及实验记录、笔记、收藏的统计和最近记录。
+- `/Profile`：编辑资料和上传头像。头像限制 1MB 以内的 JPEG、PNG 或 WebP，浏览器先裁成 256×256，服务端再按文件头校验后存入 `varbinary(max)`；读取走 `/Profile/Avatar/{id}`，带 ETag 和缓存头。
+- `/PersonalSpace/Records`：当前用户的实验记录。登录后在实验一提交成功，会由服务端重新计算 MSE 和 R² 并写入数据库；匿名提交只提示登录，不写库。
 - 登录后才能进入个人空间和实验记录，未登录访问会跳到登录页并在登录后回到原页面。
 
-首次启动会自动写入数据集、来源和第一个实验三条参考数据，不需要手动导入。
+首次启动会自动写入数据集、来源和两个实验四条参考数据，不需要手动导入。
 
 ## 数据集
 
 - `/Dataset`：数据集目录，显示真实资料/教学数据分类、记录数、字段数、来源数和关联实验。
 - `/Dataset/Details/{id}`：散点图、统计摘要（均值、中位数、Pearson r、R²）、字段字典、前 20 条样本、来源和口径说明。
-- `/Dataset/Download/{id}`：下载带 UTF-8 BOM 的 CSV；加 `?format=json` 下载原始 JSON。
+- `/DatasetDownload`：数据下载中心；CSV 走 `/DatasetDownload/Csv/{id}`，原始 JSON 走 `/DatasetDownload/Json/{id}`，CSV 带 UTF-8 BOM。
 
 数据集列表和来源从数据库读取，样本与统计从 `Data/Labs/` 的 JSON 读取，两边共用同一份来源链。
 
@@ -62,7 +63,7 @@ dotnet ef migrations add <迁移名称> --output-dir Data/Migrations
 
 ## 第二个实验：训练集与测试集
 
-- `/Lab/TrainTest`：599 条记录按固定种子划分成 479 条训练、120 条测试，每次打开划分一致。
+- `/TrainTest`：599 条记录按固定种子划分成 479 条训练、120 条测试，每次打开划分一致。
 - 先用训练集拟合直线，再检验测试集；图上实心点是训练记录，空心点是测试记录，完成后并排显示两组 MSE。
 - 直线只由训练集确定，测试集不参与拟合。两组 MSE 通常不会完全一样，测试集更小也可能出现，页面的知识卡对此有说明。
 

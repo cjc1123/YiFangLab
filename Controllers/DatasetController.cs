@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using YiFangLab.Data;
@@ -51,7 +50,7 @@ namespace YiFangLab.Controllers
                     dataset.SourceCount,
                     experiments
                         .Where(experiment => experiment.DatasetId == dataset.Id)
-                        .Select(experiment => new DatasetExperimentLink(experiment.Title, ExperimentUrl(experiment.Type)))
+                        .Select(experiment => new DatasetExperimentLink(experiment.Title, ExperimentLinks.Resolve(Url, experiment.Type)))
                         .ToList(),
                     dataset.CreatedAt))
                 .ToList();
@@ -98,7 +97,7 @@ namespace YiFangLab.Controllers
                     .Select(source => new DatasetSourceLink(source.Name, source.Url, source.Note))
                     .ToList(),
                 experiments
-                    .Select(experiment => new DatasetExperimentLink(experiment.Title, ExperimentUrl(experiment.Type)))
+                    .Select(experiment => new DatasetExperimentLink(experiment.Title, ExperimentLinks.Resolve(Url, experiment.Type)))
                     .ToList(),
                 statistics,
                 fields,
@@ -107,10 +106,11 @@ namespace YiFangLab.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Download(int id, string? format, CancellationToken cancellationToken)
+        public async Task<IActionResult> Sources(int id, CancellationToken cancellationToken)
         {
             var dataset = await db.Datasets
                 .AsNoTracking()
+                .Include(item => item.Sources)
                 .FirstOrDefaultAsync(
                     item => item.Id == id && item.Status == PublishStatus.Published,
                     cancellationToken);
@@ -120,26 +120,7 @@ namespace YiFangLab.Controllers
                 return NotFound();
             }
 
-            if (string.Equals(format, "json", StringComparison.OrdinalIgnoreCase))
-            {
-                var bytes = await reader.ReadBytesAsync(dataset.FilePath, cancellationToken);
-                return File(bytes, "application/json; charset=utf-8", Path.GetFileName(dataset.FilePath));
-            }
-
-            var content = await reader.ReadAsync(dataset.FilePath, cancellationToken);
-            var csv = BuildCsv(content.Samples);
-            var payload = Encoding.UTF8.GetPreamble()
-                .Concat(Encoding.UTF8.GetBytes(csv))
-                .ToArray();
-            var fileName = Path.GetFileNameWithoutExtension(dataset.FilePath) + ".csv";
-
-            return File(payload, "text/csv; charset=utf-8", fileName);
-        }
-
-        private string ExperimentUrl(ExperimentType type)
-        {
-            var action = type == ExperimentType.LinearFit ? "LinearFit" : "Index";
-            return Url.Action(action, "Lab") ?? "/Lab";
+            return View(dataset);
         }
 
         private static IReadOnlyList<DatasetField> BuildFields(LinearFitSample sample) =>
@@ -160,26 +141,5 @@ namespace YiFangLab.Controllers
                 "同一区间的最大值，也就是实验一里要预测的目标。",
                 sample.Upper.ToString("0.##", CultureInfo.InvariantCulture))
         ];
-
-        private static string BuildCsv(IReadOnlyList<LinearFitSample> samples)
-        {
-            var builder = new StringBuilder("药典条目,剂量下限(g),剂量上限(g),来源链接\r\n");
-            foreach (var sample in samples)
-            {
-                builder.Append('"')
-                    .Append(sample.Name.Replace("\"", "\"\""))
-                    .Append("\",")
-                    .Append(sample.Lower.ToString(CultureInfo.InvariantCulture))
-                    .Append(',')
-                    .Append(sample.Upper.ToString(CultureInfo.InvariantCulture))
-                    .Append(',')
-                    .Append('"')
-                    .Append(sample.SourceUrl)
-                    .Append('"')
-                    .Append("\r\n");
-            }
-
-            return builder.ToString();
-        }
     }
 }

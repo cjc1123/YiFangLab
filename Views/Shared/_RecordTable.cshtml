@@ -1,0 +1,30 @@
+@model IReadOnlyList<RecordSummary>
+@{
+    string Format(double value) => double.IsNaN(value) ? "—" : value.ToString("F3");
+}
+
+<div class="account-card account-table-wrap">
+    <table class="account-table">
+        <thead>
+            <tr>
+                <th scope="col">实验</th>
+                <th scope="col">公式</th>
+                <th scope="col">均方误差</th>
+                <th scope="col">R²</th>
+                <th scope="col">时间</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var record in Model)
+            {
+                <tr>
+                    <td>@record.ExperimentTitle</td>
+                    <td>@record.Equation</td>
+                    <td>@Format(record.MeanSquaredError)</td>
+                    <td>@Format(record.RSquared)</td>
+                    <td><time datetime="@record.CreatedAt.ToString("O")">@record.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

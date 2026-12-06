@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "关于本站";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+}
+
+<div class="account-page account-narrow">
+    <a class="account-back" asp-controller="Home" asp-action="Index">← 返回首页</a>
+
+    <header class="account-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>一方数智是面向医工交叉专业初学者的机器学习互动科普站，也是 ASP.NET Core MVC 课程设计。</p>
+    </header>
+
+    <section class="account-card account-panel">
+        <h2>我们想做什么</h2>
+        <p>用《中国药典》里的剂量区间作为真实数据案例，把线性回归、训练集/测试集等机器学习概念拆成可以动手操作的实验。中医药资料只作为数据来源，不提供临床用药建议。</p>
+    </section>
+
+    <section class="account-card account-panel">
+        <h2>技术结构</h2>
+        <p>网站使用 ASP.NET Core MVC（.NET 10）和 EF Core + SQL Server，页面样式和脚本全部放在本地，不依赖 CDN。数据集与实验记录通过统一的数据来源链关联，便于复核。</p>
+    </section>
+
+    <section class="account-card account-panel">
+        <h2>继续了解</h2>
+        <p>
+            <a asp-controller="Dataset" asp-action="Index">浏览数据集</a>
+            <span aria-hidden="true"> · </span>
+            <a asp-controller="Lab" asp-action="Guide">查看实验指南</a>
+            <span aria-hidden="true"> · </span>
+            <a asp-action="Stats">查看站点统计</a>
+        </p>
+    </section>
+</div>

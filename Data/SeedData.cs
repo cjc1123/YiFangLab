@@ -64,5 +64,20 @@ public static class SeedData
 
             await db.SaveChangesAsync(cancellationToken);
         }
+
+        if (!await db.Experiments.AnyAsync(item => item.Type == ExperimentType.TrainTestSplit, cancellationToken))
+        {
+            db.Experiments.Add(new Experiment
+            {
+                DatasetId = dataset.Id,
+                Title = "训练集与测试集",
+                Type = ExperimentType.TrainTestSplit,
+                SortOrder = 2,
+                Summary = "用训练集拟合直线，再用测试集检验预测误差。",
+                Status = PublishStatus.Published
+            });
+
+            await db.SaveChangesAsync(cancellationToken);
+        }
     }
 }

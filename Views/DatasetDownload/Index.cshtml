@@ -1,0 +1,44 @@
+@model DatasetDownloadViewModel
+
+@{
+    ViewData["Title"] = "数据下载";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/dataset.css" asp-append-version="true" />
+}
+
+<div class="dataset-page">
+    <a class="dataset-back" asp-controller="Dataset" asp-action="Index">← 返回数据集</a>
+
+    <header class="dataset-detail-head">
+        <div>
+            <h1>@ViewData["Title"]</h1>
+            <p>下载带 UTF-8 BOM 的 CSV，或保留原始结构的 JSON。</p>
+        </div>
+    </header>
+
+    @if (Model.Datasets.Count == 0)
+    {
+        <p class="dataset-empty">还没有可下载的数据集。</p>
+    }
+    else
+    {
+        <div class="dataset-grid">
+            @foreach (var dataset in Model.Datasets)
+            {
+                <article class="dataset-card">
+                    <header class="dataset-card-head">
+                        <h3>@dataset.Name</h3>
+                    </header>
+                    <p class="dataset-meta">@dataset.Version 版 · @dataset.RecordCount 条记录</p>
+                    <div class="dataset-actions">
+                        <a class="btn dataset-primary" asp-action="Csv" asp-route-id="@dataset.Id">下载 CSV</a>
+                        <a class="btn dataset-secondary" asp-action="Json" asp-route-id="@dataset.Id">原始 JSON</a>
+                    </div>
+                    <p class="dataset-note">CSV 可直接用 Excel 打开；JSON 保留原始字段结构。</p>
+                </article>
+            }
+        </div>
+    }
+</div>

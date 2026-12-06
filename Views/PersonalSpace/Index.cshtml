@@ -24,7 +24,7 @@
         <div class="account-avatar">
             @if (profile.AvatarData is { Length: > 0 })
             {
-                <img src="@Url.Action("Avatar", new { id = Model.User.Id, v = profile.AvatarUpdatedAt?.Ticks })"
+                <img src="@Url.Action("Avatar", "Profile", new { id = Model.User.Id, v = profile.AvatarUpdatedAt?.Ticks })"
                      width="88" height="88" alt="@profile.DisplayName 的头像" />
             }
             else
@@ -41,22 +41,22 @@
             }
             <p class="account-bio">@(string.IsNullOrWhiteSpace(profile.Bio) ? "还没有填写简介。" : profile.Bio)</p>
         </div>
-        <a class="btn account-secondary" asp-action="Profile">编辑资料</a>
+        <a class="btn account-secondary" asp-controller="Profile" asp-action="Index">编辑资料</a>
     </article>
 
     <section class="account-stats" aria-label="我的统计">
-        <a class="account-stat" asp-controller="Lab" asp-action="Records">
+        <a class="account-stat" asp-controller="PersonalSpace" asp-action="Records">
             <span class="account-stat-value">@Model.RecordCount</span>
             <span class="account-stat-label">实验记录</span>
         </a>
-        <div class="account-stat">
+        <a class="account-stat" asp-controller="PersonalSpace" asp-action="Notes">
             <span class="account-stat-value">@Model.NoteCount</span>
             <span class="account-stat-label">学习笔记</span>
-        </div>
-        <div class="account-stat">
+        </a>
+        <a class="account-stat" asp-controller="PersonalSpace" asp-action="Bookmarks">
             <span class="account-stat-value">@Model.BookmarkCount</span>
             <span class="account-stat-label">收藏实验</span>
-        </div>
+        </a>
     </section>
 
     <section class="account-card account-panel" aria-labelledby="recent-records-title">
@@ -64,7 +64,7 @@
             <h2 id="recent-records-title">最近实验记录</h2>
             @if (Model.RecordCount > 0)
             {
-                <a asp-controller="Lab" asp-action="Records">查看全部</a>
+                <a asp-controller="PersonalSpace" asp-action="Records">查看全部</a>
             }
         </header>
 
@@ -92,7 +92,7 @@
         <section class="account-card account-panel" aria-labelledby="notes-title">
             <header class="account-panel-head">
                 <h2 id="notes-title">我的笔记</h2>
-                <span class="account-panel-count">@Model.NoteCount</span>
+                <a asp-action="Notes">查看全部</a>
             </header>
             <p class="account-empty">笔记功能将在下一轮开放，届时可以在每个实验下记录学习心得。</p>
         </section>
@@ -100,7 +100,7 @@
         <section class="account-card account-panel" aria-labelledby="bookmarks-title">
             <header class="account-panel-head">
                 <h2 id="bookmarks-title">我的收藏</h2>
-                <span class="account-panel-count">@Model.BookmarkCount</span>
+                <a asp-action="Bookmarks">查看全部</a>
             </header>
             <p class="account-empty">收藏功能将在下一轮开放，届时可以在这里快速回到想复习的实验。</p>
         </section>

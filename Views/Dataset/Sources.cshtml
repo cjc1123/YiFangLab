@@ -1,0 +1,64 @@
+@model Dataset
+
+@{
+    ViewData["Title"] = "来源与口径";
+    var sources = Model.Sources.OrderBy(source => source.Name).ToList();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/dataset.css" asp-append-version="true" />
+}
+
+<div class="dataset-page">
+    <a class="dataset-back" asp-action="Details" asp-route-id="@Model.Id">← 返回数据集详情</a>
+
+    <header class="dataset-detail-head">
+        <div>
+            <h1>@Model.Name：来源与口径</h1>
+            <p>@Model.Version 版 · @Model.RecordCount 条记录</p>
+        </div>
+    </header>
+
+    <p class="dataset-lead">这份数据从哪里来、怎么筛出来、哪些限制需要提前知道。</p>
+
+    <section class="dataset-card dataset-panel" aria-labelledby="sources-title">
+        <h2 id="sources-title">来源</h2>
+        @if (sources.Count == 0)
+        {
+            <p class="dataset-note">暂无来源记录。</p>
+        }
+        else
+        {
+            <ul class="dataset-source-list">
+                @foreach (var source in sources)
+                {
+                    <li>
+                        <a href="@source.Url" target="_blank" rel="noopener noreferrer">@source.Name</a>
+                        @if (!string.IsNullOrWhiteSpace(source.Note))
+                        {
+                            <p>@source.Note</p>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="dataset-card dataset-panel" aria-labelledby="scope-title">
+        <h2 id="scope-title">提取口径</h2>
+        <ul>
+            <li>原始范围是国家药典委员会在线数据库「药材和饮片」的 616 个词条。</li>
+            <li>取每个词条「用法与用量」里的第一个内服克数区间。</li>
+            <li>排除仅外用、以枚计等没有明确克数的 17 条，最终保留 599 条。</li>
+            <li>原文含多个克数区间的 25 条，均保留第一个区间；炙甘草沿用甘草的区间。</li>
+        </ul>
+        <p class="dataset-disclaimer">
+            这些数值描述的是药典文本的写法，不是临床用量建议，也不能用来推断药效。
+        </p>
+    </section>
+
+    <div class="dataset-actions">
+        <a class="btn dataset-primary" asp-controller="DatasetDownload" asp-action="Csv" asp-route-id="@Model.Id">下载 CSV</a>
+        <a class="btn dataset-secondary" asp-controller="DatasetDownload" asp-action="Json" asp-route-id="@Model.Id">原始 JSON</a>
+    </div>
+</div>
