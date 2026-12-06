@@ -27,6 +27,12 @@ namespace YiFangLab.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> TrainTest(CancellationToken cancellationToken)
+        {
+            return View(TrainTestSplit.FromDataset(await reader.ReadAsync(cancellationToken)));
+        }
+
+        [HttpGet]
         [Authorize]
         public async Task<IActionResult> Records(CancellationToken cancellationToken)
         {
