@@ -1,0 +1,56 @@
+@model RegisterViewModel
+
+@{
+    ViewData["Title"] = "注册";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+}
+
+<section class="account-page account-auth">
+    <div class="account-card account-auth-card">
+        <h1>注册</h1>
+        <p class="account-lead">创建账号，保存你的实验进度和学习笔记。</p>
+
+        <form method="post" class="account-form">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="account-validation" role="alert"></div>
+
+            <div class="account-field">
+                <label asp-for="Account"></label>
+                <input asp-for="Account" class="form-control" autocomplete="username" autofocus />
+                <span asp-validation-for="Account" class="account-error"></span>
+            </div>
+
+            <div class="account-field">
+                <label asp-for="DisplayName"></label>
+                <input asp-for="DisplayName" class="form-control" autocomplete="nickname" />
+                <span asp-validation-for="DisplayName" class="account-error"></span>
+            </div>
+
+            <div class="account-field">
+                <label asp-for="Password"></label>
+                <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Password" class="account-error"></span>
+            </div>
+
+            <div class="account-field">
+                <label asp-for="ConfirmPassword"></label>
+                <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmPassword" class="account-error"></span>
+            </div>
+
+            <button class="btn account-primary" type="submit">创建账号</button>
+        </form>
+
+        <p class="account-switch">
+            已经有账号？
+            <a asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl">去登录</a>
+        </p>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

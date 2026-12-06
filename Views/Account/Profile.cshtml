@@ -1,5 +1,94 @@
+@model ProfileViewModel
+
 @{
     ViewData["Title"] = "个人信息";
+
+    var avatarUrl = Url.Action("Avatar", new { id = Model.UserId, v = Model.AvatarUpdatedAt?.Ticks });
 }
 
-<h1>@ViewData["Title"]</h1>
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+}
+
+<div class="account-page account-narrow">
+    <a class="account-back" asp-action="Index">← 返回个人空间</a>
+
+    <header class="account-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>账号 @Model.Account，注册于 @Model.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd")</p>
+    </header>
+
+    @if (TempData["ProfileSaved"] is string saved)
+    {
+        <p class="account-flash" role="status">@saved</p>
+    }
+
+    <form method="post" enctype="multipart/form-data" class="account-card account-form"
+          data-avatar-form data-avatar-url="@Url.Action("Avatar")">
+        <div asp-validation-summary="ModelOnly" class="account-validation" role="alert"></div>
+
+        <div class="account-avatar-editor">
+            <div class="account-avatar">
+                @if (Model.HasAvatar)
+                {
+                    <img src="@avatarUrl" width="88" height="88" alt="@Model.DisplayName 的头像" data-avatar-preview />
+                }
+                else
+                {
+                    <img src="~/images/yifang-default-user-avatar.png" width="88" height="88"
+                         alt="默认头像" data-avatar-preview asp-append-version="true" />
+                }
+            </div>
+            <div class="account-avatar-copy">
+                <label asp-for="Avatar" class="account-label"></label>
+                <input asp-for="Avatar" type="file" accept="image/jpeg,image/png,image/webp"
+                       class="form-control" data-avatar-input />
+                <p class="account-hint">JPEG、PNG 或 WebP，不超过 1MB；选择后会自动裁成正方形缩略图。</p>
+                <p class="account-status" data-avatar-status role="status" aria-live="polite"></p>
+                <span asp-validation-for="Avatar" class="account-error"></span>
+            </div>
+        </div>
+
+        <div class="account-form-grid">
+            <div class="account-field">
+                <label asp-for="DisplayName"></label>
+                <input asp-for="DisplayName" class="form-control" autocomplete="nickname" />
+                <span asp-validation-for="DisplayName" class="account-error"></span>
+            </div>
+
+            <div class="account-field">
+                <label asp-for="College"></label>
+                <input asp-for="College" class="form-control" />
+                <span asp-validation-for="College" class="account-error"></span>
+            </div>
+
+            <div class="account-field">
+                <label asp-for="Major"></label>
+                <input asp-for="Major" class="form-control" />
+                <span asp-validation-for="Major" class="account-error"></span>
+            </div>
+
+            <div class="account-field">
+                <label asp-for="Grade"></label>
+                <input asp-for="Grade" class="form-control" placeholder="例如 2024 级" />
+                <span asp-validation-for="Grade" class="account-error"></span>
+            </div>
+
+            <div class="account-field account-field-wide">
+                <label asp-for="Bio"></label>
+                <textarea asp-for="Bio" class="form-control" rows="4" placeholder="介绍一下你的学习方向或兴趣"></textarea>
+                <span asp-validation-for="Bio" class="account-error"></span>
+            </div>
+        </div>
+
+        <div class="account-form-actions">
+            <button class="btn account-primary" type="submit">保存资料</button>
+            <a class="btn account-secondary" asp-action="Index">取消</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/avatar-upload.js" asp-append-version="true" defer></script>
+}

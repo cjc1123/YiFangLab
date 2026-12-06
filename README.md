@@ -4,7 +4,7 @@
 
 ## 运行
 
-需要先安装 .NET 10 SDK。项目没有数据库，也不依赖密钥或外部服务，克隆后可以直接运行。
+需要先安装 .NET 10 SDK，以及 SQL Server（本机用 SQL Server Express LocalDB 即可）。项目不依赖密钥或外部服务，建好库后克隆即可直接运行。
 
 ```bash
 git clone https://gitee.com/cloudborne/YiFangLab.git
@@ -18,9 +18,47 @@ dotnet run
 
 ## 当前进度
 
-- 一级页面：首页、数据集、实验工作台、个人空间。数据集和个人空间目前是占位页。
+- 一级页面：首页、数据集、实验工作台、个人空间。数据集页已实现目录、详情和下载；个人空间已接通登录、资料和实验记录。
 - 实验工作台规划了四个实验，第一个「拟合一条直线」已完成，地址是 `/Lab/LinearFit`；其余三个显示「待开放」。
-- 数据库、登录、文件上传和实验记录尚未开始。
+- 数据库层已建立：EF Core + SQL Server，11 张表，关系图见 `docs/一方数智-数据库ER图.drawio`。
+- 登录、注册、注销、头像上传和实验记录已实现；笔记和收藏目前是空状态，下一轮开放。
+
+## 账号与个人空间
+
+- `/Account/Login`、`/Account/Register`：自建 Cookie 认证，密码用 ASP.NET Core 共享框架里的 `PasswordHasher` 做 PBKDF2 哈希，数据库不保存明文。
+- `/Account/Index`：个人空间，显示头像、昵称、学院/专业/年级、简介，以及实验记录、笔记、收藏的统计和最近记录。
+- `/Account/Profile`：编辑资料和上传头像。头像限制 1MB 以内的 JPEG、PNG 或 WebP，浏览器先裁成 256×256，服务端再按文件头校验后存入 `varbinary(max)`；读取走 `/Account/Avatar/{id}`，带 ETag 和缓存头。
+- `/Lab/Records`：当前用户的实验记录。登录后在实验一提交成功，会由服务端重新计算 MSE 和 R² 并写入数据库；匿名提交只提示登录，不写库。
+- 登录后才能进入个人空间和实验记录，未登录访问会跳到登录页并在登录后回到原页面。
+
+首次启动会自动写入数据集、来源和第一个实验三条参考数据，不需要手动导入。
+
+## 数据集
+
+- `/Dataset`：数据集目录，显示真实资料/教学数据分类、记录数、字段数、来源数和关联实验。
+- `/Dataset/Details/{id}`：散点图、统计摘要（均值、中位数、Pearson r、R²）、字段字典、前 20 条样本、来源和口径说明。
+- `/Dataset/Download/{id}`：下载带 UTF-8 BOM 的 CSV；加 `?format=json` 下载原始 JSON。
+
+数据集列表和来源从数据库读取，样本与统计从 `Data/Labs/` 的 JSON 读取，两边共用同一份来源链。
+
+## 数据库
+
+连接串在 `appsettings.json` 的 `ConnectionStrings:Default`，默认指向本机 LocalDB 的 `YiFangLab` 库。Development 环境下 `dotnet run` 启动时会自动执行 `Database.Migrate()` 并写入参考数据，第一次启动就会建库、建表并生成数据集和实验记录所需的种子行。
+
+手动执行迁移：
+
+```bash
+dotnet tool restore
+dotnet ef database update
+```
+
+新增或修改实体后生成迁移：
+
+```bash
+dotnet ef migrations add <迁移名称> --output-dir Data/Migrations
+```
+
+11 个实体：用户、用户资料、数据集、资料来源、导入批次、实验、实验记录、实验点快照、实验笔记、实验评论、实验收藏。头像以 `varbinary(max)` 存在 `UserProfiles` 表；数据集文件仍放在磁盘上，库里只保存路径。
 
 ## 第一个实验的数据来源
 
@@ -54,6 +92,8 @@ python -X utf8 docs/data-provenance/export-linear-fit.py --write
 |---|---|
 | `Controllers/`、`Models/`、`Views/` | MVC 的控制器、模型和 Razor 视图 |
 | `Data/Labs/` | 实验用的数据文件 |
+| `Data/Migrations/` | EF Core 迁移，定义数据库结构 |
+| `Services/` | 头像校验、实验记录摘要等可复用逻辑 |
 | `wwwroot/` | 样式、脚本和图片，全部在本地，不使用 CDN |
 | `docs/` | 数据库 ER 图和数据来源链 |
 | `DECISIONS.md` | 决策账本，记录已确认的设计裁决 |

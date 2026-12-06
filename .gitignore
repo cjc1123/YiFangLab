@@ -12,3 +12,6 @@
 # Windows 快捷方式
 *.lnk
 *.url
+
+# ZCode 会话与计划文件
+.zcode/

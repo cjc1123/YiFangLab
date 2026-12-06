@@ -50,3 +50,39 @@ button.accept-policy {
   font-size: 1rem;
   line-height: inherit;
 }
+
+.account-nav {
+    align-items: center;
+}
+
+.account-nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    border: 0;
+    background-color: transparent;
+}
+
+.account-nav-toggle:focus-visible {
+    outline: 2px solid #258cfb;
+    outline-offset: 2px;
+}
+
+.account-nav-avatar {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background-color: #edf7f3;
+    object-fit: cover;
+}
+
+.account-nav-name {
+    max-width: 8rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-nav .dropdown-item {
+    text-align: start;
+}

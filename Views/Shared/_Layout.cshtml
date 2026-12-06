@@ -1,13 +1,22 @@
-﻿@{
+@using System.Security.Claims
+@{
     var routeValues = ViewContext.ActionDescriptor.RouteValues;
     var currentController = routeValues["controller"];
     var currentAction = routeValues["action"];
-    var currentSection = (currentController, currentAction) == ("Lab", "Records")
-        ? "Account"
-        : currentController;
+    var currentSection = (currentController, currentAction) switch
+    {
+        ("Lab", "Records") => "Account",
+        ("Account", "Login" or "Register") => null,
+        _ => currentController
+    };
     var currentKind = currentAction == "Index" ? "page" : "location";
-
     string? NavCurrent(string section) => currentSection == section ? currentKind : null;
+
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var displayName = User.FindFirstValue("DisplayName") ?? User.Identity?.Name ?? "用户";
+    var accountId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var avatarVersion = User.FindFirstValue("AvatarVersion");
+    var hasAvatar = avatarVersion is not null and not "0";
 }
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -19,6 +28,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/YiFangLab.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     <header>
@@ -27,11 +37,11 @@
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
                     <img class="d-block" src="~/images/yifang-wordmark-zhi-smooth.svg" alt="一方数智" width="120" height="30" asp-append-version="true" />
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                <div id="navbarContent" class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index" aria-current="@NavCurrent("Home")"><span class="nav-label">首页</span></a>
@@ -43,8 +53,46 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Lab" asp-action="Index" aria-current="@NavCurrent("Lab")"><span class="nav-label">实验工作台</span></a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Index" aria-current="@NavCurrent("Account")"><span class="nav-label">个人空间</span></a>
+                            <a class="nav-link text-dark" asp-controller="Account" asp-action="Index" aria-current="@NavCurrent("Account")"><span class="nav-label">个人空间</span></a>
                         </li>
+                    </ul>
+                    <ul class="navbar-nav account-nav">
+                        @if (isAuthenticated)
+                        {
+                            <li class="nav-item dropdown">
+                                <button class="nav-link dropdown-toggle account-nav-toggle" type="button"
+                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                    @if (hasAvatar)
+                                    {
+                                        <img class="account-nav-avatar" src="@Url.Action("Avatar", "Account", new { id = accountId, v = avatarVersion })"
+                                             width="28" height="28" alt="" />
+                                    }
+                                    else
+                                    {
+                                        <img class="account-nav-avatar" src="~/images/yifang-default-user-avatar.png"
+                                             width="28" height="28" alt="" asp-append-version="true" />
+                                    }
+                                    <span class="account-nav-name">@displayName</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="Index">个人空间</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile">编辑资料</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form method="post" asp-controller="Account" asp-action="Logout">
+                                            @Html.AntiForgeryToken()
+                                            <button class="dropdown-item" type="submit">退出登录</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">登录</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>

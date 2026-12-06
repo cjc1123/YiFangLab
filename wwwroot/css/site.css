@@ -47,6 +47,40 @@ html {
   aspect-ratio: 2 / 1;
 }
 
+.section-poster {
+  --poster-background: #eaf7fd;
+  margin-block-end: 1.5rem;
+}
+
+.section-poster > .page-poster-image,
+.section-poster-title {
+  grid-area: 1 / 1 / -1 / 2;
+}
+
+.section-poster-title {
+  justify-self: start;
+  z-index: 1;
+  margin: 0;
+  font-size: clamp(1.5rem, 3.5vw, 3.5rem);
+  font-weight: 700;
+  color: #192b26;
+}
+
+.section-poster-raster {
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  object-position: right center;
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 97%, transparent);
+}
+
+.dataset-poster {
+  --poster-background: #e6f3f9;
+}
+
+.account-poster {
+  --poster-background: #e3f5fd;
+}
+
 @media (min-width: 1200px) {
   .page-poster-image {
     justify-self: end;
@@ -68,5 +102,11 @@ html {
 @media (max-width: 479.98px) {
   .page-poster {
     grid-template-rows: auto minmax(12.5rem, auto);
+  }
+}
+
+@media (max-width: 359.98px) {
+  .account-poster > .page-poster-image {
+    width: 85%;
   }
 }

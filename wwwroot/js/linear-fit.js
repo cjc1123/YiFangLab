@@ -26,8 +26,12 @@
     const referenceKey = find('[data-fit-reference-key]');
     const resetWindowMs = 5000;
     const passingMse = 50;
+    const saveUrl = document.querySelector('[data-fit-save-url]')?.dataset.fitSaveUrl;
+    const requestToken = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+    const startedAt = performance.now();
     let resetDeadline = 0;
     let resetTimer;
+    let recordSaved = false;
 
     const meanX = samples.reduce((sum, sample) => sum + sample.lower, 0) / samples.length;
     const meanY = samples.reduce((sum, sample) => sum + sample.upper, 0) / samples.length;
@@ -167,7 +171,8 @@
         compare.setAttribute('aria-expanded', String(visible));
         compare.textContent = visible ? '隐藏最小二乘线' : '显示最小二乘线';
         referenceLine.toggleAttribute('hidden', !visible);
-        referencePanel.hidden = !visible;
+        referencePanel.classList.toggle('is-visible', visible);
+        referencePanel.setAttribute('aria-hidden', String(!visible));
         referenceKey.setAttribute('aria-hidden', String(!visible));
     }
 
@@ -194,6 +199,45 @@
 
         completion.hidden = false;
         showToast('success', '实验成功');
+        void saveRecord(slope, intercept);
+    }
+
+    async function saveRecord(slope, intercept) {
+        if (!saveUrl || recordSaved) {
+            return;
+        }
+
+        recordSaved = true;
+        try {
+            const response = await fetch(saveUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'RequestVerificationToken': requestToken
+                },
+                body: JSON.stringify({
+                    slope,
+                    intercept,
+                    durationSeconds: Math.round((performance.now() - startedAt) / 1000)
+                })
+            });
+
+            if (response.status === 401) {
+                recordSaved = false;
+                showToast('success', '实验成功', '登录后可保存本次结果');
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error('save failed');
+            }
+
+            showToast('success', '实验成功', '已保存到实验记录');
+        } catch {
+            recordSaved = false;
+            showToast('success', '实验成功', '记录保存失败，请稍后再试');
+        }
     }
 
     function cancelResetConfirmation() {
@@ -229,7 +273,7 @@
 
     slopeInput.addEventListener('input', updateManualFit);
     interceptInput.addEventListener('input', updateManualFit);
-    compare.addEventListener('click', () => showReference(referencePanel.hidden));
+    compare.addEventListener('click', () => showReference(!referencePanel.classList.contains('is-visible')));
     reset.addEventListener('click', resetFit);
     submit.addEventListener('click', submitFit);
 

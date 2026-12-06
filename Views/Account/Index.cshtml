@@ -1,10 +1,108 @@
+@model PersonalSpaceViewModel
+
 @{
     ViewData["Title"] = "个人空间";
+
+    var profile = Model.Profile;
+    var meta = new[] { profile.College, profile.Major, profile.Grade }
+        .Where(item => !string.IsNullOrWhiteSpace(item));
+    string Format(double value) => double.IsNaN(value) ? "—" : value.ToString("F3");
 }
 
-<h1>@ViewData["Title"]</h1>
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+}
 
-<div class="list-group mt-4">
-    <a class="list-group-item list-group-item-action" asp-controller="Lab" asp-action="Records">实验记录</a>
-    <a class="list-group-item list-group-item-action" asp-controller="Account" asp-action="Profile">个人信息</a>
+<div class="page-poster section-poster account-poster">
+    <img class="page-poster-image section-poster-raster" src="~/images/yifang-account-poster.png"
+         asp-append-version="true" width="2172" height="724" alt="" />
+    <h1 class="section-poster-title">@ViewData["Title"]</h1>
+</div>
+
+<div class="account-page">
+    <article class="account-card account-hero">
+        <div class="account-avatar">
+            @if (profile.AvatarData is { Length: > 0 })
+            {
+                <img src="@Url.Action("Avatar", new { id = Model.User.Id, v = profile.AvatarUpdatedAt?.Ticks })"
+                     width="88" height="88" alt="@profile.DisplayName 的头像" />
+            }
+            else
+            {
+                <img src="~/images/yifang-default-user-avatar.png" width="88" height="88"
+                     alt="默认头像" asp-append-version="true" />
+            }
+        </div>
+        <div class="account-hero-copy">
+            <h2>@profile.DisplayName</h2>
+            @if (meta.Any())
+            {
+                <p class="account-meta">@string.Join(" · ", meta)</p>
+            }
+            <p class="account-bio">@(string.IsNullOrWhiteSpace(profile.Bio) ? "还没有填写简介。" : profile.Bio)</p>
+        </div>
+        <a class="btn account-secondary" asp-action="Profile">编辑资料</a>
+    </article>
+
+    <section class="account-stats" aria-label="我的统计">
+        <a class="account-stat" asp-controller="Lab" asp-action="Records">
+            <span class="account-stat-value">@Model.RecordCount</span>
+            <span class="account-stat-label">实验记录</span>
+        </a>
+        <div class="account-stat">
+            <span class="account-stat-value">@Model.NoteCount</span>
+            <span class="account-stat-label">学习笔记</span>
+        </div>
+        <div class="account-stat">
+            <span class="account-stat-value">@Model.BookmarkCount</span>
+            <span class="account-stat-label">收藏实验</span>
+        </div>
+    </section>
+
+    <section class="account-card account-panel" aria-labelledby="recent-records-title">
+        <header class="account-panel-head">
+            <h2 id="recent-records-title">最近实验记录</h2>
+            @if (Model.RecordCount > 0)
+            {
+                <a asp-controller="Lab" asp-action="Records">查看全部</a>
+            }
+        </header>
+
+        @if (Model.RecentRecords.Count == 0)
+        {
+            <p class="account-empty">还没有实验记录。完成一次拟合并提交成功后，结果会自动保存在这里。</p>
+        }
+        else
+        {
+            <ul class="account-record-list">
+                @foreach (var record in Model.RecentRecords)
+                {
+                    <li>
+                        <span class="account-record-title">@record.ExperimentTitle</span>
+                        <span class="account-record-equation">@record.Equation</span>
+                        <span class="account-record-metric">MSE @Format(record.MeanSquaredError) · R² @Format(record.RSquared)</span>
+                        <time datetime="@record.CreatedAt.ToString("O")">@record.CreatedAt.ToLocalTime().ToString("MM-dd HH:mm")</time>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <div class="account-columns">
+        <section class="account-card account-panel" aria-labelledby="notes-title">
+            <header class="account-panel-head">
+                <h2 id="notes-title">我的笔记</h2>
+                <span class="account-panel-count">@Model.NoteCount</span>
+            </header>
+            <p class="account-empty">笔记功能将在下一轮开放，届时可以在每个实验下记录学习心得。</p>
+        </section>
+
+        <section class="account-card account-panel" aria-labelledby="bookmarks-title">
+            <header class="account-panel-head">
+                <h2 id="bookmarks-title">我的收藏</h2>
+                <span class="account-panel-count">@Model.BookmarkCount</span>
+            </header>
+            <p class="account-empty">收藏功能将在下一轮开放，届时可以在这里快速回到想复习的实验。</p>
+        </section>
+    </div>
 </div>

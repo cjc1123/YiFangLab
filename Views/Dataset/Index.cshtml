@@ -1,16 +1,102 @@
+@model DatasetIndexViewModel
+
 @{
     ViewData["Title"] = "数据集";
+
+    string CategoryLabel(DatasetCategory category) =>
+        category == DatasetCategory.RealData ? "真实资料" : "教学数据";
+    string CategoryClass(DatasetCategory category) =>
+        category == DatasetCategory.RealData ? "dataset-badge-real" : "dataset-badge-teaching";
 }
 
-<h1>@ViewData["Title"]</h1>
+@section Styles {
+    <link rel="stylesheet" href="~/css/dataset.css" asp-append-version="true" />
+}
 
-<section class="mt-4">
-    <h2 class="h4">药材与方剂资料</h2>
-    <p>通过药材、方剂及其出处，了解真实资料中的数据字段。</p>
-</section>
+<div class="page-poster section-poster dataset-poster">
+    <img class="page-poster-image section-poster-raster" src="~/images/yifang-dataset-poster.png"
+         asp-append-version="true" width="2172" height="724" alt="" />
+    <h1 class="section-poster-title">@ViewData["Title"]</h1>
+</div>
 
-<section class="mt-4">
-    <h2 class="h4">虚构教学样本</h2>
-    <p>工作台使用虚构样本演示拟合和误差。</p>
-    <a asp-controller="Lab" asp-action="Index">进入实验工作台</a>
-</section>
+<div class="dataset-page">
+    <p class="dataset-lead">
+        这里的数据用来学机器学习：先看清一行记录、每一列的含义和它们的来源，再带着数据进入实验。
+    </p>
+
+    <ul class="dataset-legend" aria-label="数据类别说明">
+        <li>
+            <span class="dataset-badge dataset-badge-real">真实资料</span>
+            可以追溯到公开来源，字段和口径都写清楚。
+        </li>
+        <li>
+            <span class="dataset-badge dataset-badge-teaching">教学数据</span>
+            为练习构造，页面会明确标注，不冒充真实药材属性。
+        </li>
+    </ul>
+
+    <section class="dataset-catalog" aria-labelledby="dataset-catalog-title">
+        <h2 id="dataset-catalog-title">数据集目录</h2>
+
+        @if (Model.Datasets.Count == 0)
+        {
+            <p class="dataset-empty">还没有发布的数据集。</p>
+        }
+        else
+        {
+            <div class="dataset-grid">
+                @foreach (var dataset in Model.Datasets)
+                {
+                    <article class="dataset-card">
+                        <header class="dataset-card-head">
+                            <h3>@dataset.Name</h3>
+                            <span class="dataset-badge @CategoryClass(dataset.Category)">@CategoryLabel(dataset.Category)</span>
+                        </header>
+
+                        <p class="dataset-meta">
+                            @dataset.Version 版 · @dataset.RecordCount 条记录 · @dataset.FieldCount 个字段 · @dataset.SourceCount 个来源
+                        </p>
+                        <p class="dataset-description">@dataset.Description</p>
+
+                        <p class="dataset-used">
+                            用于实验：
+                            @if (dataset.Experiments.Count == 0)
+                            {
+                                <span>尚未关联实验</span>
+                            }
+                            else
+                            {
+                                @foreach (var experiment in dataset.Experiments)
+                                {
+                                    <a href="@experiment.Url">@experiment.Title</a>
+                                }
+                            }
+                        </p>
+
+                        <div class="dataset-actions">
+                            <a class="btn dataset-primary" asp-action="Details" asp-route-id="@dataset.Id">查看数据集</a>
+                            <a class="btn dataset-secondary" asp-action="Download" asp-route-id="@dataset.Id">下载 CSV</a>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="dataset-card dataset-howto" aria-labelledby="dataset-howto-title">
+        <h2 id="dataset-howto-title">怎么读这张表</h2>
+        <ol>
+            <li><strong>一行</strong>是一条药典记录，来自一个药材或饮片词条。</li>
+            <li><strong>特征</strong>是剂量下限，<strong>目标</strong>是剂量上限；实验一就是用下限去预测上限。</li>
+            <li><strong>来源链接</strong>可以直接打开药典在线条目，核对原文的用法与用量。</li>
+        </ol>
+    </section>
+
+    <section class="dataset-card dataset-teaching" aria-labelledby="dataset-teaching-title">
+        <h2 id="dataset-teaching-title">教学数据</h2>
+        <p>
+            实验二会在这份真实数据上划分训练集和测试集；后面的决策树实验还需要带标签的教学数据。
+            教学数据整理完成前不会发布，这里也不会用虚构记录冒充真实资料。
+        </p>
+    </section>
+</div>

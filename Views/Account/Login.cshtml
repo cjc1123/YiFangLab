@@ -1,0 +1,49 @@
+@model LoginViewModel
+
+@{
+    ViewData["Title"] = "登录";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+}
+
+<section class="account-page account-auth">
+    <div class="account-card account-auth-card">
+        <h1>登录</h1>
+        <p class="account-lead">登录后可以保存实验记录、写笔记和收藏实验。</p>
+
+        <form method="post" class="account-form">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="account-validation" role="alert"></div>
+
+            <div class="account-field">
+                <label asp-for="Account"></label>
+                <input asp-for="Account" class="form-control" autocomplete="username" autofocus />
+                <span asp-validation-for="Account" class="account-error"></span>
+            </div>
+
+            <div class="account-field">
+                <label asp-for="Password"></label>
+                <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="account-error"></span>
+            </div>
+
+            <label class="account-check">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <span>记住我</span>
+            </label>
+
+            <button class="btn account-primary" type="submit">登录</button>
+        </form>
+
+        <p class="account-switch">
+            还没有账号？
+            <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">注册一个</a>
+        </p>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

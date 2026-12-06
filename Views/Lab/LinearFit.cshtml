@@ -62,7 +62,8 @@
     <p class="fit-workspace-instruction">
         通过<span class="fit-direction-wide">左侧</span><span class="fit-direction-narrow">下方</span>的滑块修改拟合曲线，使得其在<span class="fit-direction-wide">右侧</span>小智整理的“剂量区间散点图”中拟合效果更好。
     </p>
-    <div id="fit-workspace" class="fit-workspace" role="region" aria-label="线性回归实验" tabindex="-1">
+    <div id="fit-workspace" class="fit-workspace" role="region" aria-label="线性回归实验" tabindex="-1"
+         data-fit-save-url="@Url.Action("SaveRecord")">
         <figure class="fit-card fit-figure">
             <div class="fit-figure-heading">
                 <h2>剂量区间散点图</h2>
@@ -122,29 +123,35 @@
                 <button class="btn fit-reset" type="button" data-fit-reset>重置</button>
                 <button class="btn fit-submit" type="button" data-fit-submit>提交</button>
             </div>
+
+            <p class="fit-save-note">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <text>提交成功后，本次结果会保存到你的实验记录。</text>
+                }
+                else
+                {
+                    <text><a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("LinearFit")">登录</a>后提交，结果会自动保存到实验记录。</text>
+                }
+            </p>
         </section>
     </div>
 
     <section class="fit-completion" aria-labelledby="fit-completion-title" data-fit-completion hidden>
-        <h2 id="fit-completion-title" class="fit-completion-title">
-            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
-                <circle cx="12" cy="12" r="12" fill="currentColor" />
-                <path d="m6.5 12 3.6 3.6 7.4-7.4" fill="none" stroke="white" stroke-width="2"
-                      stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-            实验成功
-        </h2>
-        <p class="fit-completion-intro">我们刚刚做的就是在手动尝试降低均方误差，达到最好的线性拟合效果，机器学习领域内有一种专门的方法，叫做“最小二乘法”。</p>
+        <div class="fit-completion-bar">
+            <h2 id="fit-completion-title" class="fit-completion-title">
+                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="12" r="12" fill="#34d399" />
+                    <path d="m6.5 12 3.6 3.6 7.4-7.4" fill="none" stroke="#fff" stroke-width="2"
+                          stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                实验成功
+            </h2>
 
-        <section class="fit-card fit-knowledge" aria-labelledby="fit-knowledge-title">
-            <div class="fit-knowledge-copy">
-                <h3 id="fit-knowledge-title">最小二乘法</h3>
-                <p>对每个散点，把它的横坐标 <var>x</var> 代入直线，得到预测值 <var>ŷ</var>。真实值 <var>y</var> 与预测值的差 <var>y</var> − <var>ŷ</var>，就是这个点的残差。</p>
-                <p>把残差平方后相加，可以避免正负误差互相抵消，也会让偏差较大的点对结果影响更大。用这个总和除以记录数，就得到你刚才看到的均方误差。</p>
-                <p>最小二乘法会算出一组斜率和截距，让残差平方和最小。样本数固定时，这同样会让均方误差最小。试着显示参考线，看看它和你拟合的绿线有多接近。</p>
+            <div class="fit-completion-tools">
                 <button class="btn fit-compare" type="button" data-fit-compare aria-expanded="false"
                         aria-controls="fit-reference">显示最小二乘线</button>
-                <div id="fit-reference" class="fit-result fit-reference" hidden>
+                <div id="fit-reference" class="fit-reference" aria-hidden="true">
                     <p class="fit-equation" data-fit-reference-equation></p>
                     <dl class="fit-metrics">
                         <div>
@@ -157,6 +164,17 @@
                         </div>
                     </dl>
                 </div>
+            </div>
+        </div>
+
+        <p class="fit-completion-intro">我们刚刚做的就是在手动尝试降低均方误差，达到最好的线性拟合效果，机器学习领域内有一种专门的方法，叫做“最小二乘法”。</p>
+
+        <section class="fit-card fit-knowledge" aria-labelledby="fit-knowledge-title">
+            <div class="fit-knowledge-copy">
+                <h3 id="fit-knowledge-title">最小二乘法</h3>
+                <p>对每个散点，把它的横坐标 <var>x</var> 代入直线，得到预测值 <var>ŷ</var>。真实值 <var>y</var> 与预测值的差 <var>y</var> − <var>ŷ</var>，就是这个点的残差。</p>
+                <p>把残差平方后相加，可以避免正负误差互相抵消，也会让偏差较大的点对结果影响更大。用这个总和除以记录数，就得到你刚才看到的均方误差。</p>
+                <p>最小二乘法会算出一组斜率和截距，让残差平方和最小。样本数固定时，这同样会让均方误差最小。试着显示参考线，看看它和你拟合的绿线有多接近。</p>
             </div>
             <a class="fit-resource" href="https://www.bilibili.com/video/BV1gG411f7zX" target="_blank"
                rel="noopener noreferrer">
@@ -175,7 +193,7 @@
         </section>
     </section>
 
-    <details class="fit-card fit-sources">
+    <details id="fit-sources" class="fit-card fit-sources">
         <summary>样本与来源（@Model.Samples.Length 条）</summary>
         <p>@Model.Scope</p>
         <div class="fit-table-wrap" tabindex="0" role="region" aria-label="药典样本表">
@@ -213,6 +231,7 @@
 </section>
 
 @section Scripts {
+    @Html.AntiForgeryToken()
     <script id="fit-samples" type="application/json">@Json.Serialize(Model.Samples.Select(sample => new { sample.Name, sample.Lower, sample.Upper }))</script>
     <script src="~/js/linear-fit.js" asp-append-version="true" defer></script>
     <script src="~/js/linear-fit-scenario.js" asp-append-version="true" defer></script>

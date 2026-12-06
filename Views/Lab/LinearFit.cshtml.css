@@ -354,8 +354,7 @@
     stroke-dasharray: 7 5;
 }
 
-.fit-figure ::deep .fit-reference-line[hidden],
-.fit-reference[hidden] {
+.fit-figure ::deep .fit-reference-line[hidden] {
     display: none;
 }
 
@@ -543,24 +542,50 @@
     margin-top: 1rem;
 }
 
+.fit-completion-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1rem;
+    margin-bottom: .9rem;
+    padding: .9rem 1rem;
+    border: 1px solid #d4e8df;
+    border-radius: .5rem;
+    background-color: #edf7f3;
+}
+
 .fit-completion-title {
     display: flex;
     align-items: center;
     gap: .5rem;
-    margin-bottom: .65rem;
-    padding: .7rem .9rem;
-    border: 1px solid #d4e8df;
-    border-radius: .5rem;
-    background-color: #edf7f3;
+    margin: 0;
     color: var(--fit-green);
     font-size: 1.2rem;
     font-weight: 700;
+    white-space: nowrap;
 }
 
 .fit-completion-title svg {
     flex: none;
-    width: 1.25em;
-    height: 1.25em;
+    width: 1.35em;
+    height: 1.35em;
+}
+
+/* Thin divider between the success label and the comparison tools. */
+.fit-completion-tools {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: .75rem 1rem;
+    min-width: 0;
+    padding-inline-start: 1rem;
+    border-inline-start: 1px solid #b7d2c5;
+}
+
+.fit-completion-tools .fit-compare {
+    flex: none;
+    min-width: 9rem;
+    background-color: #fff;
 }
 
 .fit-completion-intro {
@@ -698,8 +723,75 @@
 }
 
 .fit-reference {
+    display: flex;
+    flex: 1 1 22rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem 1.25rem;
+    min-width: 0;
+    margin: 0;
+    padding: .55rem .8rem;
+    border-radius: .5rem;
     background-color: #eef5fb;
     color: #204e70;
+    visibility: hidden;
+    opacity: 0;
+}
+
+.fit-reference.is-visible {
+    visibility: visible;
+    opacity: 1;
+}
+
+.fit-reference .fit-equation {
+    margin: 0;
+    font-size: 1.05rem;
+    white-space: nowrap;
+}
+
+.fit-reference .fit-metrics {
+    gap: .2rem 1rem;
+    margin: 0;
+}
+
+.fit-reference .fit-metrics dt {
+    font-size: .75rem;
+    font-weight: 550;
+}
+
+.fit-reference .fit-metrics dd {
+    font-size: 1.05rem;
+    line-height: 1.2;
+}
+
+.fit-reference .fit-metrics small {
+    font-size: .7rem;
+}
+
+@media (max-width: 991.98px) {
+    .fit-completion-bar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: .75rem;
+    }
+
+    .fit-completion-tools {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: .6rem;
+        padding-inline-start: 0;
+        padding-top: .75rem;
+        border-inline-start: 0;
+        border-top: 1px solid #b7d2c5;
+    }
+
+    .fit-completion-tools .fit-compare {
+        justify-self: start;
+    }
+
+    .fit-reference {
+        width: 100%;
+    }
 }
 
 .fit-sources {
@@ -766,4 +858,16 @@
         grid-template-areas: "controls chart";
         grid-template-columns: minmax(15.5rem, 1fr) minmax(0, 2fr);
     }
+}
+
+.fit-save-note {
+    margin: .65rem 0 0;
+    color: var(--fit-muted);
+    font-size: .875rem;
+    line-height: 1.5;
+}
+
+.fit-save-note a {
+    color: var(--fit-green);
+    text-underline-offset: .2em;
 }

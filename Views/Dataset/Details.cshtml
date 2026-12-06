@@ -1,0 +1,216 @@
+@model DatasetDetailViewModel
+
+@{
+    var dataset = Model.Dataset;
+    var stats = Model.Statistics;
+    ViewData["Title"] = dataset.Name;
+
+    string CategoryLabel(DatasetCategory category) =>
+        category == DatasetCategory.RealData ? "真实资料" : "教学数据";
+    string CategoryClass(DatasetCategory category) =>
+        category == DatasetCategory.RealData ? "dataset-badge-real" : "dataset-badge-teaching";
+    string Format(double value) => value.ToString("0.###");
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/dataset.css" asp-append-version="true" />
+}
+
+<div class="dataset-page">
+    <a class="dataset-back" asp-action="Index">← 返回数据集</a>
+
+    <header class="dataset-detail-head">
+        <div>
+            <h1>@dataset.Name</h1>
+            <p>@dataset.Version 版 · 发布于 @dataset.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd")</p>
+        </div>
+        <span class="dataset-badge @CategoryClass(dataset.Category)">@CategoryLabel(dataset.Category)</span>
+    </header>
+
+    <section class="dataset-facts" aria-label="数据集概览">
+        <div><span class="dataset-fact-value">@stats.RecordCount</span><span class="dataset-fact-label">条记录</span></div>
+        <div><span class="dataset-fact-value">@Model.Fields.Count</span><span class="dataset-fact-label">个字段</span></div>
+        <div><span class="dataset-fact-value">@Model.Sources.Count</span><span class="dataset-fact-label">个来源</span></div>
+        <div><span class="dataset-fact-value">@Model.Experiments.Count</span><span class="dataset-fact-label">个关联实验</span></div>
+    </section>
+
+    <div class="dataset-detail-grid">
+        <div class="dataset-detail-main">
+            <section class="dataset-card dataset-panel" aria-labelledby="dataset-chart-title">
+                <header class="dataset-panel-head">
+                    <h2 id="dataset-chart-title">剂量区间概览</h2>
+                    <span>@Format(stats.LowerMin)–@Format(stats.LowerMax) g → @Format(stats.UpperMin)–@Format(stats.UpperMax) g</span>
+                </header>
+
+                <div class="dataset-chart-scroll">
+                <svg class="dataset-scatter" viewBox="0 0 720 420" role="img" aria-labelledby="dataset-scatter-title">
+                    <title id="dataset-scatter-title">剂量下限与剂量上限散点图，共 @stats.RecordCount 条记录</title>
+                    <g class="dataset-scatter-grid">
+                        @foreach (var tick in Model.Scatter.XTicks)
+                        {
+                            <line x1="@tick.Position" y1="@Model.Scatter.PlotTop" x2="@tick.Position" y2="@Model.Scatter.PlotBottom"></line>
+                            @Html.Raw(System.FormattableString.Invariant($"<text x=\"{tick.Position:0.##}\" y=\"{Model.Scatter.PlotBottom + 20:0.##}\" text-anchor=\"middle\">{tick.Label}</text>"))
+                        }
+                        @foreach (var tick in Model.Scatter.YTicks)
+                        {
+                            <line x1="@Model.Scatter.PlotLeft" y1="@tick.Position" x2="@Model.Scatter.PlotRight" y2="@tick.Position"></line>
+                            @Html.Raw(System.FormattableString.Invariant($"<text x=\"{Model.Scatter.PlotLeft - 8:0.##}\" y=\"{tick.Position:0.##}\" text-anchor=\"end\" dominant-baseline=\"middle\">{tick.Label}</text>"))
+                        }
+                    </g>
+                    <g class="dataset-scatter-axes">
+                        <line x1="@Model.Scatter.PlotLeft" y1="@Model.Scatter.PlotBottom" x2="@Model.Scatter.PlotRight" y2="@Model.Scatter.PlotBottom"></line>
+                        <line x1="@Model.Scatter.PlotLeft" y1="@Model.Scatter.PlotTop" x2="@Model.Scatter.PlotLeft" y2="@Model.Scatter.PlotBottom"></line>
+                    </g>
+                    <g class="dataset-scatter-points">
+                        @foreach (var dot in Model.Scatter.Dots)
+                        {
+                            <circle cx="@dot.Cx" cy="@dot.Cy" r="@dot.Radius"><title>@dot.Label</title></circle>
+                        }
+                    </g>
+                    @Html.Raw(System.FormattableString.Invariant($"<text class=\"dataset-scatter-label\" x=\"{(Model.Scatter.PlotLeft + Model.Scatter.PlotRight) / 2:0.##}\" y=\"414\" text-anchor=\"middle\">剂量下限 / g</text>"))
+                    @Html.Raw(System.FormattableString.Invariant($"<text class=\"dataset-scatter-label\" transform=\"rotate(-90 20 {(Model.Scatter.PlotTop + Model.Scatter.PlotBottom) / 2:0.##})\" x=\"20\" y=\"{(Model.Scatter.PlotTop + Model.Scatter.PlotBottom) / 2:0.##}\" text-anchor=\"middle\">剂量上限 / g</text>"))
+                </svg>
+                </div>
+
+                <p class="dataset-scroll-hint">左右滑动可查看完整图表。</p>
+                <p class="dataset-note">每个点是一条药典记录；点越大，落在同一坐标上的记录越多。悬停可看具体区间。</p>
+            </section>
+
+            <section class="dataset-card dataset-panel" aria-labelledby="dataset-stats-title">
+                <h2 id="dataset-stats-title">统计摘要</h2>
+                <dl class="dataset-stats">
+                    <div><dt>记录数</dt><dd>@stats.RecordCount</dd></div>
+                    <div><dt>不同坐标</dt><dd>@stats.DistinctCoordinates</dd></div>
+                    <div><dt>下限范围</dt><dd>@Format(stats.LowerMin)–@Format(stats.LowerMax) g</dd></div>
+                    <div><dt>上限范围</dt><dd>@Format(stats.UpperMin)–@Format(stats.UpperMax) g</dd></div>
+                    <div><dt>下限均值 / 中位数</dt><dd>@Format(stats.LowerMean) / @Format(stats.LowerMedian) g</dd></div>
+                    <div><dt>上限均值 / 中位数</dt><dd>@Format(stats.UpperMean) / @Format(stats.UpperMedian) g</dd></div>
+                    <div><dt>Pearson r</dt><dd>@stats.PearsonR.ToString("F3")</dd></div>
+                    <div><dt>R²</dt><dd>@stats.RSquared.ToString("F3")</dd></div>
+                </dl>
+            </section>
+
+            <section class="dataset-card dataset-panel" aria-labelledby="dataset-fields-title">
+                <h2 id="dataset-fields-title">字段字典</h2>
+                <div class="dataset-table-wrap">
+                    <table class="dataset-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">字段</th>
+                                <th scope="col">类型</th>
+                                <th scope="col">含义</th>
+                                <th scope="col">示例</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var field in Model.Fields)
+                            {
+                                <tr>
+                                    <th scope="row">@field.Name</th>
+                                    <td>@field.Type</td>
+                                    <td>@field.Meaning</td>
+                                    <td>@field.Example</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="dataset-card dataset-panel" aria-labelledby="dataset-preview-title">
+                <header class="dataset-panel-head">
+                    <h2 id="dataset-preview-title">样本预览（前 20 条）</h2>
+                    <a asp-controller="Lab" asp-action="LinearFit" asp-fragment="fit-sources">在实验中查看全部样本</a>
+                </header>
+                <div class="dataset-table-wrap">
+                    <table class="dataset-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">药典条目</th>
+                                <th scope="col">剂量下限（g）</th>
+                                <th scope="col">剂量上限（g）</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var sample in Model.Preview)
+                            {
+                                <tr>
+                                    <th scope="row">
+                                        <a href="@sample.SourceUrl" target="_blank" rel="noopener noreferrer">@sample.Name</a>
+                                    </th>
+                                    <td>@sample.Lower</td>
+                                    <td>@sample.Upper</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <aside class="dataset-detail-side">
+            <section class="dataset-card dataset-panel" aria-labelledby="dataset-source-title">
+                <h2 id="dataset-source-title">来源</h2>
+                @if (Model.Sources.Count == 0)
+                {
+                    <p class="dataset-note">暂无来源记录。</p>
+                }
+                else
+                {
+                    <ul class="dataset-source-list">
+                        @foreach (var source in Model.Sources)
+                        {
+                            <li>
+                                <a href="@source.Url" target="_blank" rel="noopener noreferrer">@source.Name</a>
+                                @if (!string.IsNullOrWhiteSpace(source.Note))
+                                {
+                                    <p>@source.Note</p>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+                <p class="dataset-note">整理脚本、原始抓取结果和提取口径在仓库的 <code>docs/data-provenance/</code>。</p>
+            </section>
+
+            <section class="dataset-card dataset-panel" aria-labelledby="dataset-experiments-title">
+                <h2 id="dataset-experiments-title">关联实验</h2>
+                @if (Model.Experiments.Count == 0)
+                {
+                    <p class="dataset-note">还没有实验使用这份数据。</p>
+                }
+                else
+                {
+                    <ul class="dataset-link-list">
+                        @foreach (var experiment in Model.Experiments)
+                        {
+                            <li><a href="@experiment.Url">@experiment.Title</a></li>
+                        }
+                    </ul>
+                }
+            </section>
+
+            <section class="dataset-card dataset-panel" aria-labelledby="dataset-download-title">
+                <h2 id="dataset-download-title">下载</h2>
+                <div class="dataset-downloads">
+                    <a class="btn dataset-primary" asp-action="Download" asp-route-id="@dataset.Id">下载 CSV</a>
+                    <a class="btn dataset-secondary" asp-action="Download" asp-route-id="@dataset.Id" asp-route-format="json">原始 JSON</a>
+                </div>
+                <p class="dataset-note">CSV 带 UTF-8 BOM，可直接用 Excel 打开。</p>
+            </section>
+        </aside>
+    </div>
+
+    <section class="dataset-card dataset-provenance" aria-labelledby="dataset-provenance-title">
+        <h2 id="dataset-provenance-title">口径与限制</h2>
+        <ul>
+            <li>原始范围是国家药典委员会在线数据库「药材和饮片」的 616 个词条。</li>
+            <li>排除仅外用、以枚计等没有明确克数的 17 条，最终保留 599 条。</li>
+            <li>原文含多个克数区间的 25 条，均保留第一个区间。</li>
+            <li>炙甘草的条目写明同甘草，沿用甘草的区间。</li>
+        </ul>
+        <p class="dataset-disclaimer">
+            这些数值描述的是药典文本的写法，不是临床用量建议，也不能用来推断药效。
+        </p>
+    </section>
+</div>
