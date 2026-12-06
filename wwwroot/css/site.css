@@ -12,15 +12,6 @@ html {
   box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
-html {
-  position: relative;
-  min-height: 100%;
-}
-
-body {
-  margin-bottom: 60px;
-}
-
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
   color: var(--bs-secondary-color);
   text-align: end;
@@ -28,4 +19,54 @@ body {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
+}
+
+.page-poster {
+  --poster-image-width: min(100%, 760px);
+  display: grid;
+  grid-template: auto / minmax(0, 1fr);
+  align-items: center;
+  background-color: var(--poster-background);
+  /* Extend the background beyond the Bootstrap container. */
+  box-shadow: 0 0 0 100vmax var(--poster-background);
+  clip-path: inset(0 -100vmax);
+}
+
+.page-poster-image {
+  grid-area: 1 / 1;
+  justify-self: center;
+  display: block;
+  width: var(--poster-image-width);
+  height: auto;
+}
+
+.page-poster::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: var(--poster-image-width);
+  aspect-ratio: 2 / 1;
+}
+
+@media (min-width: 1200px) {
+  .page-poster-image {
+    justify-self: end;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .page-poster {
+    grid-template-rows: auto minmax(11rem, auto);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .page-poster::before {
+    min-height: calc((100vw - var(--bs-gutter-x)) / 2);
+  }
+}
+
+@media (max-width: 479.98px) {
+  .page-poster {
+    grid-template-rows: auto minmax(12.5rem, auto);
+  }
 }

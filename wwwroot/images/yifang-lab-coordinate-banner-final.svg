@@ -1,9 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="600" viewBox="0 0 1800 600">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="600 0 1200 600">
   <defs>
-    <linearGradient id="background" x2="100%" y2="0">
-      <stop stop-color="#eaf7fd"/>
-      <stop offset="1" stop-color="#ebf7fc"/>
-    </linearGradient>
     <linearGradient id="grid-x" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="448" y2="0">
       <stop stop-color="#fff" stop-opacity="0"/>
       <stop offset=".16" stop-color="#fff" stop-opacity=".70"/>
@@ -41,7 +37,6 @@
     </mask>
   </defs>
 
-  <rect width="1800" height="600" fill="url(#background)"/>
   <g transform="translate(1142 428) scale(1.4)">
     <g mask="url(#plot-fade)">
       <!-- The grid, axes and arcs all use this local origin. -->

@@ -1,7 +1,219 @@
+@model LinearFitDataset
+
 @{
     ViewData["Title"] = "拟合一条直线";
+
+    var observer = (Name: "小芳", Avatar: "yifang-botanical-observer-avatar.png");
+    var experimenter = (Name: "小智", Avatar: "yifang-data-experimenter-avatar.png");
+    var dialogue = new[]
+    {
+        (Speaker: observer, Text: "复习方剂时，最头疼的就是记剂量。翻开药典，不少药材的剂量还有上限和下限，这也太难记了吧？"),
+        (Speaker: experimenter, Text: "我倒觉得有点规律。把药典里的剂量区间画成散点，你会发现下限高的记录，上限往往也高。"),
+        (Speaker: observer, Text: "此话怎讲？你的意思是，这些散点大致沿着一条直线排开？"),
+        (Speaker: experimenter, Text: "试试用「上限 ≈ 斜率 × 下限 ＋ 截距」来描述。拖动斜率和截距的滑块，看看怎样让这条直线更贴近这些点。")
+    };
 }
 
-<a asp-controller="Lab" asp-action="Index" class="d-inline-block mb-3">返回实验工作台</a>
-<h1>@ViewData["Title"]</h1>
-<p>调节斜率和截距，观察直线与均方误差如何变化。</p>
+<section class="fit-lab" aria-labelledby="fit-title">
+    <header class="fit-heading">
+        <a asp-controller="Lab" asp-action="Index" class="fit-back">← 返回实验工作台</a>
+        <div class="fit-title-row">
+            <h1 id="fit-title">@ViewData["Title"]</h1>
+            <button class="btn fit-scenario-toggle" type="button" data-fit-scenario-toggle
+                    aria-expanded="false" aria-controls="fit-scenario" hidden>
+                <span class="fit-scenario-toggle-icon" aria-hidden="true"></span>
+                <span data-fit-scenario-toggle-label>情景引入</span>
+            </button>
+        </div>
+        <p>帮助小芳找到方剂各药材剂量上下限之间的线性关系</p>
+    </header>
+
+    <div id="fit-scenario" class="fit-scenario" role="region" aria-label="情景引入" inert>
+        <div class="fit-scenario-clip">
+            <div class="fit-card fit-scenario-panel">
+                <div class="visually-hidden" aria-live="polite" data-fit-scenario-announcement></div>
+                <ol class="fit-scenario-dialogue" aria-label="两位角色的对话" role="list">
+                    @foreach (var turn in dialogue)
+                    {
+                        <li class="fit-scenario-step" data-fit-scenario-turn>
+                            <div class="fit-scenario-message @(turn.Speaker == experimenter ? "fit-scenario-experimenter" : null)">
+                                <img class="fit-scenario-avatar" src="@Url.Content($"~/images/{turn.Speaker.Avatar}")"
+                                     asp-append-version="true" width="512" height="512" alt="" />
+                                <div class="fit-scenario-copy">
+                                    <span class="fit-scenario-speaker" data-fit-scenario-speaker>@turn.Speaker.Name</span>
+                                    <p class="fit-scenario-bubble" data-fit-scenario-text>@turn.Text</p>
+                                </div>
+                            </div>
+                        </li>
+                    }
+                </ol>
+                <div class="fit-scenario-enter-row" data-fit-scenario-finish>
+                    <span class="fit-scenario-progress" aria-hidden="true">
+                        <span></span><span></span><span></span>
+                    </span>
+                    <button class="btn fit-scenario-enter" type="button" data-fit-scenario-enter>进入实验</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <noscript><p>请启用 JavaScript 以使用拟合实验。</p></noscript>
+
+    <p class="fit-workspace-instruction">
+        通过<span class="fit-direction-wide">左侧</span><span class="fit-direction-narrow">下方</span>的滑块修改拟合曲线，使得其在<span class="fit-direction-wide">右侧</span>小智整理的“剂量区间散点图”中拟合效果更好。
+    </p>
+    <div id="fit-workspace" class="fit-workspace" role="region" aria-label="线性回归实验" tabindex="-1">
+        <figure class="fit-card fit-figure">
+            <div class="fit-figure-heading">
+                <h2>剂量区间散点图</h2>
+                <p>@Model.Samples.Length 条药典记录</p>
+            </div>
+            <p class="fit-chart-note">散点越大，表示落在该坐标上的记录越多。</p>
+            <svg class="fit-chart" data-fit-chart role="img" aria-labelledby="fit-chart-title">
+                <title id="fit-chart-title">横轴是剂量下限，纵轴是剂量上限。样本数值可在下方的样本表查看。</title>
+                <defs>
+                    <clipPath id="fit-chart-clip"><rect data-fit-clip></rect></clipPath>
+                </defs>
+                <g class="fit-grid" data-fit-grid></g>
+                <g clip-path="url(#fit-chart-clip)">
+                    <g data-fit-points></g>
+                    <line class="fit-manual-line" data-fit-manual-line></line>
+                    <line class="fit-reference-line" data-fit-reference-line hidden></line>
+                </g>
+            </svg>
+            <figcaption class="fit-legend">
+                <span><i class="fit-key-point" aria-hidden="true"></i>药典记录</span>
+                <span><i class="fit-key-manual" aria-hidden="true"></i>手动拟合</span>
+                <span data-fit-reference-key aria-hidden="true"><i class="fit-key-reference" aria-hidden="true"></i>最小二乘</span>
+            </figcaption>
+            <p class="fit-chart-source">数据整理自《中国药典》2020 年版一部</p>
+        </figure>
+
+        <section class="fit-card fit-controls" aria-labelledby="fit-controls-title">
+            <h2 id="fit-controls-title">手动拟合</h2>
+            <div class="fit-result fit-current">
+                <p class="fit-metric-label">当前公式</p>
+                <p class="fit-equation" data-fit-equation>ŷ = 1.00x + 0.00</p>
+                <p class="fit-explanation"><var>x</var> 是剂量下限（g），<var>ŷ</var> 是直线拟合出的剂量上限（g）。</p>
+            </div>
+
+            <div class="fit-field">
+                <label for="fit-slope">斜率 <span>a</span></label>
+                <output for="fit-slope" data-fit-slope-value>1.00</output>
+                <input id="fit-slope" type="range" min="-1" max="4" step="0.01" value="1" />
+            </div>
+            <div class="fit-field">
+                <label for="fit-intercept">截距 <span>b</span></label>
+                <output for="fit-intercept" data-fit-intercept-value>0.00</output>
+                <input id="fit-intercept" type="range" min="-20" max="25" step="0.1" value="0" />
+            </div>
+
+            <div class="fit-result">
+                <dl class="fit-metrics">
+                    <div>
+                        <dt>均方误差（MSE）</dt>
+                        <dd><span data-fit-error>—</span> <small>g²</small></dd>
+                    </div>
+                </dl>
+                <p class="fit-explanation">把每条记录的纵向误差平方后求平均。数值越小，直线越贴近这些散点。</p>
+            </div>
+
+            <div class="fit-actions">
+                <button class="btn fit-reset" type="button" data-fit-reset>重置</button>
+                <button class="btn fit-submit" type="button" data-fit-submit>提交</button>
+            </div>
+        </section>
+    </div>
+
+    <section class="fit-completion" aria-labelledby="fit-completion-title" data-fit-completion hidden>
+        <h2 id="fit-completion-title" class="fit-completion-title">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="12" fill="currentColor" />
+                <path d="m6.5 12 3.6 3.6 7.4-7.4" fill="none" stroke="white" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            实验成功
+        </h2>
+        <p class="fit-completion-intro">我们刚刚做的就是在手动尝试降低均方误差，达到最好的线性拟合效果，机器学习领域内有一种专门的方法，叫做“最小二乘法”。</p>
+
+        <section class="fit-card fit-knowledge" aria-labelledby="fit-knowledge-title">
+            <div class="fit-knowledge-copy">
+                <h3 id="fit-knowledge-title">最小二乘法</h3>
+                <p>对每个散点，把它的横坐标 <var>x</var> 代入直线，得到预测值 <var>ŷ</var>。真实值 <var>y</var> 与预测值的差 <var>y</var> − <var>ŷ</var>，就是这个点的残差。</p>
+                <p>把残差平方后相加，可以避免正负误差互相抵消，也会让偏差较大的点对结果影响更大。用这个总和除以记录数，就得到你刚才看到的均方误差。</p>
+                <p>最小二乘法会算出一组斜率和截距，让残差平方和最小。样本数固定时，这同样会让均方误差最小。试着显示参考线，看看它和你拟合的绿线有多接近。</p>
+                <button class="btn fit-compare" type="button" data-fit-compare aria-expanded="false"
+                        aria-controls="fit-reference">显示最小二乘线</button>
+                <div id="fit-reference" class="fit-result fit-reference" hidden>
+                    <p class="fit-equation" data-fit-reference-equation></p>
+                    <dl class="fit-metrics">
+                        <div>
+                            <dt>最小均方误差</dt>
+                            <dd><span data-fit-reference-error></span> <small>g²</small></dd>
+                        </div>
+                        <div>
+                            <dt>决定系数 R²</dt>
+                            <dd data-fit-r-squared></dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+            <a class="fit-resource" href="https://www.bilibili.com/video/BV1gG411f7zX" target="_blank"
+               rel="noopener noreferrer">
+                <img class="fit-resource-image" src="~/images/machine-learning-course.png" asp-append-version="true"
+                     width="1500" height="800" alt="《机器学习初步》视频封面" />
+                <span class="fit-resource-badge" aria-hidden="true">
+                    @* bootstrap-icons 1.11.3 · camera-video-fill (MIT) *@
+                    <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false">
+                        <path fill-rule="evenodd"
+                              d="M0 5a2 2 0 0 1 2-2h7.5a2 2 0 0 1 1.983 1.738l3.11-1.382A1 1 0 0 1 16 4.269v7.462a1 1 0 0 1-1.406.913l-3.111-1.382A2 2 0 0 1 9.5 13H2a2 2 0 0 1-2-2z"
+                              fill="currentColor" />
+                    </svg>
+                </span>
+                <span class="fit-resource-caption">参考学习资源<span class="visually-hidden">（视频，在新标签页打开）</span></span>
+            </a>
+        </section>
+    </section>
+
+    <details class="fit-card fit-sources">
+        <summary>样本与来源（@Model.Samples.Length 条）</summary>
+        <p>@Model.Scope</p>
+        <div class="fit-table-wrap" tabindex="0" role="region" aria-label="药典样本表">
+            <table class="fit-table">
+                <thead>
+                    <tr>
+                        <th scope="col">药典条目</th>
+                        <th scope="col">剂量下限（g）</th>
+                        <th scope="col">剂量上限（g）</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var sample in Model.Samples)
+                    {
+                        <tr>
+                            <th scope="row"><a href="@sample.SourceUrl" target="_blank" rel="noopener noreferrer">@sample.Name</a></th>
+                            <td>@sample.Lower</td>
+                            <td>@sample.Upper</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p><a href="https://ydz.chp.org.cn/#/database?bookId=1" target="_blank" rel="noopener noreferrer">国家药典委员会 · 2020 年版在线数据库</a></p>
+    </details>
+
+    <div class="fit-toast-region" role="status" aria-live="polite" aria-atomic="true">
+        <div class="toast fit-toast" data-fit-toast>
+            <div class="toast-body">
+                <strong data-fit-toast-title></strong>
+                <p data-fit-toast-detail hidden></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script id="fit-samples" type="application/json">@Json.Serialize(Model.Samples.Select(sample => new { sample.Name, sample.Lower, sample.Upper }))</script>
+    <script src="~/js/linear-fit.js" asp-append-version="true" defer></script>
+    <script src="~/js/linear-fit-scenario.js" asp-append-version="true" defer></script>
+}

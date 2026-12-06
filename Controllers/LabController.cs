@@ -1,8 +1,10 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using YiFangLab.Models;
 
 namespace YiFangLab.Controllers
 {
-    public class LabController : Controller
+    public class LabController(IWebHostEnvironment environment) : Controller
     {
         [HttpGet]
         public IActionResult Index()
@@ -11,9 +13,19 @@ namespace YiFangLab.Controllers
         }
 
         [HttpGet]
-        public IActionResult LinearFit()
+        public async Task<IActionResult> LinearFit(CancellationToken cancellationToken)
         {
-            return View();
+            var file = environment.ContentRootFileProvider.GetFileInfo("Data/Labs/linear-fit-pharmacopoeia-2020.json");
+            await using var stream = file.CreateReadStream();
+            var dataset = await JsonSerializer.DeserializeAsync<LinearFitDataset>(
+                stream, JsonSerializerOptions.Web, cancellationToken);
+
+            if (dataset?.Samples is not { Length: >= 2 })
+            {
+                throw new InvalidDataException("The linear fit dataset must contain at least two samples.");
+            }
+
+            return View(dataset);
         }
 
         [HttpGet]

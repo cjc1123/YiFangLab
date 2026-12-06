@@ -1,24 +1,17 @@
 .lab-banner {
-    display: grid;
-    align-items: center;
-    overflow: hidden;
+    --poster-background: #eaf7fd;
     margin-block-end: 1.5rem;
-    border-radius: .8125rem;
-    background-color: #eaf7fd;
 }
 
 .lab-banner ::deep .lab-banner-image {
-    grid-area: 1 / 1;
-    display: block;
-    width: 100%;
-    height: auto;
+    grid-area: 1 / 1 / -1 / 2;
 }
 
 .lab-title {
-    grid-area: 1 / 1;
+    grid-area: 1 / 1 / -1 / 2;
     justify-self: start;
+    z-index: 1;
     margin: 0;
-    padding-inline-start: clamp(1rem, 5vw, 4.5rem);
     font-size: clamp(1.5rem, 3.5vw, 3.5rem);
     font-weight: 700;
     color: #192b26;
