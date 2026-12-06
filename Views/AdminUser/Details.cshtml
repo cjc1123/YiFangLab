@@ -1,0 +1,213 @@
+@model AdminUserDetailsViewModel
+
+@{
+    ViewData["Title"] = "用户详情";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+
+<div class="account-page admin-page admin-stack account-narrow">
+    <a class="account-back" asp-controller="AdminUser" asp-action="Index">← 返回用户列表</a>
+
+    <header class="admin-heading">
+        <h1>@Model.DisplayName</h1>
+        <p>账号 @Model.Account 的资料与活动数量。</p>
+    </header>
+
+    @if (TempData["AdminUserFlash"] is string flash)
+    {
+        <p class="account-flash" role="status">@flash</p>
+    }
+
+    @if (TempData["AdminUserError"] is string error)
+    {
+        <div class="admin-callout is-danger" role="alert">@error</div>
+    }
+
+    <section class="admin-stats" aria-label="用户活动数量">
+        <div class="admin-stat">
+            <span class="admin-stat-value">@Model.RecordCount</span>
+            <span class="admin-stat-label">实验记录</span>
+        </div>
+        <div class="admin-stat">
+            <span class="admin-stat-value">@Model.CommentCount</span>
+            <span class="admin-stat-label">评论</span>
+        </div>
+        <div class="admin-stat">
+            <span class="admin-stat-value">@Model.NoteCount</span>
+            <span class="admin-stat-label">学习笔记</span>
+        </div>
+        <div class="admin-stat">
+            <span class="admin-stat-value">@Model.BookmarkCount</span>
+            <span class="admin-stat-label">收藏</span>
+        </div>
+    </section>
+
+    <section class="admin-panel">
+        <div class="admin-panel-head">
+            <h2>资料</h2>
+            @if (Model.IsSelf)
+            {
+                <span class="admin-badge is-muted">当前账号</span>
+            }
+        </div>
+        <dl class="admin-facts">
+            <div>
+                <dt>账号</dt>
+                <dd>@Model.Account</dd>
+            </div>
+            <div>
+                <dt>昵称</dt>
+                <dd>@Model.DisplayName</dd>
+            </div>
+            <div>
+                <dt>角色</dt>
+                <dd>
+                    @if (Model.Role == UserRole.Admin)
+                    {
+                        <span class="admin-badge is-info">管理员</span>
+                    }
+                    else
+                    {
+                        <span class="admin-badge">学生</span>
+                    }
+                </dd>
+            </div>
+            <div>
+                <dt>状态</dt>
+                <dd>
+                    @if (Model.Status == AccountStatus.Active)
+                    {
+                        <span class="admin-badge">正常</span>
+                    }
+                    else
+                    {
+                        <span class="admin-badge is-danger">已停用</span>
+                    }
+                </dd>
+            </div>
+            <div>
+                <dt>注册时间</dt>
+                <dd>
+                    <time datetime="@Model.CreatedAt.ToString("O")">@Model.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                </dd>
+            </div>
+            <div>
+                <dt>学院</dt>
+                <dd>@(string.IsNullOrWhiteSpace(Model.College) ? "未填写" : Model.College)</dd>
+            </div>
+            <div>
+                <dt>专业</dt>
+                <dd>@(string.IsNullOrWhiteSpace(Model.Major) ? "未填写" : Model.Major)</dd>
+            </div>
+            <div>
+                <dt>年级</dt>
+                <dd>@(string.IsNullOrWhiteSpace(Model.Grade) ? "未填写" : Model.Grade)</dd>
+            </div>
+            <div>
+                <dt>简介</dt>
+                <dd>@(string.IsNullOrWhiteSpace(Model.Bio) ? "未填写" : Model.Bio)</dd>
+            </div>
+        </dl>
+    </section>
+
+    @if (Model.IsSelf)
+    {
+        <section class="admin-panel">
+            <div class="admin-panel-head">
+                <h2>危险操作</h2>
+            </div>
+            <p class="admin-hint">当前登录的管理员不能停用自己，也不能修改自己的角色。如需调整，请换另一个管理员账号操作。</p>
+        </section>
+    }
+    else
+    {
+        <section class="admin-panel is-danger">
+            <div class="admin-panel-head">
+                <h2>危险操作</h2>
+                <span class="admin-badge is-danger">谨慎操作</span>
+            </div>
+
+            <div class="admin-stack">
+                <p class="admin-hint">停用后该账号无法登录，但历史记录、评论和笔记都会保留；启用后可以恢复登录。</p>
+                <form method="post" asp-action="ToggleStatus" asp-route-id="@Model.Id" data-confirm-form>
+                    @Html.AntiForgeryToken()
+                    @if (Model.Status == AccountStatus.Active)
+                    {
+                        <button class="btn admin-danger" type="submit" data-confirm-label="确认停用">停用这个账号</button>
+                    }
+                    else
+                    {
+                        <button class="btn account-secondary" type="submit">启用这个账号</button>
+                    }
+                </form>
+
+                <p class="admin-hint">修改角色会立即改变该账号能访问的页面：学生账号不能进入管理后台。</p>
+                <form method="post" asp-action="SetRole" asp-route-id="@Model.Id" class="account-form" data-confirm-form>
+                    @Html.AntiForgeryToken()
+                    <div class="account-field">
+                        <label for="admin-user-role">角色</label>
+                        <select id="admin-user-role" class="form-select" name="role">
+                            <option value="@UserRole.Student" selected="@(Model.Role == UserRole.Student)">学生</option>
+                            <option value="@UserRole.Admin" selected="@(Model.Role == UserRole.Admin)">管理员</option>
+                        </select>
+                    </div>
+                    <div class="account-form-actions">
+                        <button class="btn admin-danger" type="submit" data-confirm-label="确认修改角色">保存角色</button>
+                    </div>
+                </form>
+
+                <p class="account-status" aria-live="polite" aria-atomic="true" data-confirm-status></p>
+                <p class="admin-hint">所有操作都会写入审计日志，记录操作者、对象与变化。</p>
+            </div>
+        </section>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            'use strict';
+
+            var status = document.querySelector('[data-confirm-status]');
+            var forms = document.querySelectorAll('form[data-confirm-form]');
+
+            Array.prototype.forEach.call(forms, function (form) {
+                var button = form.querySelector('button[data-confirm-label]');
+                if (!button) {
+                    return;
+                }
+
+                var original = button.textContent;
+                var armed = false;
+                var timer = 0;
+
+                function reset() {
+                    armed = false;
+                    window.clearTimeout(timer);
+                    button.textContent = original;
+                    if (status) {
+                        status.textContent = '';
+                    }
+                }
+
+                form.addEventListener('submit', function (event) {
+                    if (armed) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    armed = true;
+                    button.textContent = button.getAttribute('data-confirm-label');
+                    if (status) {
+                        status.textContent = '再点一次即可执行，5 秒后自动恢复。';
+                    }
+                    timer = window.setTimeout(reset, 5000);
+                });
+            });
+        })();
+    </script>
+}

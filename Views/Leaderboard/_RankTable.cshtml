@@ -1,0 +1,47 @@
+@model IReadOnlyList<LeaderboardRow>
+
+@if (Model.Count == 0)
+{
+    <div class="community-empty">
+        <p class="community-empty-title">还没有人上榜</p>
+        <p>在实验里保存一次记录，就会出现在最近 30 天的排行里。</p>
+        <a class="btn account-primary" asp-controller="Lab" asp-action="Index">去实验工作台</a>
+    </div>
+}
+else
+{
+    <div class="account-table-wrap" tabindex="0">
+        <table class="account-table">
+            <thead>
+                <tr>
+                    <th scope="col">名次</th>
+                    <th scope="col">昵称</th>
+                    <th scope="col">完成数</th>
+                    <th scope="col">最近完成</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model)
+                {
+                    <tr>
+                        <td>
+                            @if (row.Rank <= 3)
+                            {
+                                <span class="ui-rank">@row.Rank</span>
+                            }
+                            else
+                            {
+                                <span>@row.Rank</span>
+                            }
+                        </td>
+                        <td>@row.DisplayName</td>
+                        <td>@row.Count</td>
+                        <td>
+                            <time datetime="@row.LastCompletedAt.ToString("O")">@row.LastCompletedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

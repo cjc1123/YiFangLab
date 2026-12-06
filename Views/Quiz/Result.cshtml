@@ -1,0 +1,84 @@
+@model QuizResultViewModel
+
+@{
+    ViewData["Title"] = "小测结果";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/quiz.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack account-narrow">
+    <a class="account-back" asp-action="History">← 返回小测记录</a>
+
+    <header class="community-heading">
+        <h1>小测结果</h1>
+        <p>
+            记录编号 @Model.AttemptId，提交时间
+            <time datetime="@Model.CreatedAt.ToString("O")">@Model.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>。
+        </p>
+    </header>
+
+    <section class="community-stats" aria-label="本次小测得分">
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.Score</span>
+            <span class="community-stat-label">答对题数</span>
+        </div>
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.Total</span>
+            <span class="community-stat-label">总题数</span>
+        </div>
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.AccuracyPercent%</span>
+            <span class="community-stat-label">正确率</span>
+        </div>
+    </section>
+
+    @foreach (var question in Model.Questions)
+    {
+        <section class="community-card" aria-labelledby="quiz-result-q-@question.Id">
+            <div class="community-item-head">
+                <h2 class="community-item-title" id="quiz-result-q-@question.Id">第 @question.Id 题</h2>
+                @if (question.IsCorrect)
+                {
+                    <span class="community-badge">答对</span>
+                }
+                else
+                {
+                    <span class="community-badge is-danger">答错</span>
+                }
+            </div>
+
+            <p>@question.Prompt</p>
+
+            <dl class="community-facts">
+                <div>
+                    <dt>你的答案</dt>
+                    <dd>
+                        @if (question.SelectedIndex is int selected)
+                        {
+                            <span>@((char)('A' + selected)). @question.Options[selected]</span>
+                        }
+                        else
+                        {
+                            <span>未作答</span>
+                        }
+                    </dd>
+                </div>
+                <div>
+                    <dt>正确答案</dt>
+                    <dd><span>@((char)('A' + question.CorrectIndex)). @question.Options[question.CorrectIndex]</span></dd>
+                </div>
+            </dl>
+
+            <p class="ui-explanation">@question.Explanation</p>
+        </section>
+    }
+
+    <div class="community-toolbar">
+        <a class="btn account-primary" asp-action="Index">再测一次</a>
+        <a class="btn account-secondary" asp-action="History">全部记录</a>
+    </div>
+</div>

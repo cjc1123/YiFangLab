@@ -1,0 +1,58 @@
+@model LeaderboardMyRankViewModel
+
+@{
+    ViewData["Title"] = "我的排名";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/leaderboard.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack account-narrow">
+    <a class="account-back" asp-action="Index">← 返回学习排行</a>
+
+    <header class="community-heading">
+        <h1>我的排名</h1>
+        <p>统计最近 30 天保存的已完成实验记录。只和完成数比较，不公开账号。</p>
+    </header>
+
+    @if (Model.HasRecords)
+    {
+        <section class="community-stats" aria-label="我的排行统计">
+            <div class="community-stat">
+                <span class="community-stat-value">@Model.Rank</span>
+                <span class="community-stat-label">当前排名</span>
+            </div>
+            <div class="community-stat">
+                <span class="community-stat-value">@Model.Count</span>
+                <span class="community-stat-label">我的完成记录</span>
+            </div>
+            <div class="community-stat">
+                <span class="community-stat-value">@Model.Participants</span>
+                <span class="community-stat-label">参与人数</span>
+            </div>
+        </section>
+
+        <section class="community-card" aria-labelledby="myrank-top-title">
+            <div class="account-panel-head">
+                <h2 id="myrank-top-title">当前前三名</h2>
+                <a asp-action="Index">看完整排行</a>
+            </div>
+            <partial name="_RankTable" model="Model.Top" />
+        </section>
+    }
+    else
+    {
+        <div class="community-empty">
+            <p class="community-empty-title">还没有进入排行</p>
+            <p>最近 30 天还没有保存过实验记录。完成一次实验并保存，就能看到自己的名次。</p>
+            <a class="btn account-primary" asp-controller="Lab" asp-action="Index">去实验工作台</a>
+        </div>
+    }
+
+    <div class="community-toolbar">
+        <a class="btn account-secondary" asp-action="Index">返回总榜</a>
+    </div>
+</div>

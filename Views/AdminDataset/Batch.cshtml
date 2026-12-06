@@ -1,0 +1,89 @@
+@model AdminBatchDetailsViewModel
+
+@{
+    ViewData["Title"] = "导入批次详情";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+
+<div class="account-page admin-page admin-stack account-narrow">
+    <a class="account-back"
+       asp-controller="AdminDataset" asp-action="Batches"
+       asp-route-datasetId="@Model.DatasetId">← 返回导入批次</a>
+
+    <header class="admin-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>第 @Model.Id 号批次，原始文件「@Model.OriginalFileName」。</p>
+    </header>
+
+    <section class="admin-panel">
+        <div class="admin-panel-head">
+            <h2>批次信息</h2>
+            @if (Model.Status == ImportStatus.Passed)
+            {
+                <span class="admin-badge">通过</span>
+            }
+            else if (Model.Status == ImportStatus.Failed)
+            {
+                <span class="admin-badge is-danger">失败</span>
+            }
+            else
+            {
+                <span class="admin-badge is-warn">待处理</span>
+            }
+        </div>
+
+        <dl class="admin-facts">
+            <div>
+                <dt>数据集</dt>
+                <dd>
+                    <a asp-controller="AdminDataset" asp-action="Batches" asp-route-datasetId="@Model.DatasetId">@Model.DatasetName</a>
+                </dd>
+            </div>
+            <div>
+                <dt>原始文件名</dt>
+                <dd>@Model.OriginalFileName</dd>
+            </div>
+            <div>
+                <dt>文件大小</dt>
+                <dd>@Model.SizeText</dd>
+            </div>
+            <div>
+                <dt>数据行数</dt>
+                <dd>@Model.RowCount</dd>
+            </div>
+            <div>
+                <dt>上传者</dt>
+                <dd>@Model.UploadedBy</dd>
+            </div>
+            <div>
+                <dt>导入时间</dt>
+                <dd>
+                    <time datetime="@Model.ImportedAt.ToString("O")">@Model.ImportedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                </dd>
+            </div>
+            <div>
+                <dt>存储路径</dt>
+                <dd>@Model.StoredPath</dd>
+            </div>
+        </dl>
+    </section>
+
+    @if (Model.Status == ImportStatus.Failed && !string.IsNullOrWhiteSpace(Model.FailureReason))
+    {
+        <section class="admin-panel">
+            <div class="admin-panel-head">
+                <h2>失败原因</h2>
+            </div>
+            <p class="admin-callout is-danger" role="alert">@Model.FailureReason</p>
+            <p class="admin-hint">修正文件后回到数据集页重新上传，新的一次上传会另记一条批次。</p>
+        </section>
+    }
+    else if (Model.Status == ImportStatus.Passed)
+    {
+        <p class="admin-callout is-success">文件通过了表头校验，已保存到服务器；导入批次只做留档，不会改动实验页正在使用的数据文件。</p>
+    }
+</div>

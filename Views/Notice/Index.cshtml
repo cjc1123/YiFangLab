@@ -1,0 +1,107 @@
+@model NoticeIndexViewModel
+
+@{
+    ViewData["Title"] = "站内公告";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack">
+    <header class="community-heading">
+        <h1>站内公告</h1>
+        <p>站点更新、实验上线和使用说明都放在这里。公告内容固定，实验更新时间从数据库读取。</p>
+    </header>
+
+    <div class="community-toolbar">
+        <ul class="community-chips" aria-label="按公告分类筛选">
+            <li>
+                <a class="community-chip" asp-action="Index"
+                   aria-current="@(Model.Category is null ? "page" : null)">全部</a>
+            </li>
+            @foreach (var category in Model.Categories)
+            {
+                <li>
+                    <a class="community-chip" asp-action="Index" asp-route-category="@category"
+                       aria-current="@(Model.Category == category ? "page" : null)">@category</a>
+                </li>
+            }
+        </ul>
+        <span class="community-toolbar-end">共 @Model.Notices.Count 条</span>
+    </div>
+
+    <section class="community-card" aria-labelledby="notice-list-title">
+        <div class="account-panel-head">
+            <h2 id="notice-list-title">公告列表</h2>
+            <span class="account-panel-count">置顶优先</span>
+        </div>
+
+        @if (Model.Notices.Count == 0)
+        {
+            <div class="community-empty">
+                <p class="community-empty-title">这个分类还没有公告</p>
+                <p>换一个分类看看，或者回到全部公告。</p>
+                <a class="btn account-secondary" asp-action="Index">查看全部公告</a>
+            </div>
+        }
+        else
+        {
+            <ul class="community-list">
+                @foreach (var notice in Model.Notices)
+                {
+                    <li class="community-item">
+                        <div class="community-item-head">
+                            @if (notice.IsPinned)
+                            {
+                                <span class="community-badge">置顶</span>
+                            }
+                            <span class="community-item-meta">@notice.Category</span>
+                            <span class="community-item-meta">
+                                <time datetime="@notice.PublishedAt.ToString("O")">@notice.PublishedAt.ToLocalTime().ToString("yyyy-MM-dd")</time>
+                            </span>
+                        </div>
+                        <h2 class="community-item-title">
+                            <a asp-action="Details" asp-route-id="@notice.Id">@notice.Title</a>
+                        </h2>
+                        <p class="community-item-body is-clamp">@notice.Summary</p>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="community-card" aria-labelledby="notice-experiments-title">
+        <div class="account-panel-head">
+            <h2 id="notice-experiments-title">最近实验更新</h2>
+            <span class="account-panel-count">@Model.ExperimentUpdates.Count 个实验</span>
+        </div>
+
+        @if (Model.ExperimentUpdates.Count == 0)
+        {
+            <div class="community-empty">
+                <p class="community-empty-title">还没有已发布的实验</p>
+                <p>实验开放后，这里会显示它们最近一次更新的时间。</p>
+            </div>
+        }
+        else
+        {
+            <ul class="community-list">
+                @foreach (var update in Model.ExperimentUpdates)
+                {
+                    <li class="community-item">
+                        <div class="community-item-head">
+                            <h2 class="community-item-title"><a href="@update.Url">@update.Title</a></h2>
+                            <span class="community-badge is-info">@update.TypeLabel</span>
+                        </div>
+                        <span class="community-item-meta">
+                            最近更新
+                            <time datetime="@update.UpdatedAt.ToString("O")">@update.UpdatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                        </span>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>

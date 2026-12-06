@@ -1,0 +1,75 @@
+@model AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "管理后台";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+
+<div class="account-page admin-page admin-stack">
+    <header class="admin-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>站点内容与账号的概览。数字全部来自当前数据库，点开统计卡可以进入对应的管理页。</p>
+    </header>
+
+    <div class="admin-toolbar">
+        <a class="btn account-secondary" asp-action="Index">刷新数据</a>
+        <a class="btn account-secondary" asp-action="Health">数据库检查</a>
+        <a class="btn account-secondary" asp-action="Recent">全部审计记录</a>
+        <span class="admin-toolbar-end">
+            刷新于
+            <time datetime="@Model.GeneratedAt.ToString("O")">@Model.GeneratedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+        </span>
+    </div>
+
+    <section class="admin-stats" aria-label="站点计数">
+        @foreach (var stat in Model.Stats)
+        {
+            if (stat.Url is not null)
+            {
+                <a class="admin-stat" href="@stat.Url">
+                    <span class="admin-stat-value">@stat.Value</span>
+                    <span class="admin-stat-label">@stat.Label</span>
+                </a>
+            }
+            else
+            {
+                <div class="admin-stat">
+                    <span class="admin-stat-value">@stat.Value</span>
+                    <span class="admin-stat-label">@stat.Label</span>
+                </div>
+            }
+        }
+    </section>
+
+    <div class="admin-panel-head">
+        <h2>最近审计</h2>
+        <a asp-action="Recent">查看全部 20 条</a>
+    </div>
+
+    @if (Model.RecentAudit.Count == 0)
+    {
+        <div class="admin-empty">
+            <p class="admin-empty-title">还没有审计记录</p>
+            <p>停用账号、修改角色或调整实验发布状态后，操作记录会出现在这里。</p>
+        </div>
+    }
+    else
+    {
+        <section class="admin-panel" aria-label="最近 8 条审计">
+            <ul class="admin-list">
+                @foreach (var item in Model.RecentAudit)
+                {
+                    <li>
+                        <span class="admin-list-title">@item.Action · @item.TargetSummary</span>
+                        <span class="admin-list-meta">@item.ActorName</span>
+                        <time datetime="@item.CreatedAt.ToString("O")">@item.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</div>

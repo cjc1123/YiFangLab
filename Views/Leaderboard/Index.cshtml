@@ -1,0 +1,46 @@
+@model LeaderboardIndexViewModel
+
+@{
+    ViewData["Title"] = "学习排行";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/leaderboard.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack">
+    <header class="community-heading">
+        <h1>学习排行</h1>
+        <p>最近 30 天完成实验记录的次数。只显示昵称，不显示账号。</p>
+    </header>
+
+    <div class="community-toolbar">
+        <ul class="community-chips" aria-label="切换排行范围">
+            <li>
+                <a class="community-chip" asp-action="Index" aria-current="page">总榜</a>
+            </li>
+            @foreach (var experiment in Model.Experiments)
+            {
+                <li>
+                    <a class="community-chip" asp-action="ByExperiment" asp-route-type="@experiment.Type">
+                        @experiment.Title · @experiment.Count
+                    </a>
+                </li>
+            }
+        </ul>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a class="btn account-secondary" asp-action="MyRank">我的排名</a>
+        }
+    </div>
+
+    <section class="community-card" aria-labelledby="leaderboard-title">
+        <div class="account-panel-head">
+            <h2 id="leaderboard-title">@Model.RangeLabel Top 20</h2>
+            <span class="account-panel-count">按完成记录数</span>
+        </div>
+        <partial name="_RankTable" model="Model.Rows" />
+    </section>
+</div>

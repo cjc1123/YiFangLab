@@ -1,0 +1,58 @@
+@model AdminRecentAuditViewModel
+
+@{
+    ViewData["Title"] = "审计记录";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+
+<div class="account-page admin-page admin-stack">
+    <a class="account-back" asp-action="Index">← 返回管理后台</a>
+
+    <header class="admin-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>最近 20 条后台操作。停用账号、修改角色与调整实验发布状态都会留下记录。</p>
+    </header>
+
+    @if (Model.Entries.Count == 0)
+    {
+        <div class="admin-empty">
+            <p class="admin-empty-title">还没有审计记录</p>
+            <p>在用户管理或实验管理里执行敏感操作后，这里会显示操作者、动作和对象。</p>
+            <a class="btn account-secondary" asp-action="Index">返回管理后台</a>
+        </div>
+    }
+    else
+    {
+        <div class="admin-table-wrap" tabindex="0">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">时间</th>
+                        <th scope="col">操作者</th>
+                        <th scope="col">动作</th>
+                        <th scope="col">对象</th>
+                        <th scope="col">详情</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Entries)
+                    {
+                        <tr>
+                            <td>
+                                <time datetime="@item.CreatedAt.ToString("O")">@item.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                            </td>
+                            <td>@item.ActorName</td>
+                            <td>@item.Action</td>
+                            <td>@item.TargetSummary</td>
+                            <td>@item.Detail</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

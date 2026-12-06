@@ -1,0 +1,43 @@
+@model SearchPageViewModel
+
+@{
+    ViewData["Title"] = "全站搜索";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack">
+    <header class="community-heading">
+        <h1>全站搜索</h1>
+        <p>一次查实验、数据集、公开笔记、讨论和术语。命中的词会用浅色标出来。</p>
+    </header>
+
+    <section class="community-card" aria-label="搜索关键词">
+        <form class="community-search" role="search" method="get" asp-action="Index"
+              data-search-form
+              data-suggest-url="@Url.Action("Suggest", "Search")"
+              data-results-url="@Url.Action("Results", "Search")"
+              data-search-page="@Url.Action("Index", "Search")">
+            <label class="visually-hidden" for="search-q">搜索关键词</label>
+            <input class="form-control" id="search-q" name="q" type="search" value="@Model.Query"
+                   placeholder="比如：剂量、阈值、决策树" autocomplete="off"
+                   aria-describedby="search-hint" />
+            <button class="btn account-secondary" type="submit">搜索</button>
+        </form>
+
+        <ul class="ui-suggest" id="search-suggest" aria-live="polite" aria-label="搜索建议"></ul>
+        <p class="account-hint" id="search-hint">输入时会给出前 5 条标题建议；按回车查看分组结果。</p>
+        <p class="account-status" id="search-status" aria-live="polite" aria-atomic="true"></p>
+    </section>
+
+    <div id="search-results" class="community-stack" aria-busy="false">
+        <partial name="_Results" model="Model" />
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/search.js" asp-append-version="true" defer></script>
+}

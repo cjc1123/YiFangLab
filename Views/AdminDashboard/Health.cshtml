@@ -1,0 +1,105 @@
+@model AdminHealthViewModel
+
+@{
+    ViewData["Title"] = "数据库检查";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+
+<div class="account-page admin-page admin-stack">
+    <a class="account-back" asp-action="Index">← 返回管理后台</a>
+
+    <header class="admin-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>检查站点能否连上数据库、迁移是否已应用，并查看各张表的行数。</p>
+    </header>
+
+    <section class="admin-panel">
+        <div class="admin-panel-head">
+            <h2>连接状态</h2>
+            @if (Model.CanConnect)
+            {
+                <span class="admin-badge">可连接</span>
+            }
+            else
+            {
+                <span class="admin-badge is-danger">无法连接</span>
+            }
+        </div>
+
+        @if (Model.CanConnect)
+        {
+            <dl class="admin-facts">
+                <div>
+                    <dt>数据库</dt>
+                    <dd>@Model.DatabaseName</dd>
+                </div>
+                <div>
+                    <dt>已应用迁移</dt>
+                    <dd>@Model.AppliedMigrationCount 个</dd>
+                </div>
+                <div>
+                    <dt>待应用迁移</dt>
+                    <dd>@(Model.PendingMigrations.Count == 0 ? "无" : $"{Model.PendingMigrations.Count} 个")</dd>
+                </div>
+            </dl>
+        }
+        else
+        {
+            <div class="admin-callout is-danger" role="alert">
+                连接不上数据库。请确认 LocalDB 已启动，并且 appsettings.json 里的连接串可用。
+            </div>
+        }
+    </section>
+
+    @if (Model.CanConnect)
+    {
+        @if (Model.PendingMigrations.Count > 0)
+        {
+            <section class="admin-panel">
+                <div class="admin-panel-head">
+                    <h2>待应用迁移</h2>
+                    <span class="admin-badge is-warn">@Model.PendingMigrations.Count 个</span>
+                </div>
+                <ul class="admin-list">
+                    @foreach (var migration in Model.PendingMigrations)
+                    {
+                        <li>
+                            <span class="admin-list-title">@migration</span>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+
+        <div class="admin-panel-head">
+            <h2>各表行数</h2>
+            <span class="admin-toolbar-end">共 @Model.Tables.Count 张表</span>
+        </div>
+
+        <div class="admin-table-wrap" tabindex="0">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">表名</th>
+                        <th scope="col">说明</th>
+                        <th scope="col">行数</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var table in Model.Tables)
+                    {
+                        <tr>
+                            <td>@table.Table</td>
+                            <td>@table.Label</td>
+                            <td class="admin-table-num">@table.Count</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

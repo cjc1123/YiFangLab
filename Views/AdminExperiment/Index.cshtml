@@ -1,0 +1,142 @@
+@model AdminExperimentIndexViewModel
+
+@{
+    ViewData["Title"] = "实验管理";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+
+<div class="account-page admin-page admin-stack">
+    <header class="admin-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>调整实验的标题、摘要与排序，控制是否对学生开放。撤回发布后，实验工作台会把该实验显示为待开放。</p>
+    </header>
+
+    @if (TempData["AdminExperimentFlash"] is string flash)
+    {
+        <p class="account-flash" role="status">@flash</p>
+    }
+
+    <div class="admin-toolbar">
+        <a class="btn account-secondary" asp-action="Index">刷新</a>
+        <span class="admin-toolbar-end">共 @Model.Experiments.Count 个实验 · 记录 @Model.TotalRecords 条 · 评论 @Model.TotalComments 条</span>
+    </div>
+
+    @if (Model.Experiments.Count == 0)
+    {
+        <div class="admin-empty">
+            <p class="admin-empty-title">还没有实验</p>
+            <p>种子数据会创建四个实验；如果这里为空，请检查数据库初始化是否成功。</p>
+        </div>
+    }
+    else
+    {
+        <div class="admin-table-wrap" tabindex="0">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">排序</th>
+                        <th scope="col">实验</th>
+                        <th scope="col">类型</th>
+                        <th scope="col">状态</th>
+                        <th scope="col">记录数</th>
+                        <th scope="col">评论数</th>
+                        <th scope="col">创建时间</th>
+                        <th scope="col">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var experiment in Model.Experiments)
+                    {
+                        <tr>
+                            <td class="admin-table-num">@experiment.SortOrder</td>
+                            <td>@experiment.Title</td>
+                            <td>@experiment.TypeLabel</td>
+                            <td>
+                                @if (experiment.Status == PublishStatus.Published)
+                                {
+                                    <span class="admin-badge">已发布</span>
+                                }
+                                else
+                                {
+                                    <span class="admin-badge is-warn">草稿</span>
+                                }
+                            </td>
+                            <td class="admin-table-num">@experiment.RecordCount</td>
+                            <td class="admin-table-num">@experiment.CommentCount</td>
+                            <td>
+                                <time datetime="@experiment.CreatedAt.ToString("O")">@experiment.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                            </td>
+                            <td class="admin-table-actions">
+                                <a class="btn account-secondary admin-row-button" asp-action="Edit" asp-route-id="@experiment.Id">编辑</a>
+                                <form method="post" asp-action="TogglePublish" asp-route-id="@experiment.Id" class="d-inline" data-confirm-form>
+                                    @Html.AntiForgeryToken()
+                                    @if (experiment.Status == PublishStatus.Published)
+                                    {
+                                        <button class="btn admin-danger admin-row-button" type="submit"
+                                                data-confirm-label="确认撤回">撤回发布</button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn account-secondary admin-row-button" type="submit">发布</button>
+                                    }
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <p class="account-status" aria-live="polite" aria-atomic="true" data-confirm-status></p>
+        <p class="account-hint">撤回发布不会删除已有的实验记录、评论和笔记；再次发布后学生可以继续进入。</p>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            'use strict';
+
+            var status = document.querySelector('[data-confirm-status]');
+            var forms = document.querySelectorAll('form[data-confirm-form]');
+
+            Array.prototype.forEach.call(forms, function (form) {
+                var button = form.querySelector('button[data-confirm-label]');
+                if (!button) {
+                    return;
+                }
+
+                var original = button.textContent;
+                var armed = false;
+                var timer = 0;
+
+                function reset() {
+                    armed = false;
+                    window.clearTimeout(timer);
+                    button.textContent = original;
+                    if (status) {
+                        status.textContent = '';
+                    }
+                }
+
+                form.addEventListener('submit', function (event) {
+                    if (armed) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    armed = true;
+                    button.textContent = button.getAttribute('data-confirm-label');
+                    if (status) {
+                        status.textContent = '再点一次即可执行，5 秒后自动恢复。';
+                    }
+                    timer = window.setTimeout(reset, 5000);
+                });
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,63 @@
+@model GlossaryIndexViewModel
+
+@{
+    ViewData["Title"] = "术语表";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack">
+    <header class="community-heading">
+        <h1>术语表</h1>
+        <p>把实验里反复出现的概念收在一起：先读一句解释，再去对应实验动手看一遍。</p>
+    </header>
+
+    <div class="community-toolbar">
+        <a class="btn account-secondary" asp-action="Random">随机看一个</a>
+        <ul class="community-chips" aria-label="术语分类">
+            <li>
+                <a class="community-chip" asp-action="Index"
+                   aria-current="@(Model.SelectedCategory is null ? "page" : null)">全部</a>
+            </li>
+            @foreach (var category in Model.Categories)
+            {
+                <li>
+                    <a class="community-chip" asp-action="Index" asp-route-category="@category.Name"
+                       aria-current="@(Model.SelectedCategory == category.Name ? "page" : null)">
+                        @category.Name <span>@category.Count</span>
+                    </a>
+                </li>
+            }
+        </ul>
+        <span class="community-toolbar-end">共 @Model.TotalTermCount 个术语</span>
+    </div>
+
+    @if (Model.Terms.Count == 0)
+    {
+        <div class="community-empty">
+            <p class="community-empty-title">这个分类下还没有术语</p>
+            <p>回到「全部」看看其他概念，或者去 <a asp-controller="Lab" asp-action="Index">实验工作台</a> 动手试一遍。</p>
+        </div>
+    }
+    else
+    {
+        <section class="community-grid" aria-label="术语卡片">
+            @foreach (var card in Model.Terms)
+            {
+                <a class="community-card community-card-link" asp-action="Details" asp-route-slug="@card.Term.Slug">
+                    <h2 class="community-item-title">@card.Term.Term</h2>
+                    <p class="ui-term">
+                        <span class="ui-term-en">@card.Term.English</span>@card.Term.Summary
+                    </p>
+                    <span class="community-item-meta">
+                        <span class="community-badge">@card.Term.Category</span>
+                        <span>相关实验 @card.RelatedExperimentCount 个</span>
+                    </span>
+                </a>
+            }
+        </section>
+    }
+</div>

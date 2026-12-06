@@ -1,0 +1,57 @@
+@model ExportIndexViewModel
+
+@{
+    ViewData["Title"] = "数据导出";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack">
+    <a class="account-back" asp-controller="PersonalSpace" asp-action="Index">← 返回个人空间</a>
+
+    <header class="community-heading">
+        <h1>数据导出</h1>
+        <p>把自己在站点里产生的实验记录和笔记导出成 CSV，方便写报告或备份。</p>
+    </header>
+
+    <p class="community-callout">
+        文件统一使用 UTF-8 BOM 编码，用 Excel 直接打开不会乱码。导出范围只有当前账号自己的数据。
+    </p>
+
+    <section class="community-grid" aria-label="可导出的内容">
+        <article class="community-card">
+            <h2>实验记录 CSV</h2>
+            <p>每次保存的实验参数、结果 JSON、用时和保存时间。</p>
+            <p class="account-hint">
+                列：记录编号、实验、实验类型、状态、用时、保存时间、参数 JSON、结果 JSON。当前共 @Model.RecordCount 行。
+                @if (Model.LastRecordAt is DateTime lastAt)
+                {
+                    <span>
+                        最近一次保存：
+                        <time datetime="@lastAt.ToString("O")">@lastAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>。
+                    </span>
+                }
+            </p>
+            <a class="btn account-secondary" asp-action="Records">下载记录 CSV</a>
+        </article>
+
+        <article class="community-card">
+            <h2>学习笔记 CSV</h2>
+            <p>写过的公开和私有笔记，包含摘要与正文。</p>
+            <p class="account-hint">
+                列：笔记编号、标题、所属实验、可见性、创建时间、更新时间、摘要、正文。当前共 @Model.NoteCount 行。
+            </p>
+            <a class="btn account-secondary" asp-action="Notes">下载笔记 CSV</a>
+        </article>
+
+        <article class="community-card">
+            <h2>学习报告摘要</h2>
+            <p>不生成文件，直接在页面上看连续天数和活动分布。</p>
+            <p class="account-hint">包含当前连续天数、本月活动数与最近 30 天热力图。</p>
+            <a class="btn account-secondary" asp-controller="StudyLog" asp-action="Streak">看学习摘要</a>
+        </article>
+    </section>
+</div>

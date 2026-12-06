@@ -1,0 +1,54 @@
+/* 搜索页独有：标题建议列表与命中词高亮。
+   建议项由 search.js 动态创建，没有视图作用域属性，所以统一用 ::deep 从页面根穿透。 */
+
+.community-page ::deep .ui-suggest {
+    display: grid;
+    gap: .2rem;
+    margin: .75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.community-page ::deep .ui-suggest:empty {
+    display: none;
+}
+
+.community-page ::deep .ui-suggest li {
+    min-width: 0;
+}
+
+.community-page ::deep .ui-suggest a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem .5rem;
+    min-height: 2.5rem;
+    padding: .45rem .65rem;
+    border: 1px solid transparent;
+    border-radius: .5rem;
+    text-decoration: none;
+}
+
+.community-page ::deep .ui-suggest a:hover,
+.community-page ::deep .ui-suggest a:focus-visible {
+    border-color: #dce7e1;
+    background-color: #edf7f3;
+}
+
+.community-page ::deep .ui-suggest a:focus-visible {
+    outline: .1875rem solid #258cfb;
+    outline-offset: .125rem;
+}
+
+.community-page ::deep .ui-suggest .ui-suggest-kind {
+    color: #51645d;
+    font-size: .85rem;
+}
+
+/* 结果由 partial 输出，命中词高亮同样要从本页作用域穿透进去。 */
+.community-page ::deep mark {
+    padding: 0 .08em;
+    border-radius: .15em;
+    background-color: #fff6e5;
+    color: #79521b;
+}

@@ -1,0 +1,32 @@
+@model IReadOnlyList<NoticeItem>
+
+@if (Model.Count == 0)
+{
+    <div class="community-empty">
+        <p class="community-empty-title">暂无公告</p>
+        <p>站点更新会先发布在这里。</p>
+    </div>
+}
+else
+{
+    <ul class="community-list">
+        @foreach (var notice in Model)
+        {
+            <li class="community-item">
+                <div class="community-item-head">
+                    @if (notice.IsPinned)
+                    {
+                        <span class="community-badge">置顶</span>
+                    }
+                    <span class="community-item-meta">@notice.Category</span>
+                    <span class="community-item-meta">
+                        <time datetime="@notice.PublishedAt.ToString("O")">@notice.PublishedAt.ToLocalTime().ToString("yyyy-MM-dd")</time>
+                    </span>
+                </div>
+                <h2 class="community-item-title">
+                    <a asp-controller="Notice" asp-action="Details" asp-route-id="@notice.Id">@notice.Title</a>
+                </h2>
+            </li>
+        }
+    </ul>
+}

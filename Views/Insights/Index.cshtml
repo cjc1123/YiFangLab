@@ -1,0 +1,120 @@
+@model InsightsIndexViewModel
+
+@{
+    ViewData["Title"] = "站点洞察";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/insights.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack">
+    <header class="community-heading">
+        <h1>站点洞察</h1>
+        <p>站内实验完成情况与学习活动的汇总。当前已开放 @Model.PublishedExperiments 个实验，数字由服务端按时间范围重新统计。</p>
+    </header>
+
+    <div class="community-toolbar">
+        <ul class="community-chips" aria-label="切换统计范围">
+            <li>
+                <a class="community-chip" asp-action="Index" asp-route-days="7"
+                   aria-current="@(Model.Days == 7 ? "page" : null)">近 7 天</a>
+            </li>
+            <li>
+                <a class="community-chip" asp-action="Index" asp-route-days="30"
+                   aria-current="@(Model.Days == 30 ? "page" : null)">近 30 天</a>
+            </li>
+            <li>
+                <a class="community-chip" asp-action="Index" asp-route-days="90"
+                   aria-current="@(Model.Days == 90 ? "page" : null)">近 90 天</a>
+            </li>
+        </ul>
+        <span class="community-toolbar-end">统计范围：近 @Model.Days 天</span>
+    </div>
+
+    <section class="community-stats" aria-label="站点总量">
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.Records</span>
+            <span class="community-stat-label">实验记录（条）</span>
+        </div>
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.Participants</span>
+            <span class="community-stat-label">参与学习者（人）</span>
+        </div>
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.Notes</span>
+            <span class="community-stat-label">学习笔记（篇）</span>
+        </div>
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.Comments</span>
+            <span class="community-stat-label">讨论留言（条）</span>
+        </div>
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.AverageText</span>
+            <span class="community-stat-label">平均用时</span>
+        </div>
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.UserCount</span>
+            <span class="community-stat-label">注册用户（人）</span>
+        </div>
+    </section>
+
+    <section class="community-card" aria-labelledby="insights-trend-title">
+        <div class="account-panel-head">
+            <h2 id="insights-trend-title">近 7 天实验记录趋势</h2>
+            <span class="account-panel-count">共 @Model.TrendTotal 条</span>
+        </div>
+        <div class="ui-trend" role="img" aria-label="近 7 天每天保存的实验记录数量">
+            @foreach (var day in Model.Trend)
+            {
+                <div class="ui-trend-day">
+                    <div class="ui-trend-bar">
+                        <span style="height:@(day.Percent)%" title="@day.Count 条记录"></span>
+                    </div>
+                    <span class="ui-trend-label">@day.Date.ToString("M/d")</span>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="community-card" aria-labelledby="insights-experiments-title">
+        <div class="account-panel-head">
+            <h2 id="insights-experiments-title">逐实验完成情况</h2>
+            <a asp-action="Experiments">查看完整表格</a>
+        </div>
+
+        <div class="account-table-wrap" tabindex="0">
+            <table class="account-table">
+                <thead>
+                    <tr>
+                        <th scope="col">实验</th>
+                        <th scope="col">完成记录</th>
+                        <th scope="col">参与人数</th>
+                        <th scope="col">平均用时</th>
+                        <th scope="col">笔记</th>
+                        <th scope="col">留言</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Experiments)
+                    {
+                        <tr>
+                            <td><a href="@row.Url">@row.Title</a></td>
+                            <td>@row.Records</td>
+                            <td>@row.Participants</td>
+                            <td>@row.AverageText</td>
+                            <td>@row.Notes</td>
+                            <td>@row.Comments</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="community-toolbar">
+        <a class="btn account-secondary" asp-action="Datasets">看数据集引用情况</a>
+    </div>
+</div>

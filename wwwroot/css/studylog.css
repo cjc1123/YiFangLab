@@ -1,0 +1,106 @@
+/* 学习轨迹的页面组件：7 列热力图与左侧竖线时间线。 */
+
+.ui-heatmap-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: .35rem;
+    max-width: 32rem;
+    margin-bottom: .35rem;
+    color: #51645d;
+    font-size: .75rem;
+    text-align: center;
+}
+
+.ui-heatmap {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: .35rem;
+    max-width: 32rem;
+}
+
+.ui-heatmap-cell,
+.ui-heatmap-blank {
+    display: block;
+    aspect-ratio: 1;
+    min-width: 0;
+    border-radius: .35rem;
+    background-color: #eef2f0;
+}
+
+.ui-heatmap-cell[data-level="1"] {
+    background-color: #34d399;
+}
+
+.ui-heatmap-cell[data-level="2"] {
+    background-color: #126046;
+}
+
+.ui-heatmap-cell[data-level="3"] {
+    background-color: #0c4935;
+}
+
+.ui-heatmap-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem;
+    margin-top: .6rem;
+    color: #51645d;
+    font-size: .8rem;
+}
+
+.ui-heatmap-swatch {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border-radius: .2rem;
+    background-color: #eef2f0;
+}
+
+.ui-heatmap-swatch[data-level="1"] {
+    background-color: #34d399;
+}
+
+.ui-heatmap-swatch[data-level="2"] {
+    background-color: #126046;
+}
+
+.ui-heatmap-swatch[data-level="3"] {
+    background-color: #0c4935;
+}
+
+.ui-timeline {
+    display: grid;
+    gap: .9rem;
+    margin: 0;
+    padding: 0 0 0 1.05rem;
+    border-left: 2px solid #edf7f3;
+    list-style: none;
+}
+
+.ui-timeline > li {
+    position: relative;
+    min-width: 0;
+}
+
+.ui-timeline > li::before {
+    content: "";
+    position: absolute;
+    left: -1.45rem;
+    top: .5rem;
+    width: .55rem;
+    height: .55rem;
+    border-radius: 50%;
+    background-color: #126046;
+}
+
+.ui-timeline .community-item-body {
+    margin-block: .2rem;
+}
+
+@media (max-width: 479.98px) {
+    .ui-heatmap,
+    .ui-heatmap-weekdays {
+        gap: .25rem;
+    }
+}

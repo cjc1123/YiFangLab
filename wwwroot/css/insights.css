@@ -1,0 +1,53 @@
+/* 站点洞察的近 7 天趋势条：七根等宽竖条，高度按最大值归一。 */
+
+.ui-trend {
+    display: flex;
+    align-items: stretch;
+    gap: .5rem;
+    height: 10rem;
+    padding-top: .5rem;
+}
+
+.ui-trend-day {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    gap: .35rem;
+}
+
+.ui-trend-bar {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: flex-end;
+    min-height: 0;
+}
+
+.ui-trend-bar span {
+    display: block;
+    width: 100%;
+    max-width: 3rem;
+    min-height: 2px;
+    margin-inline: auto;
+    border-radius: .25rem .25rem 0 0;
+    background-color: #126046;
+}
+
+.ui-trend-label {
+    color: #51645d;
+    font-size: .75rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+}
+
+@media (max-width: 479.98px) {
+    .ui-trend {
+        gap: .25rem;
+        height: 8rem;
+    }
+
+    .ui-trend-label {
+        font-size: .7rem;
+    }
+}

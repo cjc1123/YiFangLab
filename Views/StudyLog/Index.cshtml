@@ -1,0 +1,110 @@
+@model StudyLogIndexViewModel
+
+@{
+    ViewData["Title"] = "学习轨迹";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/studylog.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack">
+    <a class="account-back" asp-controller="PersonalSpace" asp-action="Index">← 返回个人空间</a>
+
+    <header class="community-heading">
+        <h1>学习轨迹</h1>
+        <p>把实验记录、笔记和讨论按天放在一起看，找到自己的学习节奏。</p>
+    </header>
+
+    <section class="community-stats" aria-label="@Model.RangeLabel 的活动统计">
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.Total</span>
+            <span class="community-stat-label">活动总数</span>
+        </div>
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.TotalRecords</span>
+            <span class="community-stat-label">实验记录</span>
+        </div>
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.TotalNotes</span>
+            <span class="community-stat-label">学习笔记</span>
+        </div>
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.TotalComments</span>
+            <span class="community-stat-label">讨论留言</span>
+        </div>
+    </section>
+
+    <section class="community-card" aria-labelledby="studylog-heatmap-title">
+        <div class="account-panel-head">
+            <h2 id="studylog-heatmap-title">@Model.RangeLabel 的活动</h2>
+            <span class="account-panel-count">@Model.ActiveDays 个活跃日</span>
+        </div>
+
+        <div class="community-toolbar">
+            <ul class="community-chips" aria-label="切换统计范围">
+                <li>
+                    <a class="community-chip" asp-action="Index"
+                       aria-current="@(Model.Month is null ? "page" : null)">最近 30 天</a>
+                </li>
+                <li>
+                    <a class="community-chip" asp-action="Index" asp-route-month="@Model.CurrentMonth"
+                       aria-current="@(Model.Month == Model.CurrentMonth ? "page" : null)">本月</a>
+                </li>
+                <li>
+                    <a class="community-chip" asp-action="Index" asp-route-month="@Model.PreviousMonth"
+                       aria-current="@(Model.Month == Model.PreviousMonth ? "page" : null)">上一月</a>
+                </li>
+                @if (Model.Month is not null && Model.NextMonth is not null)
+                {
+                    <li>
+                        <a class="community-chip" asp-action="Index" asp-route-month="@Model.NextMonth">下一月</a>
+                    </li>
+                }
+            </ul>
+            <a class="btn account-secondary" asp-action="Streak">连续学习</a>
+        </div>
+
+        <div class="ui-heatmap-weekdays" aria-hidden="true">
+            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+        </div>
+
+        <div class="ui-heatmap" aria-label="@Model.RangeLabel 的每日活动次数">
+            @foreach (var day in Model.Days)
+            {
+                if (day is null)
+                {
+                    <span class="ui-heatmap-blank" aria-hidden="true"></span>
+                }
+                else
+                {
+                    var label = $"{day.Date.Month}月{day.Date.Day}日，{day.Total} 次活动";
+                    var detail = $"{day.Date.Month}月{day.Date.Day}日：记录 {day.Records}、笔记 {day.Notes}、留言 {day.Comments}";
+                    <time class="ui-heatmap-cell" data-level="@day.Level"
+                          datetime="@day.Date.ToString("yyyy-MM-dd")"
+                          aria-label="@label"
+                          title="@detail"></time>
+                }
+            }
+        </div>
+
+        <div class="ui-heatmap-legend" aria-hidden="true">
+            <span>少</span>
+            <span class="ui-heatmap-swatch" data-level="0"></span>
+            <span class="ui-heatmap-swatch" data-level="1"></span>
+            <span class="ui-heatmap-swatch" data-level="2"></span>
+            <span class="ui-heatmap-swatch" data-level="3"></span>
+            <span>多</span>
+        </div>
+    </section>
+
+    <section class="community-card" aria-labelledby="studylog-recent-title">
+        <div class="account-panel-head">
+            <h2 id="studylog-recent-title">最近活动</h2>
+            <a asp-action="Timeline">查看全部</a>
+        </div>
+        <partial name="_ActivityList" model="Model.Recent" />
+    </section>
+</div>

@@ -1,0 +1,70 @@
+@model FeedbackFormViewModel
+
+@{
+    ViewData["Title"] = "意见反馈";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack account-narrow">
+    <a class="account-back" asp-controller="PersonalSpace" asp-action="Index">← 返回个人空间</a>
+
+    <header class="community-heading">
+        <h1>意见反馈</h1>
+        <p>页面出错、文案不通顺、想加一个功能，都可以写在这里。提交后会记录一条后台审计。</p>
+    </header>
+
+    @if (TempData["FeedbackFlash"] is string flash)
+    {
+        <p class="account-flash" role="status">@flash</p>
+    }
+
+    <form method="post" asp-action="Submit" class="account-card account-form">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="account-validation" role="alert"></div>
+
+        <div class="account-form-grid">
+            <div class="account-field">
+                <label asp-for="Category"></label>
+                <select asp-for="Category" class="form-select">
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category" selected="@(Model.Category == category ? "selected" : null)">@category</option>
+                    }
+                </select>
+                <span asp-validation-for="Category" class="account-error"></span>
+            </div>
+
+            <div class="account-field">
+                <label asp-for="Contact"></label>
+                <input asp-for="Contact" class="form-control" maxlength="100"
+                       autocomplete="email" placeholder="邮箱或其他联系方式，可不填" />
+                <span asp-validation-for="Contact" class="account-error"></span>
+            </div>
+
+            <div class="account-field account-field-wide">
+                <label asp-for="Body"></label>
+                <textarea asp-for="Body" class="form-control" rows="8" maxlength="2000"
+                          data-feedback-body
+                          placeholder="说说你在哪个页面、做什么操作时遇到问题，或者希望增加什么。"></textarea>
+                <span asp-validation-for="Body" class="account-error"></span>
+                <p class="account-hint">
+                    已输入 <span data-feedback-count>0</span> / 2000 字。请只描述站点使用问题，不要写个人健康信息。
+                </p>
+            </div>
+        </div>
+
+        <div class="account-form-actions">
+            <button class="btn account-primary" type="submit">提交反馈</button>
+            <a class="btn account-secondary" asp-controller="PersonalSpace" asp-action="Index">取消</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/feedback.js" asp-append-version="true" defer></script>
+}

@@ -1,0 +1,81 @@
+@model AdminExperimentEditViewModel
+
+@{
+    ViewData["Title"] = "编辑实验";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+
+<div class="account-page admin-page admin-stack account-narrow">
+    <a class="account-back" asp-controller="AdminExperiment" asp-action="Index">← 返回实验列表</a>
+
+    <header class="admin-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>实验「@Model.Title」的基本信息。发布状态的变化会写入审计日志。</p>
+    </header>
+
+    @if (TempData["AdminExperimentFlash"] is string flash)
+    {
+        <p class="account-flash" role="status">@flash</p>
+    }
+
+    <form method="post" asp-action="Edit" asp-route-id="@Model.Id" class="admin-panel account-form">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="account-validation" role="alert"></div>
+
+        <dl class="admin-facts">
+            <div>
+                <dt>实验类型</dt>
+                <dd>@Model.TypeLabel</dd>
+            </div>
+            <div>
+                <dt>已保存记录</dt>
+                <dd>@Model.RecordCount 条</dd>
+            </div>
+        </dl>
+
+        <div class="account-form-grid">
+            <div class="account-field account-field-wide">
+                <label asp-for="Title"></label>
+                <input asp-for="Title" class="form-control" maxlength="80" />
+                <span asp-validation-for="Title" class="account-error"></span>
+            </div>
+
+            <div class="account-field">
+                <label asp-for="SortOrder"></label>
+                <input asp-for="SortOrder" class="form-control" type="number" min="0" max="999" step="1" />
+                <p class="account-hint">数字越小，在实验工作台里排得越靠前。</p>
+                <span asp-validation-for="SortOrder" class="account-error"></span>
+            </div>
+
+            <div class="account-field">
+                <label asp-for="Status"></label>
+                <select asp-for="Status" class="form-select">
+                    <option value="@PublishStatus.Draft" selected="@(Model.Status == PublishStatus.Draft)">草稿（不在工作台展示）</option>
+                    <option value="@PublishStatus.Published" selected="@(Model.Status == PublishStatus.Published)">已发布（学生可以进入）</option>
+                </select>
+                <p class="account-hint">从已发布改为草稿不会删除已有记录。</p>
+                <span asp-validation-for="Status" class="account-error"></span>
+            </div>
+
+            <div class="account-field account-field-wide">
+                <label asp-for="Summary"></label>
+                <textarea asp-for="Summary" class="form-control" rows="3" maxlength="500"
+                          placeholder="一两句话说明这个实验让学生做什么"></textarea>
+                <span asp-validation-for="Summary" class="account-error"></span>
+            </div>
+        </div>
+
+        <div class="account-form-actions">
+            <button class="btn account-primary" type="submit">保存修改</button>
+            <a class="btn account-secondary" asp-action="Index">取消</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

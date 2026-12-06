@@ -1,0 +1,32 @@
+@model IReadOnlyList<StudyActivityItem>
+
+@if (Model.Count == 0)
+{
+    <div class="community-empty">
+        <p class="community-empty-title">这段时间还没有活动</p>
+        <p>完成一次实验、写一篇笔记或去讨论区留个言，热力图和时间线就会动起来。</p>
+        <a class="btn account-primary" asp-controller="Lab" asp-action="Index">去实验工作台</a>
+    </div>
+}
+else
+{
+    <ul class="ui-timeline">
+        @foreach (var item in Model)
+        {
+            var badgeClass = item.Kind == "note" ? "is-info" : item.Kind == "comment" ? "is-warn" : null;
+
+            <li>
+                <div class="community-item-head">
+                    <span class="community-badge @badgeClass">@item.KindLabel</span>
+                    <span class="community-item-meta">@item.ExperimentTitle</span>
+                </div>
+                <p class="community-item-body">
+                    <a href="@item.Url">@item.Title</a>
+                </p>
+                <span class="community-item-meta">
+                    <time datetime="@item.CreatedAt.ToString("O")">@item.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                </span>
+            </li>
+        }
+    </ul>
+}

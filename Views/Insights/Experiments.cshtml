@@ -1,0 +1,114 @@
+@model InsightsExperimentsViewModel
+
+@{
+    ViewData["Title"] = "实验数据表";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/insights.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack">
+    <header class="community-heading">
+        <h1>实验数据表</h1>
+        <p>四个实验的累计记录、参与人数和内容数量。点标签可以按列排序。</p>
+    </header>
+
+    <div class="community-toolbar">
+        <ul class="community-chips" aria-label="排序方式">
+            <li>
+                <a class="community-chip" asp-action="Experiments" asp-route-sort="order"
+                   aria-current="@(Model.Sort == "order" ? "page" : null)">默认顺序</a>
+            </li>
+            <li>
+                <a class="community-chip" asp-action="Experiments" asp-route-sort="title"
+                   asp-route-dir="@(Model.Sort == "title" && Model.Ascending ? "desc" : "asc")"
+                   aria-current="@(Model.Sort == "title" ? "page" : null)">按标题</a>
+            </li>
+            <li>
+                <a class="community-chip" asp-action="Experiments" asp-route-sort="records"
+                   asp-route-dir="@(Model.Sort == "records" && Model.Ascending ? "desc" : "asc")"
+                   aria-current="@(Model.Sort == "records" ? "page" : null)">按记录数</a>
+            </li>
+            <li>
+                <a class="community-chip" asp-action="Experiments" asp-route-sort="participants"
+                   asp-route-dir="@(Model.Sort == "participants" && Model.Ascending ? "desc" : "asc")"
+                   aria-current="@(Model.Sort == "participants" ? "page" : null)">按参与人数</a>
+            </li>
+            <li>
+                <a class="community-chip" asp-action="Experiments" asp-route-sort="average"
+                   asp-route-dir="@(Model.Sort == "average" && Model.Ascending ? "desc" : "asc")"
+                   aria-current="@(Model.Sort == "average" ? "page" : null)">按平均用时</a>
+            </li>
+            <li>
+                <a class="community-chip" asp-action="Experiments" asp-route-sort="notes"
+                   asp-route-dir="@(Model.Sort == "notes" && Model.Ascending ? "desc" : "asc")"
+                   aria-current="@(Model.Sort == "notes" ? "page" : null)">按笔记数</a>
+            </li>
+            <li>
+                <a class="community-chip" asp-action="Experiments" asp-route-sort="comments"
+                   asp-route-dir="@(Model.Sort == "comments" && Model.Ascending ? "desc" : "asc")"
+                   aria-current="@(Model.Sort == "comments" ? "page" : null)">按留言数</a>
+            </li>
+        </ul>
+        <span class="community-toolbar-end">共 @Model.Rows.Count 个实验</span>
+    </div>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="community-empty">
+            <p class="community-empty-title">还没有实验数据</p>
+            <p>实验开放后，完成记录和互动数量会汇总到这里。</p>
+        </div>
+    }
+    else
+    {
+        <section class="community-card" aria-label="实验数据表">
+            <div class="account-table-wrap" tabindex="0">
+                <table class="account-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">实验</th>
+                            <th scope="col">状态</th>
+                            <th scope="col">记录</th>
+                            <th scope="col">参与</th>
+                            <th scope="col">平均用时</th>
+                            <th scope="col">笔记</th>
+                            <th scope="col">留言</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr>
+                                <td><a href="@row.Url">@row.Title</a></td>
+                                <td>
+                                    @if (row.StatusLabel == "已发布")
+                                    {
+                                        <span class="community-badge">@row.StatusLabel</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="community-badge is-warn">@row.StatusLabel</span>
+                                    }
+                                </td>
+                                <td>@row.Records</td>
+                                <td>@row.Participants</td>
+                                <td>@row.AverageText</td>
+                                <td>@row.Notes</td>
+                                <td>@row.Comments</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+
+    <div class="community-toolbar">
+        <a class="btn account-secondary" asp-action="Index">返回站点洞察</a>
+        <a class="btn account-secondary" asp-action="Datasets">看数据集引用</a>
+    </div>
+</div>

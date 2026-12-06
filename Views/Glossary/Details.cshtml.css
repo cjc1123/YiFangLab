@@ -1,0 +1,5 @@
+/* 术语详情：多个释义段落之间留出呼吸感。卡片、标题、返回链接沿用共享类。 */
+
+.community-card > .community-text + .community-text {
+    margin-top: .75rem;
+}

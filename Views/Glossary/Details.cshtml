@@ -1,0 +1,58 @@
+@model GlossaryDetailsViewModel
+
+@{
+    ViewData["Title"] = $"{Model.Term.Term} · 术语表";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack account-narrow">
+    <a class="account-back" asp-action="Index">← 返回术语表</a>
+
+    <header class="community-heading">
+        <h1>@Model.Term.Term</h1>
+        <p>@Model.Term.English · @Model.Term.Category · @Model.Term.Summary</p>
+    </header>
+
+    <section class="community-card" aria-labelledby="glossary-definition">
+        <h2 id="glossary-definition">释义</h2>
+
+        @foreach (var paragraph in Model.Term.Paragraphs)
+        {
+            <p class="community-text">@paragraph</p>
+        }
+    </section>
+
+    <section class="community-card" aria-labelledby="glossary-experiments">
+        <div class="account-panel-head">
+            <h2 id="glossary-experiments">相关实验</h2>
+            <span class="account-panel-count">@Model.RelatedExperiments.Count 个</span>
+        </div>
+
+        @if (Model.RelatedExperiments.Count == 0)
+        {
+            <p class="community-callout">这个术语暂时没有对应的实验页面，可以先从 <a asp-controller="Lab" asp-action="Index">实验工作台</a> 开始。</p>
+        }
+        else
+        {
+            <ul class="community-list">
+                @foreach (var experiment in Model.RelatedExperiments)
+                {
+                    <li class="community-item">
+                        <h3 class="community-item-title">
+                            <a href="@experiment.Url">@experiment.Title</a>
+                        </h3>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <div class="community-actions">
+        <a class="btn account-secondary" asp-action="Random">随机看下一个</a>
+        <a asp-action="Index">回到全部术语</a>
+    </div>
+</div>

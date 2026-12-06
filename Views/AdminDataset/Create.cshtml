@@ -1,0 +1,83 @@
+@model DatasetCreateInput
+
+@{
+    ViewData["Title"] = "新建数据集";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+
+<div class="account-page admin-page admin-stack account-narrow">
+    <a class="account-back" asp-controller="AdminDataset" asp-action="Index">← 返回数据集与导入</a>
+
+    <header class="admin-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>登记数据集的名称、版本和文件路径。名称与版本不能和已有的数据集重复。</p>
+    </header>
+
+    <section class="admin-panel">
+        <form class="account-form" asp-controller="AdminDataset" asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="account-validation" role="alert"></div>
+
+            <div class="account-form-grid">
+                <div class="account-field">
+                    <label asp-for="Name"></label>
+                    <input asp-for="Name" class="form-control" maxlength="80"
+                           placeholder="例如：药典辛味样本 2020" />
+                    <span asp-validation-for="Name" class="account-error"></span>
+                </div>
+
+                <div class="account-field">
+                    <label asp-for="Version"></label>
+                    <input asp-for="Version" class="form-control" maxlength="20"
+                           placeholder="例如：2020" />
+                    <span asp-validation-for="Version" class="account-error"></span>
+                </div>
+
+                <div class="account-field account-field-wide">
+                    <label asp-for="FilePath"></label>
+                    <input asp-for="FilePath" class="form-control" maxlength="400"
+                           placeholder="例如：Data/Labs/linear-fit-pharmacopoeia-2020.json" />
+                    <p class="account-hint">相对仓库根目录的路径；文件本身不需要在这次操作里上传。</p>
+                    <span asp-validation-for="FilePath" class="account-error"></span>
+                </div>
+
+                <div class="account-field">
+                    <label asp-for="Category"></label>
+                    <select asp-for="Category" class="form-select">
+                        <option value="@DatasetCategory.RealData">真实数据</option>
+                        <option value="@DatasetCategory.Teaching">教学数据</option>
+                    </select>
+                    <span asp-validation-for="Category" class="account-error"></span>
+                </div>
+
+                <div class="account-field">
+                    <label asp-for="Status"></label>
+                    <select asp-for="Status" class="form-select">
+                        <option value="@PublishStatus.Draft">草稿</option>
+                        <option value="@PublishStatus.Published">已发布</option>
+                    </select>
+                    <span asp-validation-for="Status" class="account-error"></span>
+                </div>
+
+                <div class="account-field account-field-wide">
+                    <label asp-for="FieldDescription"></label>
+                    <textarea asp-for="FieldDescription" class="form-control" rows="4" maxlength="1000"
+                              placeholder="说明每一列是什么，例如：药材名称、剂量下限（g）、剂量上限（g）"></textarea>
+                    <span asp-validation-for="FieldDescription" class="account-error"></span>
+                </div>
+            </div>
+
+            <div class="account-form-actions">
+                <button class="btn account-primary" type="submit">保存数据集</button>
+                <a class="btn account-secondary" asp-controller="AdminDataset" asp-action="Index">取消</a>
+            </div>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

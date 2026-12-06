@@ -1,0 +1,30 @@
+@{
+    ViewData["Title"] = "反馈已收到";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack account-narrow">
+    <header class="community-heading">
+        <h1>反馈已收到</h1>
+        <p>每一条反馈都会被阅读，用来判断下一步先修哪里、先补什么。</p>
+    </header>
+
+    @if (TempData["FeedbackFlash"] is string flash)
+    {
+        <p class="account-flash" role="status">@flash</p>
+    }
+
+    <div class="community-empty">
+        <p class="community-empty-title">谢谢你的反馈</p>
+        <p>如果填了联系方式，需要进一步确认时我们会联系你。反馈记录同时写入审计日志，方便管理员跟进。</p>
+        <a class="btn account-secondary" asp-controller="Home" asp-action="Index">返回首页</a>
+    </div>
+
+    <p class="account-hint">
+        还有别的想说的？<a asp-action="Index">再写一条反馈</a>。
+    </p>
+</div>

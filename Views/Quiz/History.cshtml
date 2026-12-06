@@ -1,0 +1,67 @@
+@model QuizHistoryViewModel
+
+@{
+    ViewData["Title"] = "我的小测记录";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack">
+    <a class="account-back" asp-controller="PersonalSpace" asp-action="Index">← 返回个人空间</a>
+
+    <header class="community-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>每次提交都会留下一条记录。点「详情」可以回看当时的逐题解析。</p>
+    </header>
+
+    <div class="community-toolbar">
+        <a class="btn account-secondary" asp-action="Index">再测一次</a>
+        <span class="community-toolbar-end">最近 @Model.Attempts.Count 次</span>
+    </div>
+
+    @if (Model.Attempts.Count == 0)
+    {
+        <div class="community-empty">
+            <p class="community-empty-title">还没有小测记录</p>
+            <p>六道题都不长，先做一次看看自己对四个实验的理解。</p>
+            <a class="btn account-primary" asp-action="Index">开始小测</a>
+        </div>
+    }
+    else
+    {
+        <section class="community-card">
+            <div class="account-table-wrap" tabindex="0">
+                <table class="account-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">提交时间</th>
+                            <th scope="col">答对</th>
+                            <th scope="col">总题数</th>
+                            <th scope="col">正确率</th>
+                            <th scope="col">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var attempt in Model.Attempts)
+                        {
+                            <tr>
+                                <td>
+                                    <time datetime="@attempt.CreatedAt.ToString("O")">@attempt.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                                </td>
+                                <td>@attempt.Score</td>
+                                <td>@attempt.Total</td>
+                                <td>@attempt.AccuracyPercent%</td>
+                                <td>
+                                    <a asp-action="Result" asp-route-id="@attempt.Id">详情</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+</div>

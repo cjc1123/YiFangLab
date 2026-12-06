@@ -1,0 +1,82 @@
+/* 学习自查独有：进度条与清单。统计卡、卡片、徽章沿用 community.css。 */
+
+.ui-progress {
+    height: .8rem;
+    overflow: hidden;
+    border: 1px solid #dce7e1;
+    border-radius: 999px;
+    background-color: #eef2f0;
+}
+
+.ui-progress > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background-color: #126046;
+    transition: width 150ms ease-out;
+}
+
+.ui-checklist {
+    display: grid;
+    gap: .65rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ui-checklist > li {
+    display: flex;
+    align-items: flex-start;
+    gap: .65rem;
+    min-width: 0;
+    padding: .7rem .85rem;
+    border: 1px solid #dce7e1;
+    border-radius: .5rem;
+}
+
+.ui-checklist > li > div {
+    min-width: 0;
+}
+
+.ui-checklist .ui-check-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background-color: #eef2f0;
+    color: #51645d;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.ui-checklist > li.is-done .ui-check-mark {
+    background-color: #edf7f3;
+    color: #126046;
+}
+
+.ui-checklist .ui-check-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .5rem;
+    margin: 0 0 .2rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.ui-checklist .account-hint {
+    margin-bottom: .3rem;
+}
+
+.ui-checklist .ui-check-action {
+    margin: 0;
+    font-size: .925rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-progress > span {
+        transition: none;
+    }
+}

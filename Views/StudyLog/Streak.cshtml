@@ -1,0 +1,63 @@
+@model StudyStreakViewModel
+
+@{
+    ViewData["Title"] = "连续学习";
+    var lastActive = Model.LastActiveDate is DateOnly date ? date.ToString("yyyy-MM-dd") : "—";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/studylog.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack account-narrow">
+    <a class="account-back" asp-action="Index">← 返回学习轨迹</a>
+
+    <header class="community-heading">
+        <h1>连续学习</h1>
+        <p>记录、笔记和讨论都算一次活动。当天有任意一种，就算这一天来过。</p>
+    </header>
+
+    <section class="community-stats" aria-label="连续学习统计">
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.CurrentStreak</span>
+            <span class="community-stat-label">当前连续（天）</span>
+        </div>
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.LongestStreak</span>
+            <span class="community-stat-label">最长连续（天）</span>
+        </div>
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.MonthCount</span>
+            <span class="community-stat-label">本月活动（次）</span>
+        </div>
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.ActiveDays</span>
+            <span class="community-stat-label">活跃天数</span>
+        </div>
+    </section>
+
+    <section class="community-card" aria-labelledby="streak-detail-title">
+        <div class="account-panel-head">
+            <h2 id="streak-detail-title">怎么算连续</h2>
+        </div>
+        <p class="account-hint">
+            从今天往回数，连续每天都至少有一次活动就算连续。今天还没有活动时，从昨天开始算，所以不用为了不断签而赶在零点前提交。
+        </p>
+        <dl class="community-facts">
+            <div>
+                <dt>最近一次活动</dt>
+                <dd>@lastActive</dd>
+            </div>
+            <div>
+                <dt>统计口径</dt>
+                <dd>实验记录 + 学习笔记 + 讨论留言</dd>
+            </div>
+        </dl>
+        <div class="community-toolbar">
+            <a class="btn account-secondary" asp-action="Index">看热力图</a>
+            <a class="btn account-secondary" asp-action="Timeline">看时间线</a>
+        </div>
+    </section>
+</div>

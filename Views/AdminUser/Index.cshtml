@@ -1,0 +1,184 @@
+@model AdminUserIndexViewModel
+
+@{
+    ViewData["Title"] = "用户管理";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+
+<div class="account-page admin-page admin-stack">
+    <header class="admin-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>按账号或昵称搜索用户，查看资料与活动数量。停用账号和修改角色会写入审计日志。</p>
+    </header>
+
+    @if (TempData["AdminUserFlash"] is string flash)
+    {
+        <p class="account-flash" role="status">@flash</p>
+    }
+
+    @if (TempData["AdminUserError"] is string error)
+    {
+        <div class="admin-callout is-danger" role="alert">@error</div>
+    }
+
+    <form method="get" asp-action="Index" class="admin-toolbar" role="search">
+        <div class="admin-search">
+            <label class="visually-hidden" for="admin-user-search">搜索用户</label>
+            <input id="admin-user-search" class="form-control" type="search" name="q"
+                   value="@Model.Query" placeholder="搜索账号或昵称" autocomplete="off" />
+            <button class="btn account-secondary" type="submit">搜索</button>
+        </div>
+        <span class="admin-toolbar-end">共 @Model.Users.Count 位用户</span>
+    </form>
+
+    @if (Model.Users.Count == 0)
+    {
+        <div class="admin-empty">
+            <p class="admin-empty-title">@(Model.Query is null ? "还没有用户" : "没有找到匹配的用户")</p>
+            <p>@(Model.Query is null ? "站点注册后会在这里显示账号与角色。" : "换个关键词试试，或者清除筛选查看全部用户。")</p>
+            @if (Model.Query is not null)
+            {
+                <a class="btn account-secondary" asp-action="Index">清除筛选</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="admin-table-wrap" tabindex="0">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">账号</th>
+                        <th scope="col">昵称</th>
+                        <th scope="col">角色</th>
+                        <th scope="col">状态</th>
+                        <th scope="col">注册时间</th>
+                        <th scope="col">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.Users)
+                    {
+                        <tr>
+                            <td>@user.Account</td>
+                            <td>
+                                @user.DisplayName
+                                @if (user.IsSelf)
+                                {
+                                    <span class="admin-badge is-muted">当前账号</span>
+                                }
+                            </td>
+                            <td>
+                                @if (user.Role == UserRole.Admin)
+                                {
+                                    <span class="admin-badge is-info">管理员</span>
+                                }
+                                else
+                                {
+                                    <span class="admin-badge">学生</span>
+                                }
+                            </td>
+                            <td>
+                                @if (user.Status == AccountStatus.Active)
+                                {
+                                    <span class="admin-badge">正常</span>
+                                }
+                                else
+                                {
+                                    <span class="admin-badge is-danger">已停用</span>
+                                }
+                            </td>
+                            <td>
+                                <time datetime="@user.CreatedAt.ToString("O")">@user.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                            </td>
+                            <td class="admin-table-actions">
+                                <a class="btn account-secondary admin-row-button" asp-action="Details" asp-route-id="@user.Id">详情</a>
+                                @if (!user.IsSelf)
+                                {
+                                    <form method="post" asp-action="ToggleStatus" asp-route-id="@user.Id" class="d-inline" data-confirm-form>
+                                        @Html.AntiForgeryToken()
+                                        @if (user.Status == AccountStatus.Active)
+                                        {
+                                            <button class="btn admin-danger admin-row-button" type="submit"
+                                                    data-confirm-label="确认停用">停用</button>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn account-secondary admin-row-button" type="submit">启用</button>
+                                        }
+                                    </form>
+                                    <form method="post" asp-action="SetRole" asp-route-id="@user.Id" class="d-inline" data-confirm-form>
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="role" value="@(user.Role == UserRole.Admin ? UserRole.Student : UserRole.Admin)" />
+                                        @if (user.Role == UserRole.Admin)
+                                        {
+                                            <button class="btn admin-danger admin-row-button" type="submit"
+                                                    data-confirm-label="确认设为学生">设为学生</button>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn admin-danger admin-row-button" type="submit"
+                                                    data-confirm-label="确认设为管理员">设为管理员</button>
+                                        }
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <p class="account-status" aria-live="polite" aria-atomic="true" data-confirm-status></p>
+        <p class="account-hint">停用账号后该账号无法登录，历史记录、评论与笔记会保留；角色变化会立即影响可访问的页面。所有操作都会记录在审计日志里。</p>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            'use strict';
+
+            var status = document.querySelector('[data-confirm-status]');
+            var forms = document.querySelectorAll('form[data-confirm-form]');
+
+            Array.prototype.forEach.call(forms, function (form) {
+                var button = form.querySelector('button[data-confirm-label]');
+                if (!button) {
+                    return;
+                }
+
+                var original = button.textContent;
+                var armed = false;
+                var timer = 0;
+
+                function reset() {
+                    armed = false;
+                    window.clearTimeout(timer);
+                    button.textContent = original;
+                    if (status) {
+                        status.textContent = '';
+                    }
+                }
+
+                form.addEventListener('submit', function (event) {
+                    if (armed) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    armed = true;
+                    button.textContent = button.getAttribute('data-confirm-label');
+                    if (status) {
+                        status.textContent = '再点一次即可执行，5 秒后自动恢复。';
+                    }
+                    timer = window.setTimeout(reset, 5000);
+                });
+            });
+        })();
+    </script>
+}

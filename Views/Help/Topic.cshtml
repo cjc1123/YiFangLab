@@ -1,0 +1,61 @@
+@model HelpTopicViewModel
+
+@{
+    ViewData["Title"] = $"{Model.Topic.Title} · 帮助中心";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack account-narrow">
+    <a class="account-back" asp-action="Index">← 返回帮助中心</a>
+
+    <header class="community-heading">
+        <h1>@Model.Topic.Title</h1>
+        <p>@Model.Topic.Category · @Model.Topic.Summary</p>
+    </header>
+
+    <section class="community-card" aria-labelledby="help-topic-body">
+        <h2 id="help-topic-body">说明</h2>
+
+        @foreach (var paragraph in Model.Topic.Paragraphs)
+        {
+            <p class="community-text">@paragraph</p>
+        }
+    </section>
+
+    <section class="community-card" aria-labelledby="help-topic-experiments">
+        <div class="account-panel-head">
+            <h2 id="help-topic-experiments">相关实验</h2>
+            <span class="account-panel-count">@Model.Experiments.Count 个</span>
+        </div>
+
+        @if (Model.Experiments.Count == 0)
+        {
+            <p class="community-callout">
+                这篇说明不绑定具体实验。当前站点共有 @Model.PublishedExperimentCount 个已发布实验，可以先去
+                <a asp-controller="Lab" asp-action="Index">实验工作台</a> 看看。
+            </p>
+        }
+        else
+        {
+            <ul class="community-list">
+                @foreach (var experiment in Model.Experiments)
+                {
+                    <li class="community-item">
+                        <h3 class="community-item-title">
+                            <a href="@experiment.Url">@experiment.Title</a>
+                        </h3>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <div class="community-actions">
+        <a class="btn account-secondary" asp-action="Check">学习自查</a>
+        <a asp-action="Index">回到帮助中心</a>
+    </div>
+</div>

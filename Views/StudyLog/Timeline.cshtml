@@ -1,0 +1,46 @@
+@model StudyTimelineViewModel
+
+@{
+    ViewData["Title"] = "活动时间线";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/studylog.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack account-narrow">
+    <a class="account-back" asp-action="Index">← 返回学习轨迹</a>
+
+    <header class="community-heading">
+        <h1>活动时间线</h1>
+        <p>最近的记录、笔记和留言按时间倒序排列，最多显示 50 条。</p>
+    </header>
+
+    <div class="community-toolbar">
+        <ul class="community-chips" aria-label="按活动类型筛选">
+            <li>
+                <a class="community-chip" asp-action="Timeline"
+                   aria-current="@(Model.Kind is null ? "page" : null)">全部</a>
+            </li>
+            <li>
+                <a class="community-chip" asp-action="Timeline" asp-route-kind="record"
+                   aria-current="@(Model.Kind == "record" ? "page" : null)">实验记录</a>
+            </li>
+            <li>
+                <a class="community-chip" asp-action="Timeline" asp-route-kind="note"
+                   aria-current="@(Model.Kind == "note" ? "page" : null)">学习笔记</a>
+            </li>
+            <li>
+                <a class="community-chip" asp-action="Timeline" asp-route-kind="comment"
+                   aria-current="@(Model.Kind == "comment" ? "page" : null)">讨论留言</a>
+            </li>
+        </ul>
+        <span class="community-toolbar-end">共 @Model.Items.Count 条</span>
+    </div>
+
+    <section class="community-card" aria-label="活动时间线列表">
+        <partial name="_ActivityList" model="Model.Items" />
+    </section>
+</div>

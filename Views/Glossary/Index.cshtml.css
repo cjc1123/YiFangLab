@@ -1,0 +1,14 @@
+/* 术语表独有：卡片里的英文名与一句解释。网格、卡片、分类标签沿用 community.css。 */
+
+.ui-term {
+    margin: 0 0 .75rem;
+    color: #51645d;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.ui-term .ui-term-en {
+    margin-inline-end: .4rem;
+    color: #18312c;
+    font-weight: 650;
+}

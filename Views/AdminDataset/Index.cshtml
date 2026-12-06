@@ -1,0 +1,213 @@
+@model AdminDatasetIndexViewModel
+
+@{
+    ViewData["Title"] = "数据集与导入";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+
+<div class="account-page admin-page admin-stack">
+    <header class="admin-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>登记数据集元数据，把整理好的 CSV 上传留档。上传只接受 2 MB 以内的 .csv 文件，第一行表头要有「药材」或「entryId」列。</p>
+    </header>
+
+    @if (TempData["AdminDatasetFlash"] is string flash)
+    {
+        <p class="account-flash" role="status">@flash</p>
+    }
+
+    @if (TempData["AdminDatasetError"] is string error)
+    {
+        <p class="admin-callout is-danger" role="alert">@error</p>
+    }
+
+    <section class="admin-stats" aria-label="数据集概览">
+        <div class="admin-stat">
+            <span class="admin-stat-value">@Model.Datasets.Count</span>
+            <span class="admin-stat-label">数据集</span>
+        </div>
+        <div class="admin-stat">
+            <span class="admin-stat-value">@Model.PublishedCount</span>
+            <span class="admin-stat-label">已发布</span>
+        </div>
+        <div class="admin-stat">
+            <span class="admin-stat-value">@Model.PassedBatchCount</span>
+            <span class="admin-stat-label">通过导入</span>
+        </div>
+        <div class="admin-stat">
+            <span class="admin-stat-value">@Model.FailedBatchCount</span>
+            <span class="admin-stat-label">失败导入</span>
+        </div>
+    </section>
+
+    <section class="admin-panel">
+        <div class="admin-panel-head">
+            <h2>上传 CSV</h2>
+            <a asp-controller="AdminDataset" asp-action="Batches">查看全部导入批次</a>
+        </div>
+
+        @if (Model.DatasetOptions.Count == 0)
+        {
+            <div class="admin-empty">
+                <p class="admin-empty-title">还没有可导入的数据集</p>
+                <p>先新建一份数据集元数据，再回来上传 CSV。</p>
+                <a class="btn account-primary" asp-controller="AdminDataset" asp-action="Create">新建数据集</a>
+            </div>
+        }
+        else
+        {
+            <form class="account-form"
+                  asp-controller="AdminDataset" asp-action="Upload"
+                  method="post" enctype="multipart/form-data">
+                <div class="account-form-grid">
+                    <div class="account-field">
+                        <label asp-for="Upload.DatasetId"></label>
+                        <select asp-for="Upload.DatasetId" class="form-select">
+                            @foreach (var option in Model.DatasetOptions)
+                            {
+                                <option value="@option.Id" selected="@(Model.Upload.DatasetId == option.Id)">@option.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="account-field">
+                        <label asp-for="Upload.File"></label>
+                        <input asp-for="Upload.File" type="file" class="form-control"
+                               accept=".csv,text/csv" required />
+                    </div>
+                </div>
+
+                <p class="account-hint">
+                    校验不通过的上传也会记进导入批次，失败原因写在批次列表里。保存成功的文件放在 App_Data/imports 下。
+                </p>
+
+                <div class="account-form-actions">
+                    <button class="btn account-primary" type="submit">上传并校验</button>
+                </div>
+            </form>
+        }
+    </section>
+
+    <section>
+        <div class="admin-panel-head">
+            <h2>数据集</h2>
+            <a asp-controller="AdminDataset" asp-action="Create">新建数据集</a>
+        </div>
+
+        @if (Model.Datasets.Count == 0)
+        {
+            <div class="admin-empty">
+                <p class="admin-empty-title">还没有数据集</p>
+                <p>登记第一份数据集，填写名称、版本和文件路径。</p>
+                <a class="btn account-primary" asp-controller="AdminDataset" asp-action="Create">新建数据集</a>
+            </div>
+        }
+        else
+        {
+            <div class="admin-table-wrap" tabindex="0">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">名称</th>
+                            <th scope="col">版本</th>
+                            <th scope="col">分类</th>
+                            <th scope="col">记录数</th>
+                            <th scope="col">状态</th>
+                            <th scope="col">创建时间</th>
+                            <th scope="col">导入批次</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var dataset in Model.Datasets)
+                        {
+                            <tr>
+                                <td>@dataset.Name</td>
+                                <td>@dataset.Version</td>
+                                <td>@(dataset.Category == DatasetCategory.RealData ? "真实数据" : "教学数据")</td>
+                                <td class="admin-table-num">@dataset.RecordCount</td>
+                                <td>
+                                    @if (dataset.Status == PublishStatus.Published)
+                                    {
+                                        <span class="admin-badge">已发布</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-badge is-warn">草稿</span>
+                                    }
+                                </td>
+                                <td>
+                                    <time datetime="@dataset.CreatedAt.ToString("O")">@dataset.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                                </td>
+                                <td>
+                                    <a asp-controller="AdminDataset" asp-action="Batches" asp-route-datasetId="@dataset.Id">@dataset.BatchCount 批</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section>
+        <div class="admin-panel-head">
+            <h2>最近导入</h2>
+            <a asp-controller="AdminDataset" asp-action="Batches">全部批次</a>
+        </div>
+
+        @if (Model.RecentBatches.Count == 0)
+        {
+            <div class="admin-empty">
+                <p class="admin-empty-title">还没有导入记录</p>
+                <p>用上面的表单上传一份 CSV，批次记录会出现在这里。</p>
+            </div>
+        }
+        else
+        {
+            <div class="admin-table-wrap" tabindex="0">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">文件名</th>
+                            <th scope="col">数据集</th>
+                            <th scope="col">状态</th>
+                            <th scope="col">行数</th>
+                            <th scope="col">导入时间</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var batch in Model.RecentBatches)
+                        {
+                            <tr>
+                                <td><a asp-controller="AdminDataset" asp-action="Batch" asp-route-id="@batch.Id">@batch.OriginalFileName</a></td>
+                                <td>@batch.DatasetName</td>
+                                <td>
+                                    @if (batch.Status == ImportStatus.Passed)
+                                    {
+                                        <span class="admin-badge">通过</span>
+                                    }
+                                    else if (batch.Status == ImportStatus.Failed)
+                                    {
+                                        <span class="admin-badge is-danger">失败</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-badge is-warn">待处理</span>
+                                    }
+                                </td>
+                                <td class="admin-table-num">@batch.RowCount</td>
+                                <td>
+                                    <time datetime="@batch.ImportedAt.ToString("O")">@batch.ImportedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

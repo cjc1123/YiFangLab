@@ -1,0 +1,53 @@
+@model SearchPageViewModel
+
+@if (!Model.HasQuery)
+{
+    <div class="community-empty">
+        <p class="community-empty-title">输入关键词开始搜索</p>
+        <p>试试「剂量」「阈值」「决策树」，搜索会按实验、数据集、笔记、讨论和术语分组显示。</p>
+    </div>
+}
+else if (Model.Groups.Count == 0)
+{
+    <div class="community-empty">
+        <p class="community-empty-title">没有找到与「@Model.Query」相关的内容</p>
+        <p>换个更短的关键词，或者去 <a asp-controller="Lab" asp-action="Index">实验工作台</a> 直接看看。</p>
+    </div>
+}
+else
+{
+    <div class="community-toolbar">
+        <span class="community-toolbar-end">「@Model.Query」共 @Model.Total 条结果</span>
+    </div>
+
+    @foreach (var group in Model.Groups)
+    {
+        <section class="community-card" aria-labelledby="search-group-@group.Key">
+            <div class="account-panel-head">
+                <h2 id="search-group-@group.Key">@group.Title</h2>
+                <span class="account-panel-count">@group.Total 条</span>
+            </div>
+
+            <ul class="community-list">
+                @foreach (var hit in group.Hits)
+                {
+                    <li class="community-item">
+                        <div class="community-item-head">
+                            <h3 class="community-item-title">
+                                <a href="@hit.Url">@SearchHighlighter.ToHtml(hit.TitleParts)</a>
+                            </h3>
+                            <span class="community-item-meta">
+                                <span>@hit.Meta</span>
+                                @if (hit.Timestamp is DateTime timestamp)
+                                {
+                                    <time datetime="@timestamp.ToString("O")">@timestamp.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                                }
+                            </span>
+                        </div>
+                        <p class="community-item-body is-clamp">@SearchHighlighter.ToHtml(hit.SnippetParts)</p>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+}

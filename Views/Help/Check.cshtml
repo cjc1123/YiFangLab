@@ -1,0 +1,87 @@
+@model HelpCheckViewModel
+
+@{
+    ViewData["Title"] = "学习自查";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack account-narrow">
+    <a class="account-back" asp-action="Index">← 返回帮助中心</a>
+
+    <header class="community-heading">
+        <h1>学习自查</h1>
+        <p>根据你的实验记录、笔记、收藏和讨论自动统计，只用来提示下一步，不参与评分。</p>
+    </header>
+
+    <section class="community-stats" aria-label="我的学习数据">
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.Percent%</span>
+            <span class="community-stat-label">自查完成度</span>
+        </div>
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.RecordCount</span>
+            <span class="community-stat-label">实验记录（条）</span>
+        </div>
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.CompletedExperimentCount / @Model.PublishedExperimentCount</span>
+            <span class="community-stat-label">体验过的实验</span>
+        </div>
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.NoteCount</span>
+            <span class="community-stat-label">笔记（篇）</span>
+        </div>
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.BookmarkCount</span>
+            <span class="community-stat-label">收藏（个）</span>
+        </div>
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.CommentCount</span>
+            <span class="community-stat-label">讨论（条）</span>
+        </div>
+    </section>
+
+    <section class="community-card" aria-labelledby="help-progress-title">
+        <div class="account-panel-head">
+            <h2 id="help-progress-title">完成进度</h2>
+            <span class="account-panel-count">@Model.CompletedCount / @Model.Items.Count 项</span>
+        </div>
+
+        <div class="ui-progress" role="progressbar" aria-label="自查完成度"
+             aria-valuenow="@Model.Percent" aria-valuemin="0" aria-valuemax="100">
+            <span style="width:@(Model.Percent)%"></span>
+        </div>
+    </section>
+
+    <section class="community-card" aria-labelledby="help-checklist-title">
+        <h2 id="help-checklist-title">自查清单</h2>
+
+        <ul class="ui-checklist">
+            @foreach (var item in Model.Items)
+            {
+                <li class="@(item.Done ? "is-done" : null)">
+                    <span class="ui-check-mark" aria-hidden="true">@(item.Done ? "✓" : "○")</span>
+                    <div>
+                        <p class="ui-check-title">
+                            @item.Title
+                            <span class="community-badge @(item.Done ? null : "is-muted")">@(item.Done ? "已完成" : "待完成")</span>
+                        </p>
+                        <p class="account-hint">@item.Hint</p>
+                        @if (!item.Done)
+                        {
+                            <p class="ui-check-action"><a href="@item.Url">去完成这项</a></p>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+    </section>
+
+    <div class="community-actions">
+        <a class="btn account-secondary" asp-controller="PersonalSpace" asp-action="Index">回到个人空间</a>
+        <a asp-controller="Record" asp-action="Index">查看我的记录</a>
+    </div>
+</div>

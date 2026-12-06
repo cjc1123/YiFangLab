@@ -1,0 +1,58 @@
+@model NoticeDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Notice.Title;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack account-narrow">
+    <a class="account-back" asp-action="Index">← 返回公告列表</a>
+
+    <header class="community-heading">
+        <h1>@Model.Notice.Title</h1>
+        <p>
+            @Model.Notice.Category ·
+            <time datetime="@Model.Notice.PublishedAt.ToString("O")">@Model.Notice.PublishedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+        </p>
+    </header>
+
+    <section class="community-card" aria-labelledby="notice-body-title">
+        <div class="account-panel-head">
+            <h2 id="notice-body-title">公告正文</h2>
+            @if (Model.Notice.IsPinned)
+            {
+                <span class="community-badge">置顶</span>
+            }
+        </div>
+
+        <p class="community-text">@Model.Notice.Body</p>
+    </section>
+
+    @if (Model.Others.Count > 0)
+    {
+        <section class="community-card" aria-labelledby="notice-others-title">
+            <div class="account-panel-head">
+                <h2 id="notice-others-title">其他公告</h2>
+                <a asp-action="Index">查看全部</a>
+            </div>
+            <ul class="community-list">
+                @foreach (var notice in Model.Others)
+                {
+                    <li class="community-item">
+                        <div class="community-item-head">
+                            <h2 class="community-item-title">
+                                <a asp-action="Details" asp-route-id="@notice.Id">@notice.Title</a>
+                            </h2>
+                            <span class="community-item-meta">@notice.Category</span>
+                        </div>
+                        <p class="community-item-body is-clamp">@notice.Summary</p>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</div>

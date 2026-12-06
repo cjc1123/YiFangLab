@@ -1,0 +1,73 @@
+@model HelpIndexViewModel
+
+@{
+    ViewData["Title"] = "帮助中心";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack">
+    <header class="community-heading">
+        <h1>帮助中心</h1>
+        <p>先看常见问题，再按主题读一篇说明。所有内容只讲站点怎么用、实验怎么看。</p>
+    </header>
+
+    <section class="community-stats" aria-label="帮助概览">
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.PublishedExperimentCount</span>
+            <span class="community-stat-label">已发布实验（个）</span>
+        </div>
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.Topics.Count</span>
+            <span class="community-stat-label">帮助主题（篇）</span>
+        </div>
+        <div class="community-stat">
+            <span class="community-stat-value">@Model.Faqs.Count</span>
+            <span class="community-stat-label">常见问题（条）</span>
+        </div>
+    </section>
+
+    <div class="community-toolbar">
+        <a class="btn account-secondary" asp-action="Check">学习自查</a>
+        <span class="community-toolbar-end">共 @Model.Faqs.Count 条常见问题</span>
+    </div>
+
+    <section class="community-card" aria-labelledby="help-faq-title">
+        <h2 id="help-faq-title">常见问题</h2>
+
+        @foreach (var faq in Model.Faqs)
+        {
+            <details class="community-disclosure">
+                <summary>@faq.Question</summary>
+                <div class="community-disclosure-content">@faq.Answer</div>
+            </details>
+        }
+    </section>
+
+    <section class="community-card" aria-labelledby="help-topics-title">
+        <div class="account-panel-head">
+            <h2 id="help-topics-title">帮助主题</h2>
+            <span class="account-panel-count">@Model.Topics.Count 篇</span>
+        </div>
+
+        <ul class="community-list">
+            @foreach (var topic in Model.Topics)
+            {
+                <li class="community-item">
+                    <div class="community-item-head">
+                        <h3 class="community-item-title">
+                            <a asp-action="Topic" asp-route-slug="@topic.Slug">@topic.Title</a>
+                        </h3>
+                        <span class="community-item-meta">
+                            <span class="community-badge">@topic.Category</span>
+                        </span>
+                    </div>
+                    <p class="community-item-body is-clamp">@topic.Summary</p>
+                </li>
+            }
+        </ul>
+    </section>
+</div>

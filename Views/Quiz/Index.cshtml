@@ -1,0 +1,79 @@
+@model QuizIndexViewModel
+
+@{
+    ViewData["Title"] = "知识小测";
+    var returnUrl = Context.Request.Path.Value ?? "/Quiz";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/community.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/quiz.css" asp-append-version="true" />
+}
+
+<div class="account-page community-page community-stack account-narrow">
+    <header class="community-heading">
+        <h1>知识小测</h1>
+        <p>六道单选题，覆盖四个实验。选完提交就能看到分数和逐题解析。</p>
+    </header>
+
+    <form method="post" asp-action="Submit" class="community-stack" data-quiz-form>
+        @Html.AntiForgeryToken()
+
+        @foreach (var question in Model.Questions)
+        {
+            <section class="community-card" data-question-id="@question.Id" aria-labelledby="quiz-q-@question.Id">
+                <span class="community-badge">第 @question.Id 题</span>
+                <h2 class="community-item-title" id="quiz-q-@question.Id">@question.Prompt</h2>
+                <p class="account-hint">考查：@question.ExperimentLabel</p>
+
+                <ul class="ui-question">
+                    @for (var i = 0; i < question.Options.Count; i++)
+                    {
+                        var optionIndex = i;
+                        <li class="ui-option">
+                            <label>
+                                <input type="radio" name="Q@(question.Id)" value="@optionIndex" />
+                                <span>@((char)('A' + optionIndex)). @question.Options[optionIndex]</span>
+                            </label>
+                        </li>
+                    }
+                </ul>
+
+                <span class="community-badge" data-quiz-badge hidden></span>
+                <p class="ui-explanation" data-quiz-explanation hidden></p>
+            </section>
+        }
+
+        <section class="community-card" aria-labelledby="quiz-submit-title">
+            <div class="account-panel-head">
+                <h2 id="quiz-submit-title">提交答案</h2>
+                <span class="account-panel-count">共 @Model.Questions.Count 题</span>
+            </div>
+
+            @if (Model.IsAuthenticated)
+            {
+                <p class="account-hint">提交后会在下方逐题显示答对与否和一句解析。</p>
+                <div class="account-form-actions">
+                    <button class="btn account-primary" type="submit">提交答案</button>
+                    <a class="btn account-secondary" data-quiz-result-link hidden
+                       asp-action="Result" asp-route-id="0">查看本次结果</a>
+                    <a class="btn account-secondary" asp-action="History">我的小测记录</a>
+                </div>
+            }
+            else
+            {
+                <p class="community-callout">
+                    登录后才能提交答案并保存小测记录。
+                    <a asp-controller="Auth" asp-action="Login" asp-route-returnUrl="@returnUrl">去登录</a>
+                </p>
+            }
+
+            <p class="account-status" data-quiz-status aria-live="polite" aria-atomic="true"></p>
+        </section>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/quiz.js" asp-append-version="true" defer></script>
+}

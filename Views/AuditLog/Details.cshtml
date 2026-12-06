@@ -1,0 +1,73 @@
+@model AuditLogDetailsViewModel
+
+@{
+    ViewData["Title"] = "审计日志详情";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+
+<div class="account-page admin-page admin-stack account-narrow">
+    <a class="account-back" asp-controller="AuditLog" asp-action="Index">← 返回审计日志</a>
+
+    <header class="admin-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>第 @Model.Id 号记录，操作时间以服务器本地时间显示。</p>
+    </header>
+
+    <section class="admin-panel">
+        <div class="admin-panel-head">
+            <h2>记录信息</h2>
+        </div>
+
+        <dl class="admin-facts">
+            <div>
+                <dt>操作时间</dt>
+                <dd>
+                    <time datetime="@Model.CreatedAt.ToString("O")">@Model.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</time>
+                </dd>
+            </div>
+            <div>
+                <dt>操作者</dt>
+                <dd>
+                    @Model.ActorName
+                    @if (!string.IsNullOrEmpty(Model.ActorAccount))
+                    {
+                        <span class="admin-list-meta">（@Model.ActorAccount）</span>
+                    }
+                </dd>
+            </div>
+            <div>
+                <dt>动作</dt>
+                <dd>@Model.Action</dd>
+            </div>
+            <div>
+                <dt>对象</dt>
+                <dd>
+                    @Model.TargetLabel
+                    @if (Model.TargetId is not null)
+                    {
+                        <span class="admin-list-meta">#@Model.TargetId</span>
+                    }
+                </dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="admin-panel">
+        <div class="admin-panel-head">
+            <h2>详情</h2>
+        </div>
+
+        @if (string.IsNullOrWhiteSpace(Model.Detail))
+        {
+            <p class="admin-hint">这条记录没有填写详情。</p>
+        }
+        else
+        {
+            <pre class="admin-code" tabindex="0">@Model.Detail</pre>
+        }
+    </section>
+</div>

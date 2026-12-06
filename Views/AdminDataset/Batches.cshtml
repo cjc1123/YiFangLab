@@ -1,0 +1,157 @@
+@model AdminBatchListViewModel
+
+@{
+    ViewData["Title"] = "导入批次";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+
+<div class="account-page admin-page admin-stack">
+    <a class="account-back" asp-controller="AdminDataset" asp-action="Index">← 返回数据集与导入</a>
+
+    <header class="admin-heading">
+        <h1>@ViewData["Title"]</h1>
+        <p>每次上传都会留一条批次记录，通过和失败都记。点文件名可以看失败原因、存储路径和上传者。</p>
+    </header>
+
+    @if (TempData["AdminDatasetFlash"] is string flash)
+    {
+        <p class="account-flash" role="status">@flash</p>
+    }
+
+    @if (TempData["AdminDatasetError"] is string error)
+    {
+        <p class="admin-callout is-danger" role="alert">@error</p>
+    }
+
+    <form class="admin-toolbar" method="get"
+          asp-controller="AdminDataset" asp-action="Batches">
+        <div class="admin-search">
+            <label class="visually-hidden" for="batchDataset">按数据集筛选</label>
+            <select id="batchDataset" name="datasetId" class="form-select">
+                <option value="">全部数据集</option>
+                @foreach (var option in Model.DatasetOptions)
+                {
+                    <option value="@option.Id" selected="@(Model.DatasetId == option.Id)">@option.Name</option>
+                }
+            </select>
+        </div>
+
+        <label class="visually-hidden" for="batchStatus">按状态筛选</label>
+        <select id="batchStatus" name="status" class="form-select">
+            <option value="">全部状态</option>
+            <option value="@ImportStatus.Passed" selected="@(Model.Status == ImportStatus.Passed)">通过</option>
+            <option value="@ImportStatus.Failed" selected="@(Model.Status == ImportStatus.Failed)">失败</option>
+            <option value="@ImportStatus.Pending" selected="@(Model.Status == ImportStatus.Pending)">待处理</option>
+        </select>
+
+        <button class="btn account-secondary" type="submit">筛选</button>
+
+        @if (Model.DatasetId is not null || Model.Status is not null)
+        {
+            <a class="btn account-secondary" asp-controller="AdminDataset" asp-action="Batches">清除筛选</a>
+        }
+
+        <span class="admin-toolbar-end">共 @Model.Total 条</span>
+    </form>
+
+    @if (Model.Total == 0)
+    {
+        <div class="admin-empty">
+            <p class="admin-empty-title">没有符合条件的导入批次</p>
+            @if (Model.DatasetId is not null || Model.Status is not null)
+            {
+                <p>换一个数据集或状态，或者清除筛选看看全部记录。</p>
+                <a class="btn account-secondary" asp-controller="AdminDataset" asp-action="Batches">清除筛选</a>
+            }
+            else
+            {
+                <p>回到数据集页上传第一份 CSV，批次记录会出现在这里。</p>
+                <a class="btn account-primary" asp-controller="AdminDataset" asp-action="Index">去上传</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="admin-table-wrap" tabindex="0">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">文件名</th>
+                        <th scope="col">数据集</th>
+                        <th scope="col">大小</th>
+                        <th scope="col">行数</th>
+                        <th scope="col">状态</th>
+                        <th scope="col">失败原因</th>
+                        <th scope="col">导入时间</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var batch in Model.Batches)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="AdminDataset" asp-action="Batch" asp-route-id="@batch.Id">@batch.OriginalFileName</a>
+                            </td>
+                            <td>@batch.DatasetName</td>
+                            <td class="admin-table-num">@batch.SizeText</td>
+                            <td class="admin-table-num">@batch.RowCount</td>
+                            <td>
+                                @if (batch.Status == ImportStatus.Passed)
+                                {
+                                    <span class="admin-badge">通过</span>
+                                }
+                                else if (batch.Status == ImportStatus.Failed)
+                                {
+                                    <span class="admin-badge is-danger">失败</span>
+                                }
+                                else
+                                {
+                                    <span class="admin-badge is-warn">待处理</span>
+                                }
+                            </td>
+                            <td title="@batch.FailureReason">@batch.FailureSummary</td>
+                            <td>
+                                <time datetime="@batch.ImportedAt.ToString("O")">@batch.ImportedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.PageCount > 1)
+        {
+            <nav class="admin-pager" aria-label="导入批次分页">
+                @if (Model.Page > 1)
+                {
+                    <a class="btn account-secondary admin-row-button"
+                       asp-controller="AdminDataset" asp-action="Batches"
+                       asp-route-datasetId="@Model.DatasetId" asp-route-status="@Model.Status"
+                       asp-route-page="@(Model.Page - 1)">上一页</a>
+                }
+                else
+                {
+                    <span></span>
+                }
+
+                <span class="admin-hint">第 @Model.Page / @Model.PageCount 页，共 @Model.Total 条</span>
+
+                @if (Model.Page < Model.PageCount)
+                {
+                    <a class="btn account-secondary admin-row-button"
+                       asp-controller="AdminDataset" asp-action="Batches"
+                       asp-route-datasetId="@Model.DatasetId" asp-route-status="@Model.Status"
+                       asp-route-page="@(Model.Page + 1)">下一页</a>
+                }
+                else
+                {
+                    <span></span>
+                }
+            </nav>
+        }
+    }
+</div>
