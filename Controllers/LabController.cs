@@ -29,6 +29,17 @@ namespace YiFangLab.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> TrainTest(CancellationToken cancellationToken)
+        {
+            var file = environment.ContentRootFileProvider.GetFileInfo("Data/Labs/linear-fit-pharmacopoeia-2020.json");
+            await using var stream = file.CreateReadStream();
+            var dataset = await JsonSerializer.DeserializeAsync<LinearFitDataset>(
+                stream, JsonSerializerOptions.Web, cancellationToken);
+
+            return View(TrainTestSplit.FromDataset(dataset!));
+        }
+
+        [HttpGet]
         public IActionResult Records()
         {
             return View();

@@ -1,0 +1,209 @@
+@model TrainTestSplit
+
+@{
+    ViewData["Title"] = "训练集与测试集";
+
+    var observer = (Name: "小芳", Avatar: "yifang-botanical-observer-avatar.png");
+    var experimenter = (Name: "小智", Avatar: "yifang-data-experimenter-avatar.png");
+    var dialogue = new[]
+    {
+        (Speaker: observer, Text: "刚才那条直线已经挺贴近散点了。换一批药典记录，误差也会这么小吗？"),
+        (Speaker: experimenter, Text: "我们先把一部分记录留起来。用剩下的记录拟合出直线，再拿留出来的那部分检验它。")
+    };
+}
+
+<section class="fit-lab" aria-labelledby="tt-title">
+    <header class="fit-heading">
+        <a asp-controller="Lab" asp-action="Index" class="fit-back">← 返回实验工作台</a>
+        <div class="fit-title-row">
+            <h1 id="tt-title">@ViewData["Title"]</h1>
+            <button class="btn fit-scenario-toggle" type="button" data-fit-scenario-toggle
+                    aria-expanded="false" aria-controls="fit-scenario" hidden>
+                <span class="fit-scenario-toggle-icon" aria-hidden="true"></span>
+                <span data-fit-scenario-toggle-label>情景引入</span>
+            </button>
+        </div>
+        <p>把药典记录分成两组：用一组拟合直线，检验它在另一组没见过的记录上还准不准</p>
+    </header>
+
+    <div id="fit-scenario" class="fit-scenario" role="region" aria-label="情景引入" inert>
+        <div class="fit-scenario-clip">
+            <div class="fit-card fit-scenario-panel">
+                <div class="visually-hidden" aria-live="polite" data-fit-scenario-announcement></div>
+                <ol class="fit-scenario-dialogue" aria-label="两位角色的对话" role="list">
+                    @foreach (var turn in dialogue)
+                    {
+                        <li class="fit-scenario-step" data-fit-scenario-turn>
+                            <div class="fit-scenario-message @(turn.Speaker == experimenter ? "fit-scenario-experimenter" : null)">
+                                <img class="fit-scenario-avatar" src="@Url.Content($"~/images/{turn.Speaker.Avatar}")"
+                                     asp-append-version="true" width="512" height="512" alt="" />
+                                <div class="fit-scenario-copy">
+                                    <span class="fit-scenario-speaker" data-fit-scenario-speaker>@turn.Speaker.Name</span>
+                                    <p class="fit-scenario-bubble" data-fit-scenario-text>@turn.Text</p>
+                                </div>
+                            </div>
+                        </li>
+                    }
+                </ol>
+                <div class="fit-scenario-enter-row" data-fit-scenario-finish>
+                    <span class="fit-scenario-progress" aria-hidden="true">
+                        <span></span><span></span>
+                    </span>
+                    <button class="btn fit-scenario-enter" type="button" data-fit-scenario-enter>进入实验</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <noscript><p>请启用 JavaScript 以使用训练集与测试集实验。</p></noscript>
+
+    <p class="fit-workspace-instruction">
+        点击<span class="fit-direction-wide">左侧</span><span class="fit-direction-narrow">下方</span>操作台的按钮，先用训练记录拟合直线，再检验它在<span class="fit-direction-wide">右侧</span>测试记录上的表现。横轴和第 1 关一样到 32 g，方便对照。
+    </p>
+    <div id="fit-workspace" class="fit-workspace" role="region" aria-label="训练集与测试集实验" tabindex="-1">
+        <figure class="fit-card fit-figure">
+            <div class="fit-figure-heading">
+                <h2>剂量区间散点图</h2>
+                <p>训练 @Model.Train.Length 条 · 测试 @Model.Test.Length 条</p>
+            </div>
+            <p class="fit-chart-note">散点越大，表示落在该坐标上的记录越多。</p>
+            <svg class="fit-chart" data-tt-chart role="img" aria-labelledby="tt-chart-title">
+                <title id="tt-chart-title">横轴是剂量下限，纵轴是剂量上限。实心点是训练记录，空心点是测试记录。样本数值可在下方的样本表查看。</title>
+                <defs>
+                    <clipPath id="tt-chart-clip"><rect data-tt-clip></rect></clipPath>
+                </defs>
+                <g class="fit-grid" data-tt-grid></g>
+                <g clip-path="url(#tt-chart-clip)">
+                    <g data-tt-train-points></g>
+                    <g data-tt-test-points></g>
+                    <line class="fit-manual-line" data-tt-line hidden></line>
+                </g>
+            </svg>
+            <figcaption class="fit-legend">
+                <span><i class="fit-key-point" aria-hidden="true"></i>训练记录</span>
+                <span data-tt-test-key aria-hidden="true"><i class="fit-key-test" aria-hidden="true"></i>测试记录</span>
+                <span data-tt-line-key aria-hidden="true"><i class="fit-key-manual" aria-hidden="true"></i>拟合直线</span>
+            </figcaption>
+            <p class="fit-chart-source">数据整理自《中国药典》2020 年版一部</p>
+        </figure>
+
+        <section class="fit-card fit-controls" aria-labelledby="tt-controls-title">
+            <h2 id="tt-controls-title">操作台</h2>
+            <div class="fit-result fit-current">
+                <p class="fit-metric-label">数据划分（固定随机种子）</p>
+                <p class="fit-split-summary">
+                    训练记录 <strong>@Model.Train.Length</strong> 条 · 测试记录 <strong>@Model.Test.Length</strong> 条
+                </p>
+                <p class="fit-explanation">从全部 @(Model.Train.Length + Model.Test.Length) 条药典记录中划分。每次打开页面划分都相同，保证大家看到的是同一轮实验。</p>
+            </div>
+
+            <div class="fit-result" data-tt-fit-result hidden>
+                <p class="fit-metric-label">拟合公式（由训练集确定）</p>
+                <p class="fit-equation" data-tt-equation></p>
+                <p class="fit-explanation"><var>x</var> 是剂量下限（g），<var>ŷ</var> 是直线拟合出的剂量上限（g）。</p>
+                <dl class="fit-metrics">
+                    <div>
+                        <dt>训练集 MSE</dt>
+                        <dd><span data-tt-train-mse>—</span> <small>g²</small></dd>
+                    </div>
+                    <div data-tt-test-mse-block hidden>
+                        <dt>测试集 MSE</dt>
+                        <dd><span data-tt-test-mse>—</span> <small>g²</small></dd>
+                    </div>
+                </dl>
+                <p class="fit-explanation" data-tt-hint>直线由训练集确定。点「检验测试集」，看它在留出的记录上表现如何。</p>
+            </div>
+
+            <div class="fit-actions">
+                <button class="btn fit-submit" type="button" data-tt-action>拟合训练集</button>
+            </div>
+        </section>
+    </div>
+
+    <section class="fit-completion" aria-labelledby="tt-completion-title" data-tt-completion hidden>
+        <h2 id="tt-completion-title" class="fit-completion-title">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="12" fill="currentColor" />
+                <path d="m6.5 12 3.6 3.6 7.4-7.4" fill="none" stroke="white" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            实验完成
+        </h2>
+        <div class="fit-card fit-result-wide">
+            <dl class="fit-metrics">
+                <div>
+                    <dt>训练集 MSE</dt>
+                    <dd><span data-tt-train-mse-final>—</span> <small>g²</small></dd>
+                </div>
+                <div>
+                    <dt>测试集 MSE</dt>
+                    <dd><span data-tt-test-mse-final>—</span> <small>g²</small></dd>
+                </div>
+            </dl>
+            <p class="fit-explanation">两组 MSE 通常不会完全一样：多数时候训练集的误差略小，因为直线就是照着它画的；但也取决于两组散点的具体分布，测试集更小同样可能出现。</p>
+        </div>
+
+        <section class="fit-card fit-knowledge" aria-labelledby="tt-knowledge-title">
+            <div class="fit-knowledge-copy">
+                <h3 id="tt-knowledge-title">训练集与测试集</h3>
+                <p>训练集负责确定直线，测试集负责评估这条直线在未参与拟合的记录上的表现。两组 MSE 可以不同，也要结合各组散点的分布来理解。</p>
+                <p>如果直线只是把训练记录“背”得很熟，换一批没见过的记录就可能误差很大。把记录分成两组，正是为了提前发现这种情况：训练集学规律，测试集验真假。</p>
+                <p>这也是机器学习里划分“训练集”和“测试集”的用意——考试题目不能和练习题一模一样，才能检验出真实的水平。</p>
+            </div>
+        </section>
+    </section>
+
+    <details class="fit-card fit-sources">
+        <summary>样本与来源（@(Model.Train.Length + Model.Test.Length) 条）</summary>
+        <p>@Model.Scope</p>
+        <div class="fit-table-wrap" tabindex="0" role="region" aria-label="药典样本表">
+            <table class="fit-table">
+                <thead>
+                    <tr>
+                        <th scope="col">药典条目</th>
+                        <th scope="col">划分</th>
+                        <th scope="col">剂量下限（g）</th>
+                        <th scope="col">剂量上限（g）</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var sample in Model.Train)
+                    {
+                        <tr>
+                            <th scope="row"><a href="@sample.SourceUrl" target="_blank" rel="noopener noreferrer">@sample.Name</a></th>
+                            <td>训练</td>
+                            <td>@sample.Lower</td>
+                            <td>@sample.Upper</td>
+                        </tr>
+                    }
+                    @foreach (var sample in Model.Test)
+                    {
+                        <tr>
+                            <th scope="row"><a href="@sample.SourceUrl" target="_blank" rel="noopener noreferrer">@sample.Name</a></th>
+                            <td>测试</td>
+                            <td>@sample.Lower</td>
+                            <td>@sample.Upper</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p><a href="https://ydz.chp.org.cn/#/database?bookId=1" target="_blank" rel="noopener noreferrer">国家药典委员会 · 2020 年版在线数据库</a></p>
+    </details>
+
+    <div class="fit-toast-region" role="status" aria-live="polite" aria-atomic="true">
+        <div class="toast fit-toast" data-tt-toast>
+            <div class="toast-body">
+                <strong data-tt-toast-title></strong>
+                <p data-tt-toast-detail hidden></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script id="tt-train-samples" type="application/json">@Json.Serialize(Model.Train.Select(sample => new { sample.Name, sample.Lower, sample.Upper }))</script>
+    <script id="tt-test-samples" type="application/json">@Json.Serialize(Model.Test.Select(sample => new { sample.Name, sample.Lower, sample.Upper }))</script>
+    <script src="~/js/train-test.js" asp-append-version="true" defer></script>
+    <script src="~/js/linear-fit-scenario.js" asp-append-version="true" defer></script>
+}
