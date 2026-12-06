@@ -98,6 +98,16 @@
     margin-block: .2rem;
 }
 
+/* 宽屏把热力图和最近活动并排，避免满宽卡片里只放一张 32rem 的窄图。 */
+@media (min-width: 992px) {
+    .studylog-columns {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 1rem;
+        align-items: start;
+    }
+}
+
 @media (max-width: 479.98px) {
     .ui-heatmap,
     .ui-heatmap-weekdays {

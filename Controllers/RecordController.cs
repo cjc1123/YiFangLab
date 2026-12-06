@@ -74,8 +74,7 @@ public class RecordController(AppDbContext db) : AccountPageBase(db)
                 item.Record.Id,
                 item.Title,
                 item.Type,
-                BuildSummary(item.Record.ResultJson),
-                FormatDuration(item.Record.DurationSeconds),
+                RecordSummaryFactory.CreateSummaryText(item.Record.ResultJson),                FormatDuration(item.Record.DurationSeconds),
                 item.Record.Status,
                 item.Record.CreatedAt))
             .ToList();
@@ -157,68 +156,6 @@ public class RecordController(AppDbContext db) : AccountPageBase(db)
 
         TempData["RecordDeleted"] = "记录已删除。";
         return RedirectToAction(nameof(Index));
-    }
-
-    private static string BuildSummary(string? resultJson)
-    {
-        if (string.IsNullOrWhiteSpace(resultJson))
-        {
-            return "—";
-        }
-
-        try
-        {
-            using var document = JsonDocument.Parse(resultJson);
-            if (document.RootElement.ValueKind != JsonValueKind.Object)
-            {
-                return "—";
-            }
-
-            var root = document.RootElement;
-
-            if (TryGetNumber(root, "singleAccuracy", out var singleAccuracy) &&
-                TryGetNumber(root, "doubleAccuracy", out var doubleAccuracy))
-            {
-                return FormattableString.Invariant(
-                    $"一层 {singleAccuracy * 100:0.0}% · 两层 {doubleAccuracy * 100:0.0}%");
-            }
-
-            if (TryGetNumber(root, "accuracy", out var accuracy))
-            {
-                var text = FormattableString.Invariant($"准确率 {accuracy * 100:0.0}%");
-                return TryGetNumber(root, "baseline", out var baseline)
-                    ? FormattableString.Invariant($"{text} · 基线 {baseline * 100:0.0}%")
-                    : text;
-            }
-
-            if (TryGetNumber(root, "meanSquaredError", out var meanSquaredError) &&
-                TryGetNumber(root, "rSquared", out var rSquared))
-            {
-                return FormattableString.Invariant($"MSE {meanSquaredError:0.###} · R² {rSquared:0.###}");
-            }
-
-            return "—";
-        }
-        catch (JsonException)
-        {
-            return "—";
-        }
-    }
-
-    private static bool TryGetNumber(JsonElement element, string name, out double value)
-    {
-        foreach (var property in element.EnumerateObject())
-        {
-            if (string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase) &&
-                property.Value.ValueKind == JsonValueKind.Number &&
-                property.Value.TryGetDouble(out value))
-            {
-                return true;
-            }
-        }
-
-        value = 0;
-        return false;
     }
 
     private static string FormatJson(string? json)

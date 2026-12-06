@@ -4,64 +4,71 @@
     ViewData["Title"] = "首页";
 }
 
-<section class="page-poster home-poster">
-    <img class="page-poster-image" src="~/images/home-poster.png" alt="" width="1774" height="887" asp-append-version="true" />
-    <div class="home-poster-copy">
-        <h1>一方数智</h1>
-        <p class="lead">从药材和方剂资料认识数据，用药典记录学习线性回归。</p>
-        <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-primary" asp-controller="Dataset" asp-action="Index">认识数据</a>
-            <a class="btn btn-outline-primary" asp-controller="Lab" asp-action="Index">进入实验工作台</a>
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+}
+
+@* account-page 是 account-primary / account-secondary 取颜色变量的作用域，漏了主按钮就没有底色。 *@
+<div class="account-page">
+    <section class="page-poster home-poster">
+        <img class="page-poster-image" src="~/images/home-poster.png" alt="" width="1774" height="887" asp-append-version="true" />
+        <div class="home-poster-copy">
+            <h1>一方数智</h1>
+            <p class="lead">从药材和方剂资料认识数据，用药典记录学习线性回归。</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn account-primary" asp-controller="Dataset" asp-action="Index">认识数据</a>
+                <a class="btn account-secondary" asp-controller="Lab" asp-action="Index">进入实验工作台</a>
+            </div>
         </div>
-    </div>
-</section>
+    </section>
 
-<div class="home-meta d-flex flex-wrap align-items-center gap-3 gap-md-4 mt-4 text-muted">
-    <span>数据集 <strong>@Model.DatasetCount</strong> 个</span>
-    <span>已开放实验 <strong>@Model.ExperimentCount</strong> 个</span>
-    <span>累计实验记录 <strong>@Model.RecordCount</strong> 条</span>
-    <a class="ms-md-auto" asp-action="Stats">站点统计</a>
-    <a asp-action="About">关于本站</a>
+    <div class="home-meta d-flex flex-wrap align-items-center gap-3 gap-md-4 mt-4 text-muted">
+        <span>数据集 <strong>@Model.DatasetCount</strong> 个</span>
+        <span>已开放实验 <strong>@Model.ExperimentCount</strong> 个</span>
+        <span>累计实验记录 <strong>@Model.RecordCount</strong> 条</span>
+        <a class="ms-md-auto" asp-action="Stats">站点统计</a>
+        <a asp-action="About">关于本站</a>
+    </div>
+
+    <section class="home-hub" aria-labelledby="home-hub-title">
+        <header class="home-hub-head">
+            <h2 id="home-hub-title">继续探索</h2>
+            <p>和同学一起讨论实验，做几道小测，或者先查一个术语。</p>
+        </header>
+
+        <div class="home-hub-grid">
+            <a class="home-hub-card" asp-controller="Discussion" asp-action="Index">
+                <span class="home-hub-card-title">讨论区</span>
+                <span class="home-hub-card-text">按实验看大家的调参思路和疑问。</span>
+            </a>
+            <a class="home-hub-card" asp-controller="Quiz" asp-action="Index">
+                <span class="home-hub-card-title">知识小测</span>
+                <span class="home-hub-card-text">6 道单选题，覆盖四个实验的关键概念。</span>
+            </a>
+            <a class="home-hub-card" asp-controller="Leaderboard" asp-action="Index">
+                <span class="home-hub-card-title">学习排行</span>
+                <span class="home-hub-card-text">看看近 30 天谁完成的实验记录最多。</span>
+            </a>
+            <a class="home-hub-card" asp-controller="Search" asp-action="Index">
+                <span class="home-hub-card-title">全站搜索</span>
+                <span class="home-hub-card-text">一次查找实验、数据集、笔记和讨论。</span>
+            </a>
+            <a class="home-hub-card" asp-controller="Glossary" asp-action="Index">
+                <span class="home-hub-card-title">术语表</span>
+                <span class="home-hub-card-text">线性回归、MSE、混淆矩阵这些词是什么意思。</span>
+            </a>
+            <a class="home-hub-card" asp-controller="Help" asp-action="Index">
+                <span class="home-hub-card-title">帮助中心</span>
+                <span class="home-hub-card-text">常见问题、使用说明和学习自查清单。</span>
+            </a>
+        </div>
+
+        <p class="home-hub-more">
+            <span>更多：</span>
+            <a asp-controller="Insights" asp-action="Index">站点洞察</a>
+            <a asp-controller="Notice" asp-action="Index">站内公告</a>
+            <a asp-controller="Feedback" asp-action="Index">意见反馈</a>
+            <a asp-controller="Export" asp-action="Index">数据导出</a>
+        </p>
+    </section>
 </div>
-
-<section class="home-hub" aria-labelledby="home-hub-title">
-    <header class="home-hub-head">
-        <h2 id="home-hub-title">继续探索</h2>
-        <p>和同学一起讨论实验，做几道小测，或者先查一个术语。</p>
-    </header>
-
-    <div class="home-hub-grid">
-        <a class="home-hub-card" asp-controller="Discussion" asp-action="Index">
-            <span class="home-hub-card-title">讨论区</span>
-            <span class="home-hub-card-text">按实验看大家的调参思路和疑问。</span>
-        </a>
-        <a class="home-hub-card" asp-controller="Quiz" asp-action="Index">
-            <span class="home-hub-card-title">知识小测</span>
-            <span class="home-hub-card-text">6 道单选题，覆盖四个实验的关键概念。</span>
-        </a>
-        <a class="home-hub-card" asp-controller="Leaderboard" asp-action="Index">
-            <span class="home-hub-card-title">学习排行</span>
-            <span class="home-hub-card-text">看看近 30 天谁完成的实验记录最多。</span>
-        </a>
-        <a class="home-hub-card" asp-controller="Search" asp-action="Index">
-            <span class="home-hub-card-title">全站搜索</span>
-            <span class="home-hub-card-text">一次查找实验、数据集、笔记和讨论。</span>
-        </a>
-        <a class="home-hub-card" asp-controller="Glossary" asp-action="Index">
-            <span class="home-hub-card-title">术语表</span>
-            <span class="home-hub-card-text">线性回归、MSE、混淆矩阵这些词是什么意思。</span>
-        </a>
-        <a class="home-hub-card" asp-controller="Help" asp-action="Index">
-            <span class="home-hub-card-title">帮助中心</span>
-            <span class="home-hub-card-text">常见问题、使用说明和学习自查清单。</span>
-        </a>
-    </div>
-
-    <p class="home-hub-more">
-        <span>更多：</span>
-        <a asp-controller="Insights" asp-action="Index">站点洞察</a>
-        <a asp-controller="Notice" asp-action="Index">站内公告</a>
-        <a asp-controller="Feedback" asp-action="Index">意见反馈</a>
-        <a asp-controller="Export" asp-action="Index">数据导出</a>
-    </p>
-</section>

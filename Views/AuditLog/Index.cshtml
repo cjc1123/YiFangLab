@@ -87,7 +87,17 @@
                                     <span class="admin-list-meta">（@log.ActorAccount）</span>
                                 }
                             </td>
-                            <td>@log.Action</td>
+                            <td>
+                                @if (log.Action.EndsWith("失败"))
+                                {
+                                    @(log.Action[..^2])
+                                    <span class="admin-badge is-danger">失败</span>
+                                }
+                                else
+                                {
+                                    @log.Action
+                                }
+                            </td>
                             <td>
                                 @log.TargetLabel
                                 @if (log.TargetId is not null)

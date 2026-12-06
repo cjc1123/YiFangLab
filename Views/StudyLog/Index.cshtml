@@ -37,7 +37,8 @@
         </div>
     </section>
 
-    <section class="community-card" aria-labelledby="studylog-heatmap-title">
+    <div class="studylog-columns">
+        <section class="community-card" aria-labelledby="studylog-heatmap-title">
         <div class="account-panel-head">
             <h2 id="studylog-heatmap-title">@Model.RangeLabel 的活动</h2>
             <span class="account-panel-count">@Model.ActiveDays 个活跃日</span>
@@ -98,13 +99,14 @@
             <span class="ui-heatmap-swatch" data-level="3"></span>
             <span>多</span>
         </div>
-    </section>
+        </section>
 
-    <section class="community-card" aria-labelledby="studylog-recent-title">
-        <div class="account-panel-head">
-            <h2 id="studylog-recent-title">最近活动</h2>
-            <a asp-action="Timeline">查看全部</a>
-        </div>
-        <partial name="_ActivityList" model="Model.Recent" />
-    </section>
+        <section class="community-card" aria-labelledby="studylog-recent-title">
+            <div class="account-panel-head">
+                <h2 id="studylog-recent-title">最近活动</h2>
+                <a asp-action="Timeline">查看全部</a>
+            </div>
+            <partial name="_ActivityList" model="Model.Recent" />
+        </section>
+    </div>
 </div>

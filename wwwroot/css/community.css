@@ -84,9 +84,16 @@
 
 /* 整张卡片是一个链接时使用，卡片内不能再放别的链接。 */
 .community-card.community-card-link {
+    display: flex;
+    flex-direction: column;
     color: inherit;
     text-decoration: none;
     transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+
+/* 卡脚贴底：同一行卡片高度一致时，分类/元信息标签对齐在卡片底部。 */
+.community-card.community-card-link .community-item-meta {
+    margin-top: auto;
 }
 
 .community-card.community-card-link:hover,
@@ -311,6 +318,7 @@ a.community-stat:focus-visible {
 }
 
 .community-item-body.is-clamp {
+    text-wrap: balance;
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
@@ -620,7 +628,7 @@ a.community-stat:focus-visible {
     }
 
     .community-chip {
-        min-height: 2.5rem;
+        min-height: 2.75rem;
     }
 
     .community-toolbar-end {

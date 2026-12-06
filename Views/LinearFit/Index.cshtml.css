@@ -484,6 +484,7 @@
     margin: .4rem 0 0;
     color: var(--fit-muted);
     font-size: .875rem;
+    text-wrap: balance;
 }
 
 .fit-actions {
@@ -812,7 +813,7 @@
     margin-bottom: 0;
 }
 
-.fit-sources a {
+.fit-sources ::deep a {
     color: var(--fit-green);
     text-underline-offset: .2em;
 }
@@ -867,7 +868,9 @@
     line-height: 1.5;
 }
 
-.fit-save-note a {
+/* 带 asp-* 的 <a> 渲染后不带 CSS 隔离的 scope 属性，要从带 scope 的父级用 ::deep 选中。 */
+.fit-save-note ::deep a,
+.fit-chart-note ::deep a {
     color: var(--fit-green);
     text-underline-offset: .2em;
 }

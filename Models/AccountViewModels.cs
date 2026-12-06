@@ -91,6 +91,7 @@ public sealed record RecordSummary(
     string Equation,
     double MeanSquaredError,
     double RSquared,
+    string Summary,
     DateTime CreatedAt);
 
 public sealed record PersonalSpaceViewModel(

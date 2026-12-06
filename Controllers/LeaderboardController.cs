@@ -10,8 +10,12 @@ namespace YiFangLab.Controllers;
 /// 学习排行：最近 30 天完成记录数 Top 20、单实验 Top 10、我的排名。
 /// 页面只显示昵称，不显示账号。
 /// </summary>
-public class LeaderboardController(AppDbContext db) : AccountPageBase(db)
+public class LeaderboardController : AccountPageBase
 {
+    public LeaderboardController(AppDbContext db) : base(db)
+    {
+    }
+
     private const int BoardDays = 30;
 
     [HttpGet]
@@ -32,7 +36,7 @@ public class LeaderboardController(AppDbContext db) : AccountPageBase(db)
             type = ExperimentType.LinearFit;
         }
 
-        var experiment = await db.Experiments
+        var experiment = await Db.Experiments
             .AsNoTracking()
             .Where(item => item.Type == type)
             .Select(item => new { item.Id, item.Title })
@@ -74,10 +78,10 @@ public class LeaderboardController(AppDbContext db) : AccountPageBase(db)
         int take,
         CancellationToken cancellationToken)
     {
-        var query = from record in db.ExperimentRecords.AsNoTracking()
-                    join user in db.Users.AsNoTracking()
+        var query = from record in Db.ExperimentRecords.AsNoTracking()
+                    join user in Db.Users.AsNoTracking()
                         on record.UserId equals user.Id
-                    join profile in db.UserProfiles.AsNoTracking()
+                    join profile in Db.UserProfiles.AsNoTracking()
                         on user.Id equals profile.UserId into profiles
                     from profile in profiles.DefaultIfEmpty()
                     where record.Status == RecordStatus.Completed && record.CreatedAt >= since
@@ -126,14 +130,14 @@ public class LeaderboardController(AppDbContext db) : AccountPageBase(db)
         DateTime since,
         CancellationToken cancellationToken)
     {
-        var experiments = await db.Experiments
+        var experiments = await Db.Experiments
             .AsNoTracking()
             .Where(item => item.Status == PublishStatus.Published)
             .OrderBy(item => item.SortOrder)
             .Select(item => new { item.Id, item.Title, item.Type })
             .ToListAsync(cancellationToken);
 
-        var counts = await db.ExperimentRecords
+        var counts = await Db.ExperimentRecords
             .AsNoTracking()
             .Where(item => item.Status == RecordStatus.Completed && item.CreatedAt >= since)
             .GroupBy(item => item.ExperimentId)

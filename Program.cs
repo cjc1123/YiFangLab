@@ -35,6 +35,13 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             context.Response.Redirect(context.RedirectUri);
             return Task.CompletedTask;
         };
+        // 已登录但角色不足时返回 403，而不是把用户送回登录页（登录页会让人误以为掉线）。
+        options.Events.OnRedirectToAccessDenied = context =>
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            context.Response.ContentType = "text/plain; charset=utf-8";
+            return context.Response.WriteAsync("当前账号没有访问该页面的权限。");
+        };
     });
 builder.Services.AddScoped<IPasswordHasher<AppUser>, PasswordHasher<AppUser>>();
 
@@ -75,6 +82,17 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// VERIFY 清单里的简写路由：/Notes、/Bookmarks 指向个人空间的笔记与收藏列表。
+app.MapControllerRoute(
+    name: "notes-alias",
+    pattern: "Notes",
+    defaults: new { controller = "PersonalSpace", action = "Notes" });
+
+app.MapControllerRoute(
+    name: "bookmarks-alias",
+    pattern: "Bookmarks",
+    defaults: new { controller = "PersonalSpace", action = "Bookmarks" });
 
 app.MapControllerRoute(
     name: "default",

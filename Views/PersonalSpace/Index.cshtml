@@ -91,8 +91,16 @@
                 {
                     <li>
                         <span class="account-record-title">@record.ExperimentTitle</span>
-                        <span class="account-record-equation">@record.Equation</span>
-                        <span class="account-record-metric">MSE @Format(record.MeanSquaredError) · R² @Format(record.RSquared)</span>
+                        @if (double.IsNaN(record.MeanSquaredError))
+                        {
+                            @* 决策树等实验没有线性公式与 MSE，用按结果字段生成的摘要，避免显示成 ŷ = 0.00x + 0.00。 *@
+                            <span class="account-record-metric">@record.Summary</span>
+                        }
+                        else
+                        {
+                            <span class="account-record-equation">@record.Equation</span>
+                            <span class="account-record-metric">MSE @Format(record.MeanSquaredError) · R² @Format(record.RSquared)</span>
+                        }
                         <time datetime="@record.CreatedAt.ToString("O")">@record.CreatedAt.ToLocalTime().ToString("MM-dd HH:mm")</time>
                     </li>
                 }

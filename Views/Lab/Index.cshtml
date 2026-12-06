@@ -2,18 +2,6 @@
 
 @{
     ViewData["Title"] = "实验工作台";
-
-    (string Title, string Description, string Image, string ImageAlt, string? Controller, string? Action)[] experiments =
-    [
-        ("线性回归", "调节斜率与截距，在散点图上拟合一条直线。",
-            "linear-regression-preview.png", "散点分布在一条向右上方倾斜的拟合线两侧。", "LinearFit", "Index"),
-        ("训练集与测试集", "用训练集拟合直线，再用测试集检验预测误差。",
-            "train-test-preview.png", "散点图上一条拟合直线穿过实心点，空心点散落在两侧。", "TrainTest", "Index"),
-        ("辛味药材小树", "拖动四气阈值，看一棵只分裂一次的树如何区分辛味药材。",
-            "single-feature-tree-preview.png", "一棵只按四气评分分裂一次的决策树示意图。", "DecisionTree", "Index"),
-        ("多一层会更好吗", "给树加一层，用剂量再分一次，看看准确率会不会更高。",
-            "two-feature-tree-preview.png", "一棵在非辛分支上按剂量再分裂一次的决策树示意图。", "TreeDepth", "Index")
-    ];
 }
 
 <div class="page-poster section-poster">
@@ -34,14 +22,14 @@
 </div>
 
 <div class="lab-grid">
-    @foreach (var experiment in experiments)
+    @foreach (var experiment in Model.Experiments)
     {
         <article class="lab-entry">
             <div class="lab-entry-copy">
                 <h2>@experiment.Title</h2>
                 <p>@experiment.Description</p>
             </div>
-            @if (experiment.Action is not null)
+            @if (experiment.IsAvailable)
             {
                 <a class="lab-entry-link" asp-controller="@experiment.Controller" asp-action="@experiment.Action" aria-label="进入实验：@experiment.Title">
                     <span>进入实验</span>

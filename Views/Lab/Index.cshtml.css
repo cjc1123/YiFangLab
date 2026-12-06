@@ -13,7 +13,8 @@
     color: #51645d;
 }
 
-.lab-toolbar a {
+/* 带 asp-* 的 <a> 渲染后不带 CSS 隔离的 scope 属性，要从带 scope 的父级用 ::deep 选中。 */
+.lab-toolbar ::deep a {
     color: #126046;
     text-underline-offset: .2em;
 }

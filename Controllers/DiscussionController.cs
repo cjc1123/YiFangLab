@@ -53,9 +53,10 @@ public class DiscussionController(AppDbContext db) : Controller
             .ToList();
 
         var latestRows = await CommentViewBuilder
-            .Project(db, db.ExperimentComments.AsNoTracking().Where(item => item.Status == ContentStatus.Visible))
-            .OrderByDescending(item => item.CreatedAt)
-            .ThenByDescending(item => item.Id)
+            .Project(
+                db,
+                db.ExperimentComments.AsNoTracking().Where(item => item.Status == ContentStatus.Visible),
+                CommentSortOrder.NewestFirst)
             .Take(6)
             .ToListAsync(cancellationToken);
 
@@ -121,9 +122,10 @@ public class DiscussionController(AppDbContext db) : Controller
     public async Task<IActionResult> Recent(CancellationToken cancellationToken)
     {
         var rows = await CommentViewBuilder
-            .Project(db, db.ExperimentComments.AsNoTracking().Where(item => item.Status == ContentStatus.Visible))
-            .OrderByDescending(item => item.CreatedAt)
-            .ThenByDescending(item => item.Id)
+            .Project(
+                db,
+                db.ExperimentComments.AsNoTracking().Where(item => item.Status == ContentStatus.Visible),
+                CommentSortOrder.NewestFirst)
             .Take(30)
             .ToListAsync(cancellationToken);
 
@@ -162,8 +164,6 @@ public class DiscussionController(AppDbContext db) : Controller
                 db.ExperimentComments
                     .AsNoTracking()
                     .Where(item => item.ExperimentId == id && item.Status == ContentStatus.Visible))
-            .OrderBy(item => item.CreatedAt)
-            .ThenBy(item => item.Id)
             .ToListAsync(cancellationToken);
 
         var thread = CommentViewBuilder.BuildThread(

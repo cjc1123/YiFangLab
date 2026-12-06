@@ -45,7 +45,8 @@
     margin-top: .5rem;
 }
 
-.dt-subnav a {
+/* 带 asp-* 的 <a> 渲染后不带 CSS 隔离的 scope 属性，要从带 scope 的父级用 ::deep 选中。 */
+.dt-subnav ::deep a {
     color: var(--dt-green);
     text-underline-offset: .2em;
 }
@@ -663,12 +664,12 @@
     font-size: .875rem;
 }
 
+/* 按钮紧跟引导语或检验结果，不用 auto 外边距推到卡片底部。 */
 .dt-actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: .5rem;
-    margin-top: auto;
-    padding-top: .9rem;
+    margin-top: .9rem;
 }
 
 .dt-actions .btn {
@@ -787,7 +788,7 @@
     font-size: .9rem;
 }
 
-.dt-save-status a {
+.dt-save-status ::deep a {
     margin-inline-start: .4rem;
     color: var(--dt-green);
     text-underline-offset: .2em;
@@ -825,11 +826,12 @@
     font-size: .9rem;
 }
 
+/* 树是本页最重要的图：双栏时放到卡片内宽的八成左右（40rem），检验结果出现后不随左栏变高。 */
 .dt-figure ::deep .dt-tree {
     display: block;
     width: 100%;
     height: auto;
-    max-width: 30rem;
+    max-width: 40rem;
     margin: .5rem auto;
 }
 
@@ -940,7 +942,7 @@
     color: var(--dt-muted);
 }
 
-.dt-sources a {
+.dt-sources ::deep a {
     color: var(--dt-green);
     text-underline-offset: .2em;
 }
@@ -1008,7 +1010,7 @@
     display: none;
 }
 
-.dt-table a {
+.dt-table ::deep a {
     color: var(--dt-green);
     text-underline-offset: .2em;
 }
@@ -1101,8 +1103,10 @@
         display: inline;
     }
 
+    /* 两栏各自贴合内容：检验后操作台会变高，小树卡不再被它撑出一大片空白。 */
     .dt-workspace {
         grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr);
+        align-items: start;
         grid-template-areas:
             "controls tree"
             "completion completion"

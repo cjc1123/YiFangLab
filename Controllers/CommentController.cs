@@ -34,20 +34,17 @@ public class CommentController(AppDbContext db) : Controller
             .Select(item => new CommentExperimentFilter(item.Id, item.Title))
             .ToListAsync(cancellationToken);
 
-        var query = CommentViewBuilder.Project(
-            db,
-            db.ExperimentComments
-                .AsNoTracking()
-                .Where(item => item.AuthorId == userId && item.Status == ContentStatus.Visible));
+        var commentsQuery = db.ExperimentComments
+            .AsNoTracking()
+            .Where(item => item.AuthorId == userId && item.Status == ContentStatus.Visible);
 
         if (experimentId is not null)
         {
-            query = query.Where(item => item.ExperimentId == experimentId.Value);
+            commentsQuery = commentsQuery.Where(item => item.ExperimentId == experimentId.Value);
         }
 
-        var rows = await query
-            .OrderByDescending(item => item.CreatedAt)
-            .ThenByDescending(item => item.Id)
+        var rows = await CommentViewBuilder
+            .Project(db, commentsQuery, CommentSortOrder.NewestFirst)
             .ToListAsync(cancellationToken);
 
         var comments = rows

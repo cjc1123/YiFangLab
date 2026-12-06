@@ -18,29 +18,46 @@ public sealed record CommentData(
     bool HasAvatar,
     string ExperimentTitle);
 
+/// <summary>讨论列表的排序方向。排序必须写在投影之前，投影成 CommentData 后无法再按记录属性翻译。</summary>
+public enum CommentSortOrder
+{
+    OldestFirst,
+    NewestFirst
+}
+
 /// <summary>
 /// Discussion 与 Comment 两个控制器共用的评论展示逻辑：
 /// 昵称取 UserProfiles.DisplayName，头像取 /Profile/Avatar/{userId}，没有头像回落到默认图。
 /// </summary>
 public static class CommentViewBuilder
 {
-    public static IQueryable<CommentData> Project(AppDbContext db, IQueryable<ExperimentComment> comments) =>
-        from comment in comments
-        join user in db.Users.AsNoTracking() on comment.AuthorId equals user.Id
-        join experiment in db.Experiments.AsNoTracking() on comment.ExperimentId equals experiment.Id
-        join profile in db.UserProfiles.AsNoTracking() on user.Id equals profile.UserId into profiles
-        from profile in profiles.DefaultIfEmpty()
-        select new CommentData(
-            comment.Id,
-            comment.ExperimentId,
-            comment.ParentId,
-            comment.AuthorId,
-            comment.Body,
-            comment.CreatedAt,
-            comment.EditedAt,
-            profile == null ? user.Account : profile.DisplayName,
-            profile != null && profile.AvatarUpdatedAt != null,
-            experiment.Title);
+    public static IQueryable<CommentData> Project(
+        AppDbContext db,
+        IQueryable<ExperimentComment> comments,
+        CommentSortOrder order = CommentSortOrder.OldestFirst)
+    {
+        // 先按底层记录排序，再投影；若在投影后再 OrderBy，EF Core 无法翻译 CommentData 的属性访问。
+        var ordered = order == CommentSortOrder.NewestFirst
+            ? comments.OrderByDescending(comment => comment.CreatedAt).ThenByDescending(comment => comment.Id)
+            : comments.OrderBy(comment => comment.CreatedAt).ThenBy(comment => comment.Id);
+
+        return from comment in ordered
+               join user in db.Users.AsNoTracking() on comment.AuthorId equals user.Id
+               join experiment in db.Experiments.AsNoTracking() on comment.ExperimentId equals experiment.Id
+               join profile in db.UserProfiles.AsNoTracking() on user.Id equals profile.UserId into profiles
+               from profile in profiles.DefaultIfEmpty()
+               select new CommentData(
+                   comment.Id,
+                   comment.ExperimentId,
+                   comment.ParentId,
+                   comment.AuthorId,
+                   comment.Body,
+                   comment.CreatedAt,
+                   comment.EditedAt,
+                   profile == null ? user.Account : profile.DisplayName,
+                   profile != null && profile.AvatarUpdatedAt != null,
+                   experiment.Title);
+    }
 
     public static string AvatarUrl(IUrlHelper url, int userId, bool hasAvatar) =>
         hasAvatar

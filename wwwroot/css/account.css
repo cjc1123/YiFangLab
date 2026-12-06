@@ -412,7 +412,21 @@ a.account-stat:hover {
 }
 
 @media (max-width: 575.98px) {
+    /* 三个统计数字并排成一行，避免单列堆叠占掉大半屏。 */
     .account-stats {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .5rem;
+    }
+
+    .account-stat {
+        padding: .7rem .6rem;
+    }
+
+    .account-stat-value {
+        font-size: 1.35rem;
+    }
+
+    .account-stat-label {
+        font-size: .8rem;
     }
 }

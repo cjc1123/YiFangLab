@@ -45,7 +45,8 @@
     margin-top: .5rem;
 }
 
-.fit-subnav a {
+/* 带 asp-* 的 <a> 渲染后不带 CSS 隔离的 scope 属性，要从带 scope 的父级用 ::deep 选中。 */
+.fit-subnav ::deep a {
     color: var(--fit-green);
     text-underline-offset: .2em;
 }
@@ -484,14 +485,15 @@
     margin: .4rem 0 0;
     color: var(--fit-muted);
     font-size: .875rem;
+    text-wrap: balance;
 }
 
+/* 按钮紧跟数据划分或拟合结果，不用 auto 外边距推到卡片底部（否则首屏里看不到「拟合训练集」）。 */
 .fit-actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: .5rem;
-    margin-top: auto;
-    padding-top: .9rem;
+    margin-top: .9rem;
 }
 
 .fit-actions .btn {
@@ -639,7 +641,7 @@
     margin-bottom: 0;
 }
 
-.fit-sources a {
+.fit-sources ::deep a {
     color: var(--fit-green);
     text-underline-offset: .2em;
 }
@@ -681,8 +683,10 @@
         display: inline;
     }
 
+    /* 两栏各自贴合内容：操作台比散点图矮得多，不再被撑到等高。 */
     .fit-workspace {
         grid-template-areas: "controls chart";
         grid-template-columns: minmax(15.5rem, 1fr) minmax(0, 2fr);
+        align-items: start;
     }
 }

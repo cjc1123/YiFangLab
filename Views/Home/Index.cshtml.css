@@ -13,12 +13,21 @@
     padding-block: 2rem;
 }
 
+.home-poster-copy .lead {
+    text-wrap: balance;
+}
+
 @media (max-width: 767.98px) {
     .home-poster-copy {
         grid-area: 2 / 1;
         align-self: start;
         width: auto;
-        padding: 1rem 0 1.5rem;
+        /* 主按钮到 44px 后多出的 10.5px 从说明行下、按钮下各让一半，海报高度与实验工作台保持一致（D-023）。 */
+        padding: 1rem 0 1.125rem;
+    }
+
+    .home-poster-copy .lead {
+        margin-bottom: .625rem;
     }
 }
 
@@ -44,7 +53,8 @@
     gap: 1rem;
 }
 
-.home-hub-card {
+/* 入口卡是带 asp-* 的 <a>，渲染后不带 CSS 隔离的 scope 属性，所以要从带 scope 的父级用 ::deep 选中。 */
+.home-hub-grid ::deep .home-hub-card {
     display: flex;
     flex-direction: column;
     gap: .35rem;
@@ -57,12 +67,18 @@
     transition: transform 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out;
 }
 
-.home-hub-card:hover,
-.home-hub-card:focus-visible {
+.home-hub-grid ::deep .home-hub-card:hover,
+.home-hub-grid ::deep .home-hub-card:focus-visible {
     border-color: #126046;
     box-shadow: 0 8px 20px rgba(18, 96, 70, .08);
     transform: translateY(-2px);
     text-decoration: none;
+}
+
+/* 键盘焦点沿用全站链接的蓝色焦点圈（UI-SPEC 第 6 节）。 */
+.home-hub-grid ::deep .home-hub-card:focus-visible {
+    outline: .1875rem solid #258cfb;
+    outline-offset: .125rem;
 }
 
 .home-hub-card-title {
@@ -86,7 +102,7 @@
     font-size: .95rem;
 }
 
-.home-hub-more a {
+.home-hub-more ::deep a {
     color: #126046;
     text-underline-offset: .2em;
 }

@@ -65,7 +65,18 @@
                 @foreach (var item in Model.RecentAudit)
                 {
                     <li>
-                        <span class="admin-list-title">@item.Action · @item.TargetSummary</span>
+                        <span class="admin-list-title">
+                            @if (item.Action.EndsWith("失败"))
+                            {
+                                @(item.Action[..^2])
+                                <span class="admin-badge is-danger">失败</span>
+                            }
+                            else
+                            {
+                                @item.Action
+                            }
+                            · @item.TargetSummary
+                        </span>
                         <span class="admin-list-meta">@item.ActorName</span>
                         <time datetime="@item.CreatedAt.ToString("O")">@item.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
                     </li>

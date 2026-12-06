@@ -12,7 +12,8 @@
     padding-block: .5rem 1.5rem;
 }
 
-.td-back {
+/* 带 asp-* 的 <a> 渲染后不带 CSS 隔离的 scope 属性，要从带 scope 的父级用 ::deep 选中（写法同实验三）。 */
+.td-heading ::deep .td-back {
     display: inline-block;
     margin-bottom: .75rem;
     color: var(--td-green);
@@ -36,6 +37,7 @@
 .td-heading > p {
     margin-bottom: 0;
     color: var(--td-muted);
+    text-wrap: balance;
 }
 
 .td-subnav {
@@ -45,7 +47,7 @@
     margin-top: .5rem;
 }
 
-.td-subnav a {
+.td-subnav ::deep a {
     color: var(--td-green);
     text-underline-offset: .2em;
 }
@@ -560,11 +562,11 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* 按钮紧跟剂量滑块的说明或结论提示，不用 auto 外边距推到卡片底部。 */
 .td-actions {
     display: grid;
     gap: .5rem;
-    margin-top: auto;
-    padding-top: .9rem;
+    margin-top: .9rem;
 }
 
 .td-actions .btn,
@@ -652,7 +654,8 @@
     font-size: .875rem;
 }
 
-.td-save-status a {
+/* 「去登录」由 tree-depth.js 动态创建，同样不带 scope 属性。 */
+.td-save-status ::deep a {
     color: var(--td-green);
     text-underline-offset: .2em;
 }
@@ -951,7 +954,7 @@
     margin-bottom: 0;
 }
 
-.td-sources a {
+.td-sources ::deep a {
     color: var(--td-green);
     text-underline-offset: .2em;
 }
@@ -1085,9 +1088,11 @@
         display: inline;
     }
 
+    /* 两栏各自贴合内容：加一层后右侧多出对比条，操作台不再被撑高、按钮留在内容后面。 */
     .td-workspace {
         grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr);
         grid-template-rows: auto 1fr auto auto;
+        align-items: start;
         grid-template-areas:
             "controls tree"
             "controls compare"
