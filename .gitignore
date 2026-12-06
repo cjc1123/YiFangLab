@@ -1,0 +1,14 @@
+# .NET 构建与测试产物
+[Bb]in/
+[Oo]bj/
+/artifacts/
+[Tt]est[Rr]esults/
+
+# Visual Studio 本地设置和缓存
+.vs/
+*.user
+*.suo
+
+# Windows 快捷方式
+*.lnk
+*.url

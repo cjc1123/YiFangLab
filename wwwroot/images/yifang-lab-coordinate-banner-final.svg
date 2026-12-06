@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="600" viewBox="0 0 1800 600">
+  <defs>
+    <linearGradient id="background" x2="100%" y2="0">
+      <stop stop-color="#eaf7fd"/>
+      <stop offset="1" stop-color="#ebf7fc"/>
+    </linearGradient>
+    <linearGradient id="grid-x" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="448" y2="0">
+      <stop stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".16" stop-color="#fff" stop-opacity=".70"/>
+      <stop offset=".43" stop-color="#fff" stop-opacity=".97"/>
+      <stop offset=".72" stop-color="#fff" stop-opacity=".82"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="grid-y" gradientUnits="userSpaceOnUse" x1="0" y1="-288" x2="0" y2="0">
+      <stop stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".17" stop-color="#fff" stop-opacity=".50"/>
+      <stop offset=".36" stop-color="#fff" stop-opacity=".93"/>
+      <stop offset=".75" stop-color="#fff" stop-opacity=".82"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="grid-horizontal-fade" maskUnits="userSpaceOnUse" x="-2" y="-290" width="452" height="292" style="mask-type:alpha">
+      <path fill="url(#grid-x)" d="M-2 -290H450V2H-2Z"/>
+    </mask>
+    <mask id="grid-vertical-fade" maskUnits="userSpaceOnUse" x="-2" y="-290" width="452" height="292" style="mask-type:alpha">
+      <path fill="url(#grid-y)" d="M-2 -290H450V2H-2Z"/>
+    </mask>
+    <linearGradient id="sector" gradientUnits="userSpaceOnUse" x1="0" y1="-256" x2="256" y2="0">
+      <stop stop-color="#b7dfd4" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#bee6d8" stop-opacity=".47"/>
+    </linearGradient>
+    <linearGradient id="lower-fade" gradientUnits="userSpaceOnUse" x1="0" y1="56" x2="0" y2="96">
+      <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+      <stop offset=".16" stop-color="#fff" stop-opacity=".94"/>
+      <stop offset=".4" stop-color="#fff" stop-opacity=".63"/>
+      <stop offset=".65" stop-color="#fff" stop-opacity=".24"/>
+      <stop offset=".86" stop-color="#fff" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="plot-fade" maskUnits="userSpaceOnUse" x="-300" y="-300" width="760" height="600" style="mask-type:alpha">
+      <rect x="-300" y="-300" width="760" height="600" fill="url(#lower-fade)"/>
+    </mask>
+  </defs>
+
+  <rect width="1800" height="600" fill="url(#background)"/>
+  <g transform="translate(1142 428) scale(1.4)">
+    <g mask="url(#plot-fade)">
+      <!-- The grid, axes and arcs all use this local origin. -->
+      <g mask="url(#grid-horizontal-fade)">
+        <path mask="url(#grid-vertical-fade)" d="M32 -288V0 M64 -288V0 M96 -288V0 M128 -288V0 M160 -288V0 M192 -288V0 M224 -288V0 M256 -288V0 M288 -288V0 M320 -288V0 M352 -288V0 M384 -288V0 M416 -288V0 M448 -288V0 M0 -288H448 M0 -256H448 M0 -224H448 M0 -192H448 M0 -160H448 M0 -128H448 M0 -96H448 M0 -64H448 M0 -32H448" fill="none" stroke="#93b8ce" stroke-opacity=".57" stroke-width="1.35"/>
+      </g>
+      <path fill="url(#sector)" d="M0 -256 A256 256 0 0 1 256 0 H192 A192 192 0 0 0 0 -192Z"/>
+
+      <g fill="none" stroke="#234f66" stroke-width="1.55">
+        <path d="M-160 0H400 M0 -280V280"/>
+        <path id="ticks" d="M-128 -8V8 M-64 -8V8 M64 -8V8 M128 -8V8 M192 -8V8 M256 -8V8 M320 -8V8 M384 -8V8 M-8 -256H8 M-8 -192H8 M-8 -128H8 M-8 -64H8 M-8 64H8 M-8 128H8 M-8 192H8 M-8 256H8"/>
+      </g>
+      <g fill="none">
+        <path d="M0 -128 A128 128 0 0 1 128 0" stroke="#164862" stroke-width="2.5"/>
+        <path d="M0 -192 A192 192 0 0 1 0 192" stroke="#7cb7d6" stroke-width="2.65"/>
+        <path d="M0 -256 A256 256 0 0 1 0 256" stroke="#0c657b" stroke-width="6.25"/>
+      </g>
+      <rect x="-8.5" y="-8.5" width="17" height="17" fill="#45b49a"/>
+    </g>
+  </g>
+</svg>

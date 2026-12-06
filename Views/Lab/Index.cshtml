@@ -1,0 +1,48 @@
+@{
+    ViewData["Title"] = "实验工作台";
+
+    (string Title, string Description, string Image, string ImageAlt, string? Action)[] experiments =
+    [
+        ("线性回归", "调节斜率与截距，在散点图上拟合一条直线。",
+            "linear-regression-preview.png", "散点分布在一条向右上方倾斜的拟合线两侧。", "LinearFit"),
+        ("训练集与测试集", "用训练集拟合直线，再用测试集检验预测误差。",
+            "train-test-preview.png", "", null),
+        ("单特征决策树", "根据字段缺失率设置分界点，区分可入库和需复核的记录。",
+            "single-feature-tree-preview.png", "", null),
+        ("双特征决策树", "加入格式异常率，比较一层和两层决策树的分类结果。",
+            "two-feature-tree-preview.png", "", null)
+    ];
+}
+
+<div class="lab-banner">
+    <img class="lab-banner-image" src="~/images/yifang-lab-coordinate-banner-final.svg" asp-append-version="true"
+         width="1800" height="600" alt="" />
+    <h1 class="lab-title">@ViewData["Title"]</h1>
+</div>
+
+<div class="lab-grid">
+    @foreach (var experiment in experiments)
+    {
+        <article class="lab-entry">
+            <div class="lab-entry-copy">
+                <h2>@experiment.Title</h2>
+                <p>@experiment.Description</p>
+            </div>
+            @if (experiment.Action is not null)
+            {
+                <a class="lab-entry-link" asp-controller="Lab" asp-action="@experiment.Action" aria-label="进入实验：@experiment.Title">
+                    <span>进入实验</span>
+                    <span class="lab-entry-arrow" aria-hidden="true"></span>
+                </a>
+            }
+            else
+            {
+                <div class="lab-entry-status">待开放</div>
+            }
+            <div class="lab-entry-art">
+                <img src="@Url.Content($"~/images/{experiment.Image}")" asp-append-version="true" width="900" height="640"
+                     alt="@experiment.ImageAlt" />
+            </div>
+        </article>
+    }
+</div>

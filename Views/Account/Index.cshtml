@@ -1,0 +1,10 @@
+@{
+    ViewData["Title"] = "个人空间";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<div class="list-group mt-4">
+    <a class="list-group-item list-group-item-action" asp-controller="Lab" asp-action="Records">实验记录</a>
+    <a class="list-group-item list-group-item-action" asp-controller="Account" asp-action="Profile">个人信息</a>
+</div>

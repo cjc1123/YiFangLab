@@ -1,0 +1,15 @@
+﻿@{
+    ViewData["Title"] = "首页";
+}
+
+<section class="home-poster">
+    <img class="home-poster-image" src="~/images/home-poster.png" alt="" width="1774" height="887" asp-append-version="true" />
+    <div class="home-poster-copy">
+        <h1>一方数智</h1>
+        <p class="lead">从药材和方剂资料认识数据，用虚构样本学习线性回归。</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary" asp-controller="Dataset" asp-action="Index">认识数据</a>
+            <a class="btn btn-outline-primary" asp-controller="Lab" asp-action="Index">进入实验工作台</a>
+        </div>
+    </div>
+</section>
