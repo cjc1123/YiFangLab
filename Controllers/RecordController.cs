@@ -10,7 +10,10 @@ using YiFangLab.Services;
 
 namespace YiFangLab.Controllers;
 
-/// <summary>我的实验记录：列表筛选、单条详情、删除自己的记录。</summary>
+/// <summary>
+/// 我的实验记录：按实验类型筛选全部记录、查看单条记录的参数/结果/点快照，
+/// 以及删除自己的记录；记录详情只对记录所有者开放。
+/// </summary>
 public class RecordController(AppDbContext db) : AccountPageBase(db)
 {
     private static readonly JsonSerializerOptions PrettyJsonOptions = new()

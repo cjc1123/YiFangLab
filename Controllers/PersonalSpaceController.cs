@@ -7,6 +7,10 @@ using YiFangLab.Services;
 
 namespace YiFangLab.Controllers
 {
+    /// <summary>
+    /// 个人空间：资料卡、记录/笔记/收藏三项统计和最近五条实验记录，
+    /// 以及记录、笔记、收藏三个独立列表页；数据全部按当前登录用户过滤。
+    /// </summary>
     public class PersonalSpaceController(AppDbContext db) : AccountPageBase(db)
     {
         [HttpGet]

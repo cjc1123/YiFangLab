@@ -10,6 +10,10 @@ using YiFangLab.Services;
 
 namespace YiFangLab.Controllers
 {
+    /// <summary>
+    /// 实验一「拟合一条直线」：读取 599 条药典剂量样本，页面拖斜率/截距完成手动拟合。
+    /// 保存时由服务端用全部样本重算 MSE 和 R²，写入 ExperimentRecords，并提供个人历史记录。
+    /// </summary>
     public class LinearFitController(
         AppDbContext db,
         LinearFitDatasetReader reader) : Controller

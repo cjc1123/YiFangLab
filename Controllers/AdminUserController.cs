@@ -9,7 +9,10 @@ using YiFangLab.Services;
 
 namespace YiFangLab.Controllers;
 
-/// <summary>用户管理：搜索、详情、停用/启用与角色调整。敏感操作写审计日志。</summary>
+/// <summary>
+/// 用户管理后台：按账号搜索用户、查看资料与记录/评论量，
+/// 停用或启用账号、切换学生/管理员角色；敏感操作写审计日志，且禁止操作当前管理员自己。
+/// </summary>
 [Authorize(Roles = "Admin")]
 public class AdminUserController(AppDbContext db) : Controller
 {

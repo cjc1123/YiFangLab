@@ -8,6 +8,10 @@ using YiFangLab.Services;
 
 namespace YiFangLab.Controllers
 {
+    /// <summary>
+    /// 数据下载：下载中心、带 UTF-8 BOM 的 CSV 和原始 JSON。
+    /// CSV 由服务端从数据文件生成，文件名保留原数据基名，Excel 打开中文不乱码。
+    /// </summary>
     public class DatasetDownloadController(
         AppDbContext db,
         LinearFitDatasetReader reader) : Controller

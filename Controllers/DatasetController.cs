@@ -7,6 +7,10 @@ using YiFangLab.Services;
 
 namespace YiFangLab.Controllers
 {
+    /// <summary>
+    /// 数据集前台：目录、详情和来源链。目录与来源从数据库读取，
+    /// 散点、统计摘要、字段字典和前 20 条样本从 Data/Labs 的 JSON 读取。
+    /// </summary>
     public class DatasetController(
         AppDbContext db,
         LinearFitDatasetReader reader) : Controller

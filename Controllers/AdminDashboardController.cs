@@ -6,7 +6,10 @@ using YiFangLab.Models;
 
 namespace YiFangLab.Controllers;
 
-/// <summary>管理后台首页：站点计数、最近审计与数据库检查。</summary>
+/// <summary>
+/// 管理后台首页：汇总用户、数据集、实验、记录、评论、笔记和反馈的计数，
+/// 提供数据库健康检查与最近审计入口，让管理员一屏看清站点状态。
+/// </summary>
 [Authorize(Roles = "Admin")]
 public class AdminDashboardController(AppDbContext db) : Controller
 {

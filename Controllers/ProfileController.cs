@@ -8,6 +8,10 @@ using YiFangLab.Services;
 
 namespace YiFangLab.Controllers
 {
+    /// <summary>
+    /// 资料与头像：编辑昵称、学院、专业、年级和简介，上传头像并输出头像文件。
+    /// 头像限制 1MB 的 JPEG/PNG/WebP，按文件头魔数校验后存 varbinary(max)；输出带 ETag 和缓存头。
+    /// </summary>
     public class ProfileController(AppDbContext db) : AccountPageBase(db)
     {
         [HttpGet]

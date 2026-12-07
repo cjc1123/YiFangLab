@@ -9,6 +9,10 @@ using YiFangLab.Models;
 
 namespace YiFangLab.Controllers
 {
+    /// <summary>
+    /// 账户入口：登录、注册和注销。使用自建 Cookie 认证与 PasswordHasher 校验密码，
+    /// 支持 returnUrl 回跳、重复账号提示和停用账号拦截；注册成功后自动登录。
+    /// </summary>
     public class AuthController(
         AppDbContext db,
         IPasswordHasher<AppUser> passwordHasher) : AccountPageBase(db)

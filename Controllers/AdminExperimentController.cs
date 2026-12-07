@@ -9,7 +9,10 @@ using YiFangLab.Services;
 
 namespace YiFangLab.Controllers;
 
-/// <summary>实验管理：列表、编辑标题与摘要、发布状态切换。状态变化写审计日志。</summary>
+/// <summary>
+/// 实验管理后台：查看四个实验的记录数和评论数，编辑标题、摘要与排序，
+/// 并在草稿/已发布之间切换；发布状态变化会写入审计日志。
+/// </summary>
 [Authorize(Roles = "Admin")]
 public class AdminExperimentController(AppDbContext db) : Controller
 {

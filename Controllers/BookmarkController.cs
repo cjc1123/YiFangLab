@@ -7,7 +7,10 @@ using YiFangLab.Services;
 
 namespace YiFangLab.Controllers;
 
-/// <summary>收藏：我的收藏列表、收藏切换、收藏状态查询与取消收藏。</summary>
+/// <summary>
+/// 实验收藏：个人收藏列表、Ajax 收藏切换、收藏状态查询和取消收藏。
+/// 收藏按钮由实验页的 ExperimentActions 组件调用，数据写入 ExperimentBookmarks。
+/// </summary>
 public class BookmarkController(AppDbContext db) : AccountPageBase(db)
 {
     [HttpGet]

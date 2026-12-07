@@ -8,7 +8,10 @@ using YiFangLab.Services;
 
 namespace YiFangLab.Controllers;
 
-/// <summary>学习笔记：公开列表、详情、新建、编辑、软删除。</summary>
+/// <summary>
+/// 学习笔记 CRUD：公开笔记列表、详情、新建、编辑和软删除。
+/// 公开笔记所有人可读，私有笔记只有作者和管理员可见；正文按纯文本换行展示。
+/// </summary>
 public class NoteController(AppDbContext db) : Controller
 {
     private int? CurrentUserId => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;

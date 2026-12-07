@@ -7,6 +7,10 @@ using YiFangLab.Services;
 
 namespace YiFangLab.Controllers
 {
+    /// <summary>
+    /// 实验工作台：四张实验入口卡、实验指南和登录用户的学习进度。
+    /// 实验数量与累计记录数从数据库读取，四张卡分别跳到四个实验控制器。
+    /// </summary>
     public class LabController(AppDbContext db) : AccountPageBase(db)
     {
         // 卡片文案按实验类型固定，发布状态从数据库读取，后台把实验改为 Draft 后这里随之显示「待开放」。

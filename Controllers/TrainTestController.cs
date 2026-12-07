@@ -10,6 +10,10 @@ using YiFangLab.Services;
 
 namespace YiFangLab.Controllers
 {
+    /// <summary>
+    /// 实验二「训练集与测试集」：按固定种子把 599 条记录划分为 479 条训练、120 条测试，
+    /// 先用训练集拟合直线，再用测试集检验，并支持导出划分 CSV 和历史记录。
+    /// </summary>
     public class TrainTestController(
         AppDbContext db,
         LinearFitDatasetReader reader) : Controller

@@ -6,6 +6,10 @@ using YiFangLab.Models;
 
 namespace YiFangLab.Controllers
 {
+    /// <summary>
+    /// 首页与站点信息：首页宣传与统计、站点统计页、关于页和统一错误页。
+    /// 统计数字来自数据库中的数据集、实验和实验记录计数。
+    /// </summary>
     public class HomeController(AppDbContext db) : Controller
     {
         [HttpGet]
