@@ -525,11 +525,88 @@ async function verifyAvatarUpload(page) {
   }
 }
 
+// A7：上传通过后，数据集的记录数要按数据文件里的样本条数回填，不能停在登记时的 0，
+// 也不能拿上传 CSV 的行数顶替（详情页自己会读文件算统计，两个数不一致会互相打架）。
+const a7DatasetName = 'a7-temp-dataset';
+let importsBefore = null;
+
+function uploadCsv(page, url, fields, text, fileName) {
+  return page.js('(async () => {' +
+    ' const tokenEl = document.querySelector(\'input[name="__RequestVerificationToken"]\');' +
+    ' if (!tokenEl) return { error: "页面里没有防伪令牌" };' +
+    ' const form = new FormData();' +
+    ' const fields = ' + JSON.stringify(fields) + ';' +
+    ' for (const key of Object.keys(fields)) form.append(key, fields[key]);' +
+    ' form.append("Upload.File", new Blob([' + JSON.stringify(text) + '], { type: "text/csv" }), ' + JSON.stringify(fileName) + ');' +
+    ' const response = await fetch(' + JSON.stringify(url) + ', {' +
+    '   method: "POST",' +
+    '   headers: { "X-Requested-With": "XMLHttpRequest", "RequestVerificationToken": tokenEl.value },' +
+    '   body: form,' +
+    '   credentials: "same-origin"' +
+    ' });' +
+    ' const html = await response.text();' +
+    ' const doc = new DOMParser().parseFromString(html, "text/html");' +
+    ' return { status: response.status, url: response.url, plain: doc.body ? doc.body.textContent : "" };' +
+    '})()');
+}
+
+async function verifyUploadRecordCount(page) {
+  const version = 'A7-' + Date.now().toString().slice(-6);
+  const importsDir = path.join(__dirname, '..', 'App_Data', 'imports');
+  importsBefore = fs.existsSync(importsDir) ? new Set(fs.readdirSync(importsDir)) : new Set();
+
+  await page.go('/AdminDataset/Create');
+  const created = await post(page, '/AdminDataset/Create', {
+    Name: a7DatasetName,
+    Version: version,
+    FilePath: 'Data/Labs/linear-fit-pharmacopoeia-2020.json',
+    Category: 'Teaching',
+    Status: 'Draft'
+  }, ['Name']);
+  record('A7 登记数据集成功', created.status === 200 && /\/AdminDataset$/.test(created.url || ''),
+    'status=' + created.status + ' url=' + created.url);
+
+  const datasetId = parseInt(String(execFileSync(sqlcmd,
+    ['-S', sqlServer, '-d', sqlDatabase, '-E', '-W', '-h', '-1', '-Q',
+     "SELECT Id FROM Datasets WHERE Name = N'" + a7DatasetName + "' AND Version = N'" + version + "'"],
+    { encoding: 'utf8' })).trim(), 10);
+  if (!Number.isFinite(datasetId)) throw new Error('没查到 A7 临时数据集编号');
+
+  const afterCreate = parseInt(String(execFileSync(sqlcmd,
+    ['-S', sqlServer, '-d', sqlDatabase, '-E', '-W', '-h', '-1', '-Q',
+     'SELECT RecordCount FROM Datasets WHERE Id = ' + datasetId],
+    { encoding: 'utf8' })).trim(), 10);
+  record('A7 登记时记录数已按数据文件回填', afterCreate === 599, 'RecordCount=' + afterCreate);
+
+  await page.go('/AdminDataset');
+  const uploaded = await uploadCsv(page, '/AdminDataset/Upload',
+    { 'Upload.DatasetId': String(datasetId) },
+    '药材,剂量下限,剂量上限\n甘草,3,9\n人参,3,9\n', 'a7.csv');
+  record('A7 上传通过并给出识别行数',
+    uploaded.status === 200 && /\/AdminDataset\/Batches/.test(uploaded.url || '') &&
+    (uploaded.plain || '').includes('共识别 2 行数据'),
+    'status=' + uploaded.status + ' url=' + uploaded.url);
+
+  const rowCount = parseInt(String(execFileSync(sqlcmd,
+    ['-S', sqlServer, '-d', sqlDatabase, '-E', '-W', '-h', '-1', '-Q',
+     'SELECT TOP 1 [RowCount] FROM ImportBatches WHERE DatasetId = ' + datasetId + ' ORDER BY Id DESC'],
+    { encoding: 'utf8' })).trim(), 10);
+  record('A7 导入批次记下的是 CSV 行数', rowCount === 2, 'RowCount=' + rowCount);
+
+  const afterUpload = parseInt(String(execFileSync(sqlcmd,
+    ['-S', sqlServer, '-d', sqlDatabase, '-E', '-W', '-h', '-1', '-Q',
+     'SELECT RecordCount FROM Datasets WHERE Id = ' + datasetId],
+    { encoding: 'utf8' })).trim(), 10);
+  record('A7 上传后记录数仍是数据文件的样本数', afterUpload === 599, 'RecordCount=' + afterUpload);
+}
+
 function cleanupTestData() {
   const statements = [
     "DELETE FROM FeedbackEntries WHERE Body LIKE N'%回归脚本提交%'",
     "DELETE FROM Datasets WHERE Name = N'A4回归临时数据集'",
     "DELETE FROM Datasets WHERE Name = N'" + outOfBoundsName + "'",
+    "DELETE FROM ImportBatches WHERE DatasetId IN (SELECT Id FROM Datasets WHERE Name = N'" + a7DatasetName + "')",
+    "DELETE FROM Datasets WHERE Name = N'" + a7DatasetName + "'",
     "DELETE FROM Datasets WHERE FilePath = N'Data/Labs/zz-a9-formula-temp.json'",
     "DELETE FROM ExperimentNotes WHERE Title = N'=1+1'",
     `DELETE FROM ExperimentRecords WHERE CreatedAt >= '${runStartedAt}'`,
@@ -544,6 +621,17 @@ function cleanupTestData() {
     );
   }
   runSql(statements.join('; '));
+
+  // 上传时落盘的 CSV 不真删，移进 .trash/。
+  const importsDir = path.join(__dirname, '..', 'App_Data', 'imports');
+  if (importsBefore && fs.existsSync(importsDir)) {
+    const trash = path.join(__dirname, '..', '.trash');
+    fs.mkdirSync(trash, { recursive: true });
+    for (const name of fs.readdirSync(importsDir)) {
+      if (importsBefore.has(name)) continue;
+      fs.renameSync(path.join(importsDir, name), path.join(trash, name));
+    }
+  }
 
   // 临时数据文件不真删，移进 .trash/。
   const tempAbsolute = path.join(__dirname, '..', 'Data', 'Labs', 'zz-a9-formula-temp.json');
@@ -594,6 +682,7 @@ async function main() {
     await verifyDatasetPath(page);
     await verifyCsvAdmin(page);
     await verifyDataUnavailable(page);
+    await verifyUploadRecordCount(page);
   } finally {
     await page.close();
   }

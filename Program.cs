@@ -14,6 +14,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddSingleton<LinearFitDatasetReader>();
 builder.Services.AddSingleton<PungencyDatasetReader>();
+builder.Services.AddSingleton<DatasetRecordCounter>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>

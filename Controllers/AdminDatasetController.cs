@@ -17,7 +17,8 @@ namespace YiFangLab.Controllers;
 [Authorize(Roles = "Admin")]
 public class AdminDatasetController(
     AppDbContext db,
-    IWebHostEnvironment environment) : Controller
+    IWebHostEnvironment environment,
+    DatasetRecordCounter recordCounter) : Controller
 {
     /// <summary>上传上限 2 MB。前端 accept 只是提示，服务端仍按长度把关。</summary>
     private const long MaxUploadBytes = 2 * 1024 * 1024;
@@ -116,7 +117,8 @@ public class AdminDatasetController(
                 ? null
                 : input.FieldDescription.Trim(),
             Status = input.Status,
-            RecordCount = 0,
+            // 记录数按数据文件里的样本条数算；文件读不出来时先记 0，等上传通过后再回填。
+            RecordCount = recordCounter.TryCount(filePath) ?? 0,
             CreatedById = CurrentActorId,
             CreatedAt = DateTime.UtcNow
         };
@@ -310,6 +312,16 @@ public class AdminDatasetController(
 
         if (passed)
         {
+            // 上传只做校验与留档，不改数据文件；这里把记录数回填成数据文件里的样本条数，
+            // 免得前台一直显示登记时留下的 0。
+            var tracked = await db.Datasets
+                .FirstOrDefaultAsync(item => item.Id == dataset.Id, cancellationToken);
+            if (tracked is not null && recordCounter.TryCount(tracked.FilePath) is int recordCount)
+            {
+                tracked.RecordCount = recordCount;
+                await db.SaveChangesAsync(cancellationToken);
+            }
+
             await AuditLogService.WriteAsync(
                 db,
                 actorId,
