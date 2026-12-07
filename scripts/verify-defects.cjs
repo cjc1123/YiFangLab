@@ -1,7 +1,7 @@
 // 缺陷回归：绕开前端校验，直接向服务端发 POST / GET，验证修完之后的行为。
 // 用法：node scripts/verify-defects.cjs [origin] [edge 路径]
 // 环境变量：
-//   BAD_DATASET_ID  库里预置的越界路径数据集编号（验证 A4 读取侧守卫）
+//   （A4 读取侧守卫用到的越界路径数据集由脚本自己建、自己删，不需要预置）
 //   SQLCMD          sqlcmd 可执行文件路径（缺省用 PATH 里的 sqlcmd）
 //   SQL_SERVER      缺省 (localdb)\\MSSQLLocalDB
 //   SQL_DATABASE    缺省 YiFangLab
@@ -14,7 +14,7 @@ const { launch, login, wait } = require('./lib/cdp.cjs');
 
 const origin = process.argv[2] || 'http://localhost:5025';
 const executable = process.argv[3] || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const badDatasetId = process.env.BAD_DATASET_ID || '';
+const outOfBoundsName = 'a4-out-of-bounds-temp';
 const sqlcmd = process.env.SQLCMD || 'sqlcmd';
 const sqlServer = process.env.SQL_SERVER || '(localdb)\\MSSQLLocalDB';
 const sqlDatabase = process.env.SQL_DATABASE || 'YiFangLab';
@@ -149,6 +149,20 @@ async function verifyFeedback(page) {
     'status=' + valid.status + ' url=' + valid.url);
 }
 
+// A4 读取侧守卫需要一条「已发布、但 FilePath 指向站点外」的数据集。
+// 脚本自己建，清理时自己删，这样检查不会因为夹具不在而空转。
+function ensureOutOfBoundsDataset() {
+  const version = 'A4-oob-' + Date.now().toString().slice(-6);
+  runSql("INSERT INTO Datasets (Name, Version, FilePath, Category, Status, RecordCount, CreatedAt)" +
+    " VALUES (N'" + outOfBoundsName + "', N'" + version + "', N'C:\\Windows\\win.ini', N'Teaching', N'Published', 0, SYSUTCDATETIME())");
+  const id = parseInt(String(execFileSync(sqlcmd,
+    ['-S', sqlServer, '-d', sqlDatabase, '-E', '-W', '-h', '-1', '-Q',
+     "SELECT Id FROM Datasets WHERE Name = N'" + outOfBoundsName + "' AND Version = N'" + version + "'"],
+    { encoding: 'utf8' })).trim(), 10);
+  if (!Number.isFinite(id)) throw new Error('越界路径数据集没建成功');
+  return id;
+}
+
 async function verifyDatasetPath(page) {
   await page.go('/AdminDataset/Create');
 
@@ -183,6 +197,7 @@ async function verifyDatasetPath(page) {
     'status=' + accepted.status + ' url=' + accepted.url);
 
   // 读取侧守卫：库里预置一条越界路径的已发布数据集，下载接口必须 404 且不回传字节。
+  const badDatasetId = ensureOutOfBoundsDataset();
   if (badDatasetId) {
     // 404 的响应体现在是中文状态码页（A13），关键是绝不回传目标文件的内容。
     const json = await get(page, '/DatasetDownload/Json/' + badDatasetId);
@@ -360,10 +375,68 @@ async function verifyLinearFitSave(page) {
     'status=' + result.status + ' 返回=' + JSON.stringify(payload));
 }
 
+// A10：实验页的数据文件缺失时统一给 503 友好页（页面）或 503 JSON（接口），不能 500。
+// 做法：把数据文件临时改名，跑完检查再改回来，并确认恢复后指标不变。
+async function verifyDataUnavailable(page) {
+  const datasetFile = path.join(__dirname, '..', 'Data', 'Labs', 'linear-fit-pharmacopoeia-2020.json');
+  const backup = datasetFile + '.a10bak';
+
+  await page.go('/Feedback');
+  fs.renameSync(datasetFile, backup);
+  try {
+    await wait(1500);
+
+    const index = await get(page, '/LinearFit');
+    record('A10 实验一数据缺失返回 503 友好页',
+      index.status === 503 && index.title.includes('实验数据暂时不可用'),
+      'status=' + index.status + ' title=' + index.title);
+
+    const trainTest = await get(page, '/TrainTest');
+    record('A10 实验二数据缺失返回 503 友好页',
+      trainTest.status === 503 && trainTest.title.includes('实验数据暂时不可用'),
+      'status=' + trainTest.status + ' title=' + trainTest.title);
+
+    const exportCsv = await get(page, '/TrainTest/Export');
+    record('A10 实验二导出数据缺失返回 503 友好页',
+      exportCsv.status === 503 && exportCsv.title.includes('实验数据暂时不可用'),
+      'status=' + exportCsv.status + ' title=' + exportCsv.title);
+
+    const save = await page.js('(async () => {' +
+      ' const tokenEl = document.querySelector(\'input[name="__RequestVerificationToken"]\');' +
+      ' if (!tokenEl) return { error: "页面里没有防伪令牌" };' +
+      ' const response = await fetch("/LinearFit/SaveRecord", {' +
+      '   method: "POST",' +
+      '   headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "RequestVerificationToken": tokenEl.value },' +
+      '   body: JSON.stringify({ slope: 1.5, intercept: 0.5, durationSeconds: 12 }),' +
+      '   credentials: "same-origin"' +
+      ' });' +
+      ' return { status: response.status, text: await response.text() };' +
+      '})()');
+    let payload = null;
+    try { payload = JSON.parse(save.text); } catch { payload = null; }
+    record('A10 实验一保存接口数据缺失返回 503 JSON',
+      save.status === 503 && payload && payload.ok === false,
+      'status=' + save.status + ' 返回=' + JSON.stringify(payload));
+  } finally {
+    fs.renameSync(backup, datasetFile);
+  }
+
+  // 文件读回来后指标必须一字不差：479 训练、120 测试。
+  await wait(6000);
+  const restored = await get(page, '/TrainTest');
+  record('A10 数据恢复后实验二正常且划分不变',
+    restored.status === 200 && restored.text.includes('479') && restored.text.includes('120'),
+    'status=' + restored.status + ' length=' + restored.length);
+
+  const fit = await get(page, '/LinearFit');
+  record('A10 数据恢复后实验一正常', fit.status === 200, 'status=' + fit.status);
+}
+
 function cleanupTestData() {
   const statements = [
     "DELETE FROM FeedbackEntries WHERE Body LIKE N'%回归脚本提交%'",
     "DELETE FROM Datasets WHERE Name = N'A4回归临时数据集'",
+    "DELETE FROM Datasets WHERE Name = N'" + outOfBoundsName + "'",
     "DELETE FROM Datasets WHERE FilePath = N'Data/Labs/zz-a9-formula-temp.json'",
     "DELETE FROM ExperimentNotes WHERE Title = N'=1+1'",
     `DELETE FROM ExperimentRecords WHERE CreatedAt >= '${runStartedAt}'`,
@@ -424,6 +497,7 @@ async function main() {
     await login(page, 'admin', 'Admin1234');
     await verifyDatasetPath(page);
     await verifyCsvAdmin(page);
+    await verifyDataUnavailable(page);
   } finally {
     await page.close();
   }

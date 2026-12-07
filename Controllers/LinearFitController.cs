@@ -21,7 +21,14 @@ namespace YiFangLab.Controllers
         [HttpGet]
         public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
-            return View(await reader.ReadAsync(cancellationToken));
+            var dataset = await TryReadAsync(cancellationToken);
+            if (dataset is null)
+            {
+                Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                return View("Unavailable");
+            }
+
+            return View(dataset);
         }
 
         [HttpGet]
@@ -57,7 +64,14 @@ namespace YiFangLab.Controllers
                 return BadRequest(new { ok = false, message = "拟合参数无效" });
             }
 
-            var dataset = await reader.ReadAsync(cancellationToken);
+            var dataset = await TryReadAsync(cancellationToken);
+            if (dataset is null)
+            {
+                return StatusCode(
+                    StatusCodes.Status503ServiceUnavailable,
+                    new { ok = false, message = "实验数据暂时不可用，请稍后再试。" });
+            }
+
             var meanY = dataset.Samples.Average(sample => sample.Upper);
             var varianceY = dataset.Samples.Average(sample => (sample.Upper - meanY) * (sample.Upper - meanY));
 
@@ -98,6 +112,20 @@ namespace YiFangLab.Controllers
             await db.SaveChangesAsync(cancellationToken);
 
             return Json(new { ok = true, recordId = record.Id });
+        }
+
+        /// <summary>数据文件缺失或内容损坏时返回 null，由调用方决定给友好页还是 503 JSON。</summary>
+        private async Task<LinearFitDataset?> TryReadAsync(CancellationToken cancellationToken)
+        {
+            try
+            {
+                return await reader.ReadAsync(cancellationToken);
+            }
+            catch (Exception exception)
+                when (exception is FileNotFoundException or InvalidDataException or JsonException)
+            {
+                return null;
+            }
         }
 
         private int CurrentUserId => int.Parse(

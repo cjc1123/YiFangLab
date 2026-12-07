@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security.Claims;
 using System.Text;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -21,7 +22,14 @@ namespace YiFangLab.Controllers
         [HttpGet]
         public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
-            return View(TrainTestSplit.FromDataset(await reader.ReadAsync(cancellationToken)));
+            var dataset = await TryReadAsync(cancellationToken);
+            if (dataset is null)
+            {
+                Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                return View("Unavailable");
+            }
+
+            return View(TrainTestSplit.FromDataset(dataset));
         }
 
         [HttpGet]
@@ -48,7 +56,14 @@ namespace YiFangLab.Controllers
         [HttpGet]
         public async Task<IActionResult> Export(CancellationToken cancellationToken)
         {
-            var split = TrainTestSplit.FromDataset(await reader.ReadAsync(cancellationToken));
+            var dataset = await TryReadAsync(cancellationToken);
+            if (dataset is null)
+            {
+                Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                return View("Unavailable");
+            }
+
+            var split = TrainTestSplit.FromDataset(dataset);
             var builder = new StringBuilder("药典条目,划分,剂量下限(g),剂量上限(g)\r\n");
             AppendRows(builder, split.Train, "训练");
             AppendRows(builder, split.Test, "测试");
@@ -58,6 +73,20 @@ namespace YiFangLab.Controllers
                 .ToArray();
 
             return File(payload, "text/csv; charset=utf-8", "linear-fit-train-test.csv");
+        }
+
+        /// <summary>数据文件缺失或内容损坏时返回 null，由调用方决定给友好页还是 503 JSON。</summary>
+        private async Task<LinearFitDataset?> TryReadAsync(CancellationToken cancellationToken)
+        {
+            try
+            {
+                return await reader.ReadAsync(cancellationToken);
+            }
+            catch (Exception exception)
+                when (exception is FileNotFoundException or InvalidDataException or JsonException)
+            {
+                return null;
+            }
         }
 
         private int CurrentUserId => int.Parse(
