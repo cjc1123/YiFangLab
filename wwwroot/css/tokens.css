@@ -1,0 +1,12 @@
+/* 全站色板：唯一根定义。
+   account / community / admin / dataset 四个页面族原先各自复制了一份同样的七个颜色，
+   现在统一从这里取；改品牌色只需要改这一个文件。 */
+:root {
+    --ui-ink: #18312c;
+    --ui-muted: #51645d;
+    --ui-border: #dce7e1;
+    --ui-green: #126046;
+    --ui-green-dark: #0c4935;
+    --ui-soft: #edf7f3;
+    --ui-danger: #a12d2d;
+}

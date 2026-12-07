@@ -1,11 +1,5 @@
 .account-page {
-    --account-ink: #18312c;
-    --account-muted: #51645d;
-    --account-border: #dce7e1;
-    --account-green: #126046;
-    --account-green-dark: #0c4935;
-    --account-soft: #edf7f3;
-    color: var(--account-ink);
+    color: var(--ui-ink);
 }
 
 .account-narrow {
@@ -25,7 +19,7 @@
 
 .account-card {
     padding: clamp(1.1rem, 2.5vw, 1.75rem);
-    border: 1px solid var(--account-border);
+    border: 1px solid var(--ui-border);
     border-radius: .8125rem;
     background-color: #fff;
 }
@@ -39,7 +33,7 @@
 
 .account-lead {
     margin-bottom: 1.25rem;
-    color: var(--account-muted);
+    color: var(--ui-muted);
     line-height: 1.6;
 }
 
@@ -49,7 +43,7 @@
 
 .account-heading p {
     margin: 0;
-    color: var(--account-muted);
+    color: var(--ui-muted);
 }
 
 .account-form {
@@ -69,7 +63,7 @@
 
 .account-field .form-control {
     min-height: 44px;
-    border-color: var(--account-border);
+    border-color: var(--ui-border);
 }
 
 .account-field textarea.form-control {
@@ -96,7 +90,7 @@
     display: flex;
     align-items: center;
     gap: .45rem;
-    color: var(--account-muted);
+    color: var(--ui-muted);
 }
 
 .account-primary,
@@ -107,25 +101,25 @@
 
 .account-primary {
     --bs-btn-color: #fff;
-    --bs-btn-bg: var(--account-green);
-    --bs-btn-border-color: var(--account-green);
+    --bs-btn-bg: var(--ui-green);
+    --bs-btn-border-color: var(--ui-green);
     --bs-btn-hover-color: #fff;
-    --bs-btn-hover-bg: var(--account-green-dark);
-    --bs-btn-hover-border-color: var(--account-green-dark);
+    --bs-btn-hover-bg: var(--ui-green-dark);
+    --bs-btn-hover-border-color: var(--ui-green-dark);
     --bs-btn-active-color: #fff;
-    --bs-btn-active-bg: var(--account-green-dark);
-    --bs-btn-active-border-color: var(--account-green-dark);
+    --bs-btn-active-bg: var(--ui-green-dark);
+    --bs-btn-active-border-color: var(--ui-green-dark);
 }
 
 .account-secondary {
-    --bs-btn-color: var(--account-green);
-    --bs-btn-border-color: var(--account-border);
-    --bs-btn-hover-color: var(--account-green);
-    --bs-btn-hover-bg: var(--account-soft);
-    --bs-btn-hover-border-color: var(--account-border);
-    --bs-btn-active-color: var(--account-green);
-    --bs-btn-active-bg: var(--account-soft);
-    --bs-btn-active-border-color: var(--account-border);
+    --bs-btn-color: var(--ui-green);
+    --bs-btn-border-color: var(--ui-border);
+    --bs-btn-hover-color: var(--ui-green);
+    --bs-btn-hover-bg: var(--ui-soft);
+    --bs-btn-hover-border-color: var(--ui-border);
+    --bs-btn-active-color: var(--ui-green);
+    --bs-btn-active-bg: var(--ui-soft);
+    --bs-btn-active-border-color: var(--ui-border);
 }
 
 .account-primary:focus-visible,
@@ -136,13 +130,13 @@
 
 .account-switch {
     margin: 1rem 0 0;
-    color: var(--account-muted);
+    color: var(--ui-muted);
     text-align: center;
 }
 
 .account-switch a,
 .account-back {
-    color: var(--account-green);
+    color: var(--ui-green);
     text-underline-offset: .2em;
 }
 
@@ -156,8 +150,8 @@
     padding: .65rem .9rem;
     border: 1px solid #d4e8df;
     border-radius: .5rem;
-    background-color: var(--account-soft);
-    color: var(--account-green);
+    background-color: var(--ui-soft);
+    color: var(--ui-green);
     font-weight: 650;
 }
 
@@ -177,7 +171,7 @@
     height: 5.5rem;
     overflow: hidden;
     border-radius: 50%;
-    background-color: var(--account-soft);
+    background-color: var(--ui-soft);
 }
 
 .account-avatar img {
@@ -199,7 +193,7 @@
 
 .account-meta {
     margin-bottom: .45rem;
-    color: var(--account-muted);
+    color: var(--ui-muted);
 }
 
 .account-bio {
@@ -219,7 +213,7 @@
     display: grid;
     gap: .15rem;
     padding: 1rem 1.15rem;
-    border: 1px solid var(--account-border);
+    border: 1px solid var(--ui-border);
     border-radius: .8125rem;
     background-color: #fff;
     color: inherit;
@@ -227,7 +221,7 @@
 }
 
 a.account-stat:hover {
-    background-color: var(--account-soft);
+    background-color: var(--ui-soft);
     color: inherit;
 }
 
@@ -239,7 +233,7 @@ a.account-stat:hover {
 }
 
 .account-stat-label {
-    color: var(--account-muted);
+    color: var(--ui-muted);
     font-size: .9rem;
 }
 
@@ -262,12 +256,12 @@ a.account-stat:hover {
 }
 
 .account-panel-head a {
-    color: var(--account-green);
+    color: var(--ui-green);
     text-underline-offset: .2em;
 }
 
 .account-panel-count {
-    color: var(--account-muted);
+    color: var(--ui-muted);
     font-weight: 650;
     font-variant-numeric: tabular-nums;
 }
@@ -286,7 +280,7 @@ a.account-stat:hover {
     align-items: baseline;
     gap: .35rem 1rem;
     padding-bottom: .6rem;
-    border-bottom: 1px solid var(--account-border);
+    border-bottom: 1px solid var(--ui-border);
 }
 
 .account-record-list li:last-child {
@@ -303,19 +297,19 @@ a.account-stat:hover {
 }
 
 .account-record-metric {
-    color: var(--account-muted);
+    color: var(--ui-muted);
     font-size: .9rem;
 }
 
 .account-record-list time {
     margin-inline-start: auto;
-    color: var(--account-muted);
+    color: var(--ui-muted);
     font-size: .875rem;
 }
 
 .account-empty {
     margin: 0;
-    color: var(--account-muted);
+    color: var(--ui-muted);
     line-height: 1.65;
 }
 
@@ -336,7 +330,7 @@ a.account-stat:hover {
     align-items: center;
     gap: 1rem;
     padding-bottom: 1rem;
-    border-bottom: 1px solid var(--account-border);
+    border-bottom: 1px solid var(--ui-border);
 }
 
 .account-avatar-copy {
@@ -347,14 +341,14 @@ a.account-stat:hover {
 
 .account-hint {
     margin: 0;
-    color: var(--account-muted);
+    color: var(--ui-muted);
     font-size: .875rem;
 }
 
 .account-status {
     min-height: 1.2em;
     margin: 0;
-    color: var(--account-green);
+    color: var(--ui-green);
     font-size: .875rem;
 }
 
@@ -385,12 +379,12 @@ a.account-stat:hover {
 .account-table th,
 .account-table td {
     padding: .6rem .75rem;
-    border-bottom: 1px solid var(--account-border);
+    border-bottom: 1px solid var(--ui-border);
     white-space: nowrap;
 }
 
 .account-table thead {
-    background-color: var(--account-soft);
+    background-color: var(--ui-soft);
 }
 
 .account-table tbody tr:last-child > * {

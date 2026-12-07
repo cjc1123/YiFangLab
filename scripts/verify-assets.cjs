@@ -76,7 +76,40 @@ async function main() {
         JSON.stringify(state));
     }
 
-    // 4. 全程不应有 4xx/5xx 或脚本报错。
+    // 4. 色板唯一根定义：tokens.css 必须在每个页面加载，七个变量都要解析成预期色值。
+    const palette = {
+      '--ui-ink': '#18312c',
+      '--ui-muted': '#51645d',
+      '--ui-border': '#dce7e1',
+      '--ui-green': '#126046',
+      '--ui-green-dark': '#0c4935',
+      '--ui-soft': '#edf7f3',
+      '--ui-danger': '#a12d2d'
+    };
+    const expected = JSON.stringify(palette);
+    async function checkPalette(pathname) {
+      await page.go(pathname);
+      const state = await page.js(`(() => {
+        const style = getComputedStyle(document.documentElement);
+        const names = Object.keys(${expected});
+        return {
+          tokens: performance.getEntriesByType('resource').some(entry => entry.name.includes('tokens.css')),
+          values: Object.fromEntries(names.map(name => [name, style.getPropertyValue(name).trim().toLowerCase()]))
+        };
+      })()`);
+      const wrong = Object.entries(palette).filter(([name, value]) => state.values[name] !== value);
+      check(pathname + ' 色板解析正确', state.tokens === true && wrong.length === 0,
+        'tokens.css=' + state.tokens + (wrong.length ? ' 不符：' + JSON.stringify(wrong) : ''));
+    }
+    for (const pathname of ['/', '/Dataset', '/Lab', '/Auth/Login', '/Profile/Index']) {
+      await checkPalette(pathname);
+    }
+    // 已登录时 /Auth/Login 会直接跳走，先清掉会话才能换账号登录。
+    await page.send('Network.clearBrowserCookies');
+    await login(page, 'admin', 'Admin1234');
+    await checkPalette('/AdminDashboard');
+
+    // 5. 全程不应有 4xx/5xx 或脚本报错。
     check('没有 4xx/5xx 响应', page.badResponses.length === 0, page.badResponses.join(' | '));
     check('没有脚本报错', page.consoleErrors.length === 0, page.consoleErrors.join(' | '));
   } finally {
