@@ -473,3 +473,12 @@
 - **状态**：生效
 - **来源**：2026-12-08 夜间任务书（should 第 12 项）。
 
+## D-070 [2026-12-08] 结构 · wwwroot/lib 清理范围
+
+- **裁决**：`wwwroot/lib` 60 个文件里删除 **49 个**（8.04MB，移入 `.trash/lib-unreferenced/` 并保留目录结构），保留 **11 个**：5 个被页面引用的压缩版（`bootstrap.min.css`、`bootstrap.bundle.min.js`、`jquery.min.js`、`jquery.validate.min.js`、`jquery.validate.unobtrusive.min.js`）、2 个被 `sourceMappingURL` 指向的 map、4 个 LICENSE。同时把 jQuery 从 `_Layout.cshtml` 移到 `_ValidationScriptsPartial.cshtml`（只在那 10 个带表单校验的页面加载），并删掉空的 `<script type="importmap">` 标签。
+- **背景**：D-060 写的是「只保留 5 个压缩版」，但 `bootstrap.min.css` 与 `bootstrap.bundle.min.js` 末尾的 `sourceMappingURL` 仍指向各自的 map，删掉会留下悬空引用；四个库都是 MIT 许可，保留 LICENSE 是许可要求。jQuery 此前在每个页面全局加载 87KB，而全站只有 jquery-validation 需要它，视图与自有脚本里零 jQuery 调用。
+- **验收**：非表单页（首页、数据集、实验工作台）不再请求 jQuery；10 个表单页 jQuery、jquery.validate、unobtrusive 适配器均加载，空表单 `valid()=false`、填好后 `valid()=true`；全程无 4xx/5xx、无脚本报错；新增 `scripts/verify-assets.cjs` 作为资产门禁并接入 `scripts/selfcheck.cjs`。
+- **状态**：生效
+- **来源**：2026-12-08 夜间任务书（nice 第 13 项），在 D-060 的授权范围内细化保留清单。
+
+

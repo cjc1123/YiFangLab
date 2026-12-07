@@ -1,4 +1,4 @@
-// 一键自检：构建 → 起实例（已在跑就复用）→ 缺陷回归 + 并发回归 + 视觉门禁 → 汇总。
+// 一键自检：构建 → 起实例（已在跑就复用）→ 缺陷回归 + 并发回归 + 资产门禁 + 视觉门禁 → 汇总。
 // 用法：node scripts/selfcheck.cjs [origin]
 // 环境变量：
 //   SKIP_BUILD=1   跳过构建（实例已在运行时也会自动跳过）
@@ -106,6 +106,7 @@ async function main() {
   const env = { SQLCMD: sqlcmd };
   runStep('缺陷回归', process.execPath, ['scripts/verify-defects.cjs', origin, edge], env);
   runStep('并发回归', process.execPath, ['scripts/verify-concurrency.cjs', origin, edge], env);
+  runStep('资产门禁', process.execPath, ['scripts/verify-assets.cjs', origin, edge], env);
   runStep('视觉门禁', process.execPath,
     ['scripts/visual-check.cjs', origin, edge, '--report', 'docs/renovation/visual-check-report.json'], env);
 
