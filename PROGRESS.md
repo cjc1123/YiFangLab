@@ -11,9 +11,9 @@
 
 | # | 里程碑 | 状态 | 证据 | 提交 |
 |---|---|---|---|---|
-| M0 | 现状体检 + 视觉基线（43 张，1440/768/390 三档） | 完成 | .zcode/workflow/screens/baseline/ | 未入库（本地） |
-| M1 | 翻新计划 + 决策固化 + 进度账 | 完成 | docs/视觉翻新计划.md、DECISIONS.md D-056~D-062 | M1 首个提交 |
-| M2 | 门禁固化：验收脚本与基线入库 + visual-check 自动检查 | 完成 | scripts/visual-check.cjs 66 页 × 3 档零违规；docs/renovation/baseline/ 47 张 | M2 提交 |
+| M0 | 现状体检 + 视觉基线（47 张，1440/768/390 三档） | 完成 | docs/renovation/baseline/ + baseline.json | c7e0589（已入库） |
+| M1 | 翻新计划 + 决策固化 + 进度账 | 完成 | docs/视觉翻新计划.md、DECISIONS.md D-056~D-062 | dafc053 |
+| M2 | 门禁固化：验收脚本与基线入库 + visual-check 自动检查 | 完成 | scripts/visual-check.cjs 66 页 × 3 档零违规；docs/renovation/baseline/ 47 张 | c7e0589 |
 | M3 | 轨道一：缺陷修复 A1–A14 | 待办 | — | 每项一个提交 |
 | M4 | 轨道二：代码整理（CSS / JS / C# 三批） | 待办 | — | 三批各一个提交 |
 | M5 | 轨道三：设计地基 + 组件合并 | 待办 | — | 两个提交 |
@@ -35,6 +35,28 @@
    附本次新生成的截图或命令输出作为证据。
 5. 缺陷清单里的两项**需用户裁决**（种子固定账号是否改为仅开发环境播种、生产建库方式）
    在动 A1/A2 之前单独确认。
+
+## 常用命令（可直接照抄）
+
+```bash
+# 启动开发实例（Development 会自动迁移并播种；数据在 SQL Server LocalDB 的 YiFangLab 库）
+dotnet run --project YiFangLab.csproj
+# 实例地址 http://localhost:5025 ，账号 admin/Admin1234 、student/Student1234
+
+# 构建门禁
+dotnet build -v q --nologo
+
+# 视觉门禁（需要实例已启动）
+node scripts/visual-check.cjs http://localhost:5025 "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --report docs/renovation/visual-check-report.json
+
+# 重拍视觉基线
+node scripts/capture-baseline.cjs http://localhost:5025 "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+
+# 一键重置数据库
+powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1
+```
+
+注意：实例运行期间 `dotnet build` 会因 exe 被占用而报 MSB3021/MSB3027，**先停实例再构建**。
 
 ## 已锁定的裁决（摘要）
 
