@@ -87,6 +87,10 @@ if (!app.Environment.IsDevelopment())
         Console.Error.WriteLine("原因：" + exception.Message);
         Console.Error.WriteLine("请确认连接串指向的数据库已创建并完成迁移。");
         Console.Error.WriteLine("初始化方式：dotnet YiFangLab.dll --init-db（或 dotnet run -- --init-db）。");
+        // 启动失败必须给非 0 退出码，编排器才能区分「没起来」和「正常结束」；
+        // 用 Environment.ExitCode 而不是带值的 return，避免逼着其它路径也返回值。
+        Console.Error.Flush();
+        Environment.ExitCode = 1;
         return;
     }
 }

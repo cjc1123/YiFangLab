@@ -432,6 +432,53 @@ async function verifyDataUnavailable(page) {
   record('A10 数据恢复后实验一正常', fit.status === 200, 'status=' + fit.status);
 }
 
+// A10 续：实验三与实验四共用辛味数据文件，缺失时同样要给 503 友好页，而且必须走共享的那一张。
+async function verifyPungencyUnavailable(page) {
+  const datasetFile = path.join(__dirname, '..', 'Data', 'Labs', 'pungency-tree-591.json');
+  const backup = datasetFile + '.a10bak';
+
+  await page.go('/Feedback');
+  fs.renameSync(datasetFile, backup);
+  try {
+    await wait(1500);
+
+    const single = await get(page, '/DecisionTree');
+    record('A10 实验三数据缺失返回 503 友好页',
+      single.status === 503 && single.title.includes('实验数据暂时不可用'),
+      'status=' + single.status + ' title=' + single.title);
+
+    const depth = await get(page, '/TreeDepth');
+    record('A10 实验四数据缺失返回 503 友好页',
+      depth.status === 503 && depth.title.includes('实验数据暂时不可用'),
+      'status=' + depth.status + ' title=' + depth.title);
+
+    // 四个实验必须共用同一张 503 页：通用文案在，且不能再出现写死「实验三 / 实验四」的旧页。
+    const sharedCopy = '这个实验的数据文件暂时读不出来';
+    record('A10 实验三走的是共享 503 页',
+      single.text.includes(sharedCopy) && !single.text.includes('实验三无法开始'),
+      'length=' + single.length);
+    record('A10 实验四走的是共享 503 页',
+      depth.text.includes(sharedCopy) && !depth.text.includes('实验四无法开始'),
+      'length=' + depth.length);
+  } finally {
+    fs.renameSync(backup, datasetFile);
+  }
+
+  // 文件读回来后指标必须一字不差：591 条样本、准确率 75.3%、基线 62.6%。
+  await wait(6000);
+  const restoredSingle = await get(page, '/DecisionTree');
+  record('A10 数据恢复后实验三正常且指标不变',
+    restoredSingle.status === 200 && restoredSingle.text.includes('591')
+      && restoredSingle.text.includes('75.3') && restoredSingle.text.includes('62.6'),
+    'status=' + restoredSingle.status + ' length=' + restoredSingle.length);
+
+  const restoredDepth = await get(page, '/TreeDepth');
+  record('A10 数据恢复后实验四正常',
+    restoredDepth.status === 200 && restoredDepth.text.includes('591'),
+    'status=' + restoredDepth.status + ' length=' + restoredDepth.length);
+}
+
+
 // A14：头像入库前要确认图片真的能打开。只过魔数的截断图、改坏一个字节的图、只有文件头的 JPEG 都必须被拒。
 function uploadAvatar(page, bytes, fileName) {
   const base64 = Buffer.from(bytes).toString('base64');
@@ -682,6 +729,7 @@ async function main() {
     await verifyDatasetPath(page);
     await verifyCsvAdmin(page);
     await verifyDataUnavailable(page);
+    await verifyPungencyUnavailable(page);
     await verifyUploadRecordCount(page);
   } finally {
     await page.close();
