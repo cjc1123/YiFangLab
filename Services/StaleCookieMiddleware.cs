@@ -8,9 +8,10 @@ using YiFangLab.Models;
 namespace YiFangLab.Services;
 
 /// <summary>
-/// 数据库重置或账号被删除后，浏览器里可能还留着旧的登录 Cookie。
-/// 这里在授权之前核对 Cookie 里的用户是否仍存在且启用；失效就清掉登录状态，
-/// 让 [Authorize] 正常挑战到登录页，避免后续写库触发外键错误。
+/// 数据库重置、账号被删除、被停用或被改角色后，浏览器里可能还留着旧的登录 Cookie。
+/// 这里在授权之前核对 Cookie 里的用户是否仍存在、仍启用且角色与库里一致；
+/// 不一致就清掉登录状态，让 [Authorize] 正常挑战到登录页。
+/// 角色必须一起核对：改角色只写数据库，不会动对方浏览器里的 Cookie。
 /// </summary>
 public sealed class StaleCookieMiddleware(RequestDelegate next)
 {
@@ -32,13 +33,17 @@ public sealed class StaleCookieMiddleware(RequestDelegate next)
             }
             else
             {
-                var status = await db.Users
+                var snapshot = await db.Users
                     .AsNoTracking()
                     .Where(item => item.Id == userId)
-                    .Select(item => (AccountStatus?)item.Status)
+                    .Select(item => new { item.Status, item.Role })
                     .FirstOrDefaultAsync(context.RequestAborted);
 
-                if (status != AccountStatus.Active)
+                // 不比对角色的话，被降权的管理员在 Cookie 过期前（最长 7 天）仍能进所有后台页。
+                var cookieRole = context.User.FindFirstValue(ClaimTypes.Role);
+                if (snapshot is null ||
+                    snapshot.Status != AccountStatus.Active ||
+                    !string.Equals(cookieRole, snapshot.Role.ToString(), StringComparison.Ordinal))
                 {
                     await SignOutAsync(context);
                 }

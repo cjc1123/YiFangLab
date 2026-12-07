@@ -1,18 +1,33 @@
 // 缺陷回归：绕开前端校验，直接向服务端发 POST / GET，验证修完之后的行为。
 // 用法：node scripts/verify-defects.cjs [origin] [edge 路径]
-// 环境变量：BAD_DATASET_ID —— 库里预置的越界路径数据集编号，用于验证读取侧守卫。
+// 环境变量：
+//   BAD_DATASET_ID  库里预置的越界路径数据集编号（验证 A4 读取侧守卫）
+//   SQLCMD          sqlcmd 可执行文件路径（缺省用 PATH 里的 sqlcmd）
+//   SQL_SERVER      缺省 (localdb)\\MSSQLLocalDB
+//   SQL_DATABASE    缺省 YiFangLab
 // 依赖实例已启动（dotnet run），账号 student / Student1234 与 admin / Admin1234。
-const { launch, login } = require('./lib/cdp.cjs');
+// 脚本会自建临时账号并在结束时清理自己写入的测试数据。
+const { execFileSync } = require('node:child_process');
+const { launch, login, wait } = require('./lib/cdp.cjs');
 
 const origin = process.argv[2] || 'http://localhost:5025';
 const executable = process.argv[3] || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const badDatasetId = process.env.BAD_DATASET_ID || '';
+const sqlcmd = process.env.SQLCMD || 'sqlcmd';
+const sqlServer = process.env.SQL_SERVER || '(localdb)\\MSSQLLocalDB';
+const sqlDatabase = process.env.SQL_DATABASE || 'YiFangLab';
+const runStartedAt = new Date().toISOString().slice(0, 19).replace('T', ' ');
 
 const results = [];
+const helperAccounts = [];
 
 function record(name, pass, detail) {
   results.push({ name, pass, detail });
   console.log((pass ? 'PASS ' : 'FAIL ') + name + (detail ? '  -> ' + detail : ''));
+}
+
+function runSql(sql) {
+  execFileSync(sqlcmd, ['-S', sqlServer, '-d', sqlDatabase, '-E', '-W', '-Q', sql], { stdio: 'inherit' });
 }
 
 // 在页面上下文里发同源 POST，自动带上当前会话的防伪令牌。
@@ -63,6 +78,29 @@ function get(page, url) {
 }
 
 const stayedOnForm = (result, formPath) => result.status === 200 && (result.url || '').endsWith(formPath);
+
+async function registerAccount(page, account, password) {
+  await page.go('/Auth/Register');
+  const submitted = await page.js(`(() => {
+    const set = (id, value) => {
+      const el = document.getElementById(id);
+      if (!el) return false;
+      el.focus();
+      el.value = value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    };
+    if (!set('Account', ${JSON.stringify(account)})) return false;
+    if (!set('DisplayName', '回归临时账号')) return false;
+    if (!set('Password', ${JSON.stringify(password)})) return false;
+    if (!set('ConfirmPassword', ${JSON.stringify(password)})) return false;
+    document.querySelector('.account-auth form').requestSubmit();
+    return true;
+  })()`);
+  if (!submitted) throw new Error('注册表单结构变了：找不到账号或密码输入框');
+  await wait(2500);
+}
 
 async function verifyFeedback(page) {
   await page.go('/Feedback');
@@ -161,6 +199,80 @@ async function verifyDatasetPath(page) {
     'status=' + detail.status);
 }
 
+// A1：改角色只写库，不动对方浏览器里的 Cookie；中间件必须比对角色并踢掉旧票据。
+async function verifyRoleRevocation() {
+  const account = 'a1helper' + Date.now().toString().slice(-6);
+  const password = 'Verify1234';
+  helperAccounts.push(account);
+
+  const actor = await launch({ executable, origin });
+  const target = await launch({ executable, origin });
+
+  try {
+    // 1) 注册临时账号（注册后自动登录为学生）
+    await registerAccount(target, account, password);
+
+    // 2) 把它提升为管理员，让它拿到带 Admin 角色的 Cookie
+    runSql(`UPDATE Users SET Role = N'Admin' WHERE Account = N'${account}'`);
+    await target.send('Network.clearBrowserCookies');
+    await login(target, account, password);
+
+    const before = await get(target, '/AdminDashboard');
+    record('A1 提升为管理员后能进后台', before.status === 200 && /\/AdminDashboard$/.test(before.url || ''),
+      'status=' + before.status + ' url=' + before.url);
+
+    // 3) 由真实管理员走 SetRole 接口把它降回学生
+    await login(actor, 'admin', 'Admin1234');
+    await actor.go('/AdminUser');
+    const targetId = await actor.js(`(() => {
+      for (const row of document.querySelectorAll('tr')) {
+        if (!row.innerText.includes(${JSON.stringify(account)})) continue;
+        const link = row.querySelector('a[href*="/AdminUser/Details/"]');
+        if (!link) continue;
+        const match = link.getAttribute('href').match(/Details\\/(\\d+)/);
+        if (match) return match[1];
+      }
+      return null;
+    })()`);
+    if (!targetId) throw new Error('在用户列表里找不到临时账号 ' + account);
+
+    await actor.go('/AdminUser/Details/' + targetId);
+    const demote = await post(actor, '/AdminUser/SetRole/' + targetId, { role: 'Student' }, []);
+    record('A1 降权接口调用成功', demote.status === 200 && /\/AdminUser\/Details\//.test(demote.url || ''),
+      'status=' + demote.status + ' url=' + demote.url);
+
+    // 4) 目标浏览器里的旧 Cookie 仍带 Admin：再访问后台必须被踢回登录页
+    const after = await get(target, '/AdminDashboard');
+    record('A1 降权后旧 Cookie 立即失效', /\/Auth\/Login/.test(after.url || ''),
+      'status=' + after.status + ' url=' + after.url);
+
+    // 5) 重新登录后确实没有后台权限
+    await target.send('Network.clearBrowserCookies');
+    await login(target, account, password);
+    const relogin = await get(target, '/AdminDashboard');
+    record('A1 重新登录后没有后台权限', relogin.status === 403,
+      'status=' + relogin.status + ' url=' + relogin.url);
+  } finally {
+    await actor.close();
+    await target.close();
+  }
+}
+
+function cleanupTestData() {
+  const statements = [
+    "DELETE FROM FeedbackEntries WHERE Body LIKE N'%回归脚本提交%'",
+    "DELETE FROM Datasets WHERE Name = N'A4回归临时数据集'",
+    `DELETE FROM AuditLogEntries WHERE CreatedAt >= '${runStartedAt}'`
+  ];
+  for (const account of helperAccounts) {
+    statements.push(
+      `DELETE FROM UserProfiles WHERE UserId IN (SELECT Id FROM Users WHERE Account = N'${account}')`,
+      `DELETE FROM Users WHERE Account = N'${account}'`
+    );
+  }
+  runSql(statements.join('; '));
+}
+
 async function main() {
   const page = await launch({ executable, origin });
   try {
@@ -172,6 +284,18 @@ async function main() {
     await verifyDatasetPath(page);
   } finally {
     await page.close();
+  }
+
+  try {
+    await verifyRoleRevocation();
+  } catch (error) {
+    record('A1 角色吊销流程跑通', false, error.message);
+  }
+
+  try {
+    cleanupTestData();
+  } catch (error) {
+    console.log('WARN 清理测试数据失败：' + error.message);
   }
 
   const failed = results.filter(item => !item.pass);

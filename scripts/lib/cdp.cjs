@@ -7,9 +7,12 @@ const { spawn } = require('node:child_process');
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+// 同一个进程里可能同时开多个浏览器会话，profile 目录必须互不相同。
+let launchCount = 0;
+
 async function launch(options = {}) {
   const executable = options.executable;
-  const profile = path.join(os.tmpdir(), 'yifang-cdp-' + process.pid);
+  const profile = path.join(os.tmpdir(), 'yifang-cdp-' + process.pid + '-' + (++launchCount));
   const browser = spawn(executable, [
     '--headless=new', '--disable-gpu', '--no-first-run', '--disable-extensions',
     '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank'
