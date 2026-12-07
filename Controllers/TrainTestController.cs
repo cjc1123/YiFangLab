@@ -71,9 +71,8 @@ namespace YiFangLab.Controllers
         {
             foreach (var sample in samples)
             {
-                builder.Append('"')
-                    .Append(sample.Name.Replace("\"", "\"\""))
-                    .Append("\",")
+                builder.Append(CsvCell.Escape(sample.Name))
+                    .Append(',')
                     .Append(split)
                     .Append(',')
                     .Append(sample.Lower.ToString(CultureInfo.InvariantCulture))

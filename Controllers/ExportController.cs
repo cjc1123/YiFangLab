@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using YiFangLab.Data;
 using YiFangLab.Models;
+using YiFangLab.Services;
 
 namespace YiFangLab.Controllers;
 
@@ -146,11 +147,7 @@ public class ExportController(AppDbContext db) : AccountPageBase(db)
         return File(ToCsvBytes(builder.ToString()), "text/csv; charset=utf-8", fileName);
     }
 
-    private static string Csv(string? value)
-    {
-        var text = value ?? string.Empty;
-        return "\"" + text.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
-    }
+    private static string Csv(string? value) => CsvCell.Escape(value);
 
     private static byte[] ToCsvBytes(string content)
     {

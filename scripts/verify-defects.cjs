@@ -8,6 +8,7 @@
 // 依赖实例已启动（dotnet run），账号 student / Student1234 与 admin / Admin1234。
 // 脚本会自建临时账号并在结束时清理自己写入的测试数据。
 const path = require('node:path');
+const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
 const { launch, login, wait } = require('./lib/cdp.cjs');
 
@@ -265,10 +266,84 @@ async function verifyRoleRevocation() {
   }
 }
 
+// A9：导出的 CSV 里以 = + - @ 开头的单元格必须补前导单引号，Excel 才不会把它当成公式执行。
+async function verifyCsvNotes(page) {
+  await page.go('/Note/Create');
+  const experimentId = await page.js('(() => { const el = document.querySelector(' + JSON.stringify('select[name="ExperimentId"]') + '); return el && el.value ? el.value : null; })()');
+  if (!experimentId) throw new Error('笔记表单里没有可选的实验');
+
+  const created = await post(page, '/Note/Create', {
+    ExperimentId: experimentId,
+    Title: '=1+1',
+    Summary: '@SUM(A1)',
+    Body: '回归脚本写入：验证导出 CSV 的公式注入防护，正文里带一个"引号"。'
+  }, []);
+  record('A9 危险前缀的笔记可以正常创建', created.status === 200 && /\/Note\/Details\//.test(created.url || ''),
+    'status=' + created.status + ' url=' + created.url);
+
+  const csv = await get(page, '/Export/Notes');
+  const text = csv.text || '';
+  record('A9 笔记导出返回 CSV', csv.status === 200 && (csv.type || '').includes('text/csv'),
+    'status=' + csv.status + ' type=' + csv.type + ' length=' + csv.length);
+  record('A9 标题 =1+1 被补前导单引号', text.includes('"\'=1+1"') && !text.includes(',"=1+1"'),
+    '片段：' + JSON.stringify(text.slice(Math.max(0, text.indexOf('=1+1') - 4), text.indexOf('=1+1') + 6)));
+  record('A9 摘要 @SUM(A1) 被补前导单引号', text.includes('"\'@SUM(A1)"'),
+    '片段：' + JSON.stringify(text.slice(Math.max(0, text.indexOf('@SUM') - 4), text.indexOf('@SUM') + 10)));
+  record('A9 正文里的引号仍然翻倍', text.includes('一个""引号'),
+    '片段：' + JSON.stringify(text.slice(Math.max(0, text.indexOf('引号') - 8), text.indexOf('引号') + 4)));
+}
+
+async function verifyCsvAdmin(page) {
+  // 1) 数据集 CSV：临时登记一个指向临时数据文件的数据集，条目名以 = 和 + 开头。
+  const tempRelative = 'Data/Labs/zz-a9-formula-temp.json';
+  const tempAbsolute = path.join(__dirname, '..', 'Data', 'Labs', 'zz-a9-formula-temp.json');
+  fs.writeFileSync(tempAbsolute, JSON.stringify({
+    scope: 'A9 回归临时数据',
+    samples: [
+      { entryId: 1, name: '=1+1', lower: 1, upper: 2 },
+      { entryId: 2, name: '+cmd', lower: 2, upper: 3 }
+    ]
+  }), 'utf8');
+
+  await page.go('/AdminDataset/Create');
+  const created = await post(page, '/AdminDataset/Create', {
+    Name: 'A9回归临时数据集',
+    Version: 'A9-' + Date.now().toString().slice(-6),
+    FilePath: tempRelative,
+    Category: 'Teaching',
+    Status: 'Published'
+  }, ['FilePath']);
+  record('A9 临时数据集登记成功', created.status === 200 && /\/AdminDataset$/.test(created.url || ''),
+    'status=' + created.status + ' url=' + created.url + ' 提示：' + JSON.stringify(created.errors.FilePath));
+
+  const idOut = execFileSync(sqlcmd,
+    ['-S', sqlServer, '-d', sqlDatabase, '-E', '-W', '-h', '-1', '-Q',
+     "SELECT Id FROM Datasets WHERE FilePath = N'" + tempRelative + "'"],
+    { encoding: 'utf8' });
+  const datasetId = parseInt(String(idOut).trim(), 10);
+  if (!Number.isFinite(datasetId)) throw new Error('没查到临时数据集编号：' + idOut);
+
+  const datasetCsv = await get(page, '/DatasetDownload/Csv/' + datasetId);
+  const datasetText = datasetCsv.text || '';
+  record('A9 数据集 CSV 里危险条目名被补前导单引号',
+    datasetCsv.status === 200 && datasetText.includes('"\'=1+1"') && datasetText.includes('"\'+cmd"'),
+    'status=' + datasetCsv.status + ' length=' + datasetCsv.length + ' 片段：' + JSON.stringify(datasetText.slice(0, 120)));
+
+  // 2) 审计导出：直接插一条动作与详情都以危险前缀开头的记录。
+  runSql("INSERT INTO AuditLogEntries (ActorId, Action, TargetType, TargetId, Detail, CreatedAt) VALUES (NULL, N'=1+1', N'Dataset', NULL, N'@SUM(A1)', SYSUTCDATETIME())");
+  const auditCsv = await get(page, '/AuditLog/Export');
+  const auditText = auditCsv.text || '';
+  record('A9 审计导出里危险前缀被补前导单引号',
+    auditCsv.status === 200 && auditText.includes('"\'=1+1"') && auditText.includes('"\'@SUM(A1)"'),
+    'status=' + auditCsv.status + ' length=' + auditCsv.length);
+}
+
 function cleanupTestData() {
   const statements = [
     "DELETE FROM FeedbackEntries WHERE Body LIKE N'%回归脚本提交%'",
     "DELETE FROM Datasets WHERE Name = N'A4回归临时数据集'",
+    "DELETE FROM Datasets WHERE FilePath = N'Data/Labs/zz-a9-formula-temp.json'",
+    "DELETE FROM ExperimentNotes WHERE Title = N'=1+1'",
     `DELETE FROM AuditLogEntries WHERE CreatedAt >= '${runStartedAt}'`
   ];
   for (const account of helperAccounts) {
@@ -278,6 +353,14 @@ function cleanupTestData() {
     );
   }
   runSql(statements.join('; '));
+
+  // 临时数据文件不真删，移进 .trash/。
+  const tempAbsolute = path.join(__dirname, '..', 'Data', 'Labs', 'zz-a9-formula-temp.json');
+  if (fs.existsSync(tempAbsolute)) {
+    const trash = path.join(__dirname, '..', '.trash');
+    fs.mkdirSync(trash, { recursive: true });
+    fs.renameSync(tempAbsolute, path.join(trash, 'zz-a9-formula-temp.json'));
+  }
 }
 
 // A13：4xx/5xx 且没有响应体时必须给出中文状态码页，状态码保持不变。
@@ -311,10 +394,12 @@ async function main() {
 
     await login(page, 'student', 'Student1234');
     await verifyFeedback(page);
+    await verifyCsvNotes(page);
 
     await page.send('Network.clearBrowserCookies');
     await login(page, 'admin', 'Admin1234');
     await verifyDatasetPath(page);
+    await verifyCsvAdmin(page);
   } finally {
     await page.close();
   }

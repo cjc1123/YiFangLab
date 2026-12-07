@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using YiFangLab.Data;
 using YiFangLab.Models;
+using YiFangLab.Services;
 
 namespace YiFangLab.Controllers;
 
@@ -302,6 +303,5 @@ public class AuditLogController(AppDbContext db) : Controller
         return flat.Length <= 40 ? flat : flat[..40] + "…";
     }
 
-    private static string Csv(string? value) =>
-        "\"" + (value ?? string.Empty).Replace("\"", "\"\"") + "\"";
+    private static string Csv(string? value) => CsvCell.Escape(value);
 }

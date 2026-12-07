@@ -94,16 +94,13 @@ namespace YiFangLab.Controllers
             var builder = new StringBuilder("药典条目,剂量下限(g),剂量上限(g),来源链接\r\n");
             foreach (var sample in samples)
             {
-                builder.Append('"')
-                    .Append(sample.Name.Replace("\"", "\"\""))
-                    .Append("\",")
+                builder.Append(CsvCell.Escape(sample.Name))
+                    .Append(',')
                     .Append(sample.Lower.ToString(CultureInfo.InvariantCulture))
                     .Append(',')
                     .Append(sample.Upper.ToString(CultureInfo.InvariantCulture))
                     .Append(',')
-                    .Append('"')
-                    .Append(sample.SourceUrl)
-                    .Append('"')
+                    .Append(CsvCell.Escape(sample.SourceUrl))
                     .Append("\r\n");
             }
 
