@@ -37,6 +37,15 @@ namespace YiFangLab.Controllers
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
 
+        /// <summary>状态码友好页：404、403 等没有响应体的响应会被改写到这里，状态码保持不变。</summary>
+        [HttpGet]
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult StatusCodePage(int id)
+        {
+            ViewData["StatusCode"] = id > 0 ? id : 500;
+            return View();
+        }
+
         private async Task<HomeSummaryViewModel> LoadSummaryAsync(CancellationToken cancellationToken)
         {
             var datasetCount = await db.Datasets.CountAsync(

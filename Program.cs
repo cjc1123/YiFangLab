@@ -108,6 +108,11 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// 4xx / 5xx 且没有响应体时改写为中文状态码页（未知路由、NotFound() 等），状态码保持不变。
+// 放在 UseRouting 之前，改写后的请求会重新走一遍路由与授权。
+app.UseStatusCodePagesWithReExecute("/Home/StatusCodePage/{0}");
+
 app.UseRouting();
 
 app.UseAuthentication();

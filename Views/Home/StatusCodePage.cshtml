@@ -1,0 +1,36 @@
+@{
+    var code = ViewData["StatusCode"] as int? ?? 500;
+    var (title, description) = code switch
+    {
+        400 => ("请求有问题", "这个请求的格式或参数不对，请回到首页重新操作。"),
+        403 => ("没有访问权限", "当前账号没有打开这个页面的权限，部分页面需要管理员角色。"),
+        404 => ("找不到这个页面", "这个地址不存在，或者对应的内容已经下线、被删除。"),
+        500 => ("服务器出错了", "处理这个请求时出了意外，问题已经记录，请稍后再试。"),
+        503 => ("暂时无法使用", "这个功能依赖的数据暂时不可用，请稍后再试。"),
+        _ => ("出错了", "处理这个请求时出现了意外，请稍后再试。")
+    };
+    ViewData["Title"] = title;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+}
+
+<div class="account-page account-narrow">
+    <a class="account-back" asp-controller="Home" asp-action="Index">← 返回首页</a>
+
+    <header class="account-heading">
+        <h1>@title</h1>
+        <p>@description</p>
+    </header>
+
+    <section class="account-card account-panel">
+        <h2>状态码 @code</h2>
+        <p>
+            可以回到 <a asp-controller="Home" asp-action="Index">首页</a> 继续浏览，
+            或者看看 <a asp-controller="Dataset" asp-action="Index">数据集</a> 与
+            <a asp-controller="Lab" asp-action="Index">实验工作台</a>。
+        </p>
+        <p>如果这个地址是从站内链接点进来的，欢迎到 <a asp-controller="Feedback" asp-action="Index">意见反馈</a> 告诉我们。</p>
+    </section>
+</div>

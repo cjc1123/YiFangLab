@@ -7,6 +7,7 @@
 //   SQL_DATABASE    缺省 YiFangLab
 // 依赖实例已启动（dotnet run），账号 student / Student1234 与 admin / Admin1234。
 // 脚本会自建临时账号并在结束时清理自己写入的测试数据。
+const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { launch, login, wait } = require('./lib/cdp.cjs');
 
@@ -67,12 +68,15 @@ function get(page, url) {
   return page.js(`(async () => {
     const response = await fetch(${JSON.stringify(url)}, { credentials: 'same-origin' });
     const text = await response.text();
+    // 默认 HtmlEncoder 会把中文写成数字实体，断言前先用 DOM 解码。
+    const doc = new DOMParser().parseFromString(text, 'text/html');
     return {
       status: response.status,
       url: response.url,
       type: response.headers.get('content-type') || '',
       length: text.length,
-      head: text.slice(0, 120)
+      text,
+      title: doc.title || ''
     };
   })()`);
 }
@@ -179,12 +183,15 @@ async function verifyDatasetPath(page) {
 
   // 读取侧守卫：库里预置一条越界路径的已发布数据集，下载接口必须 404 且不回传字节。
   if (badDatasetId) {
+    // 404 的响应体现在是中文状态码页（A13），关键是绝不回传目标文件的内容。
     const json = await get(page, '/DatasetDownload/Json/' + badDatasetId);
-    record('A4 越界路径的 JSON 下载返回 404', json.status === 404 && json.length === 0,
+    record('A4 越界路径的 JSON 下载返回 404 且不回传文件内容',
+      json.status === 404 && json.title.includes('找不到这个页面') && !json.text.startsWith(';'),
       'status=' + json.status + ' length=' + json.length);
 
     const csv = await get(page, '/DatasetDownload/Csv/' + badDatasetId);
-    record('A4 越界路径的 CSV 下载返回 404', csv.status === 404 && csv.length === 0,
+    record('A4 越界路径的 CSV 下载返回 404 且不回传文件内容',
+      csv.status === 404 && csv.title.includes('找不到这个页面') && !csv.text.startsWith(';'),
       'status=' + csv.status + ' length=' + csv.length);
   } else {
     console.log('SKIP A4 读取侧守卫 :: 未提供 BAD_DATASET_ID');
@@ -273,9 +280,35 @@ function cleanupTestData() {
   runSql(statements.join('; '));
 }
 
+// A13：4xx/5xx 且没有响应体时必须给出中文状态码页，状态码保持不变。
+async function verifyStatusPages(page) {
+  // 先落到同源页面，否则 about:blank 上发不了相对地址的 fetch。
+  await page.go('/');
+
+  const unknown = await get(page, '/NoSuchPage');
+  record('A13 未知路由返回 404 且是中文页', unknown.status === 404 && unknown.title.includes('找不到这个页面'),
+    'status=' + unknown.status + ' length=' + unknown.length);
+
+  const missingDataset = await get(page, '/Dataset/Details/9999');
+  record('A13 不存在的数据集详情返回 404 且是中文页',
+    missingDataset.status === 404 && missingDataset.title.includes('找不到这个页面'),
+    'status=' + missingDataset.status + ' length=' + missingDataset.length);
+
+  const home = await get(page, '/');
+  record('A13 正常页面不受影响', home.status === 200 && home.length > 1000,
+    'status=' + home.status + ' length=' + home.length);
+
+  // 留一张 404 页截图作为视觉证据。
+  await page.viewport(1440, 1000);
+  await page.go('/NoSuchPage');
+  await page.shot(path.join(__dirname, '..', 'docs', 'renovation', 'a13-404-1440.png'));
+}
+
 async function main() {
   const page = await launch({ executable, origin });
   try {
+    await verifyStatusPages(page);
+
     await login(page, 'student', 'Student1234');
     await verifyFeedback(page);
 
