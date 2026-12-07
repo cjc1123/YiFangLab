@@ -9,10 +9,15 @@ namespace YiFangLab.Controllers;
 /// <summary>
 /// 站点洞察：总量、逐实验完成情况、平均用时、近 7 天趋势，以及数据集被实验引用的情况。
 /// 数字全部由服务端聚合，不接受前端传入。
+/// 记录数、参与人数、平均用时都在 SQL 端按实验分组算好，不再把整张完成记录表读进内存；
+/// 趋势只取最近几天的完成时间。
 /// </summary>
 public class InsightsController(AppDbContext db) : Controller
 {
     private static readonly int[] AllowedRanges = [7, 30, 90];
+
+    /// <summary>趋势只画最近 7 个本地自然日；多取一天余量，避免时区把最早一天切掉。</summary>
+    private const int TrendLookbackDays = 8;
 
     [HttpGet]
     public async Task<IActionResult> Index(int? days, CancellationToken cancellationToken)
@@ -32,21 +37,32 @@ public class InsightsController(AppDbContext db) : Controller
                 item.Id, item.SortOrder, item.Title, item.Type, item.Status))
             .ToList();
 
-        var rawRecords = await db.ExperimentRecords
+        var records = db.ExperimentRecords
             .AsNoTracking()
-            .Where(item => item.Status == RecordStatus.Completed && item.CreatedAt >= since)
-            .Select(item => new
-            {
-                item.ExperimentId,
-                item.UserId,
-                item.DurationSeconds,
-                item.CreatedAt
-            })
+            .Where(item => item.Status == RecordStatus.Completed && item.CreatedAt >= since);
+
+        var recordCount = await records.CountAsync(cancellationToken);
+        var participantCount = await records
+            .Select(item => item.UserId)
+            .Distinct()
+            .CountAsync(cancellationToken);
+
+        double? overallAverage = null;
+        if (recordCount > 0)
+        {
+            overallAverage = await records.AverageAsync(
+                item => item.DurationSeconds > 0 ? (double?)item.DurationSeconds : null,
+                cancellationToken);
+        }
+
+        var recordStats = await LoadRecordStatsAsync(records, cancellationToken);
+
+        var trendSince = DateTime.UtcNow.AddDays(-TrendLookbackDays);
+        var trendStamps = await db.ExperimentRecords
+            .AsNoTracking()
+            .Where(item => item.Status == RecordStatus.Completed && item.CreatedAt >= trendSince)
+            .Select(item => item.CreatedAt)
             .ToListAsync(cancellationToken);
-        var records = rawRecords
-            .Select(item => new RecordActivity(
-                item.ExperimentId, item.UserId, item.DurationSeconds, item.CreatedAt))
-            .ToList();
 
         var noteCounts = await db.ExperimentNotes
             .AsNoTracking()
@@ -64,18 +80,18 @@ public class InsightsController(AppDbContext db) : Controller
             .Select(group => new { ExperimentId = group.Key, Count = group.Count() })
             .ToDictionaryAsync(item => item.ExperimentId, item => item.Count, cancellationToken);
 
-        var rows = BuildExperimentRows(experiments, records, noteCounts, commentCounts);
+        var rows = BuildExperimentRows(experiments, recordStats, noteCounts, commentCounts);
 
         return View(new InsightsIndexViewModel(
             rangeDays,
             userCount,
             experiments.Count(item => item.Status == PublishStatus.Published),
-            records.Count,
-            records.Select(item => item.UserId).Distinct().Count(),
+            recordCount,
+            participantCount,
             noteCounts.Values.Sum(),
             commentCounts.Values.Sum(),
-            SummarizeDurations(records.Select(item => item.DurationSeconds)).Text,
-            BuildTrend(records.Select(item => item.CreatedAt)),
+            SummarizeDuration(overallAverage).Text,
+            BuildTrend(trendStamps),
             rows.OrderByDescending(item => item.Records).ThenBy(item => item.SortOrder).ToList()));
     }
 
@@ -95,21 +111,11 @@ public class InsightsController(AppDbContext db) : Controller
                 item.Id, item.SortOrder, item.Title, item.Type, item.Status))
             .ToList();
 
-        var rawRecords = await db.ExperimentRecords
+        var records = db.ExperimentRecords
             .AsNoTracking()
-            .Where(item => item.Status == RecordStatus.Completed)
-            .Select(item => new
-            {
-                item.ExperimentId,
-                item.UserId,
-                item.DurationSeconds,
-                item.CreatedAt
-            })
-            .ToListAsync(cancellationToken);
-        var records = rawRecords
-            .Select(item => new RecordActivity(
-                item.ExperimentId, item.UserId, item.DurationSeconds, item.CreatedAt))
-            .ToList();
+            .Where(item => item.Status == RecordStatus.Completed);
+
+        var recordStats = await LoadRecordStatsAsync(records, cancellationToken);
 
         var noteCounts = await db.ExperimentNotes
             .AsNoTracking()
@@ -126,7 +132,7 @@ public class InsightsController(AppDbContext db) : Controller
             .Select(group => new { ExperimentId = group.Key, Count = group.Count() })
             .ToDictionaryAsync(item => item.ExperimentId, item => item.Count, cancellationToken);
 
-        var rows = BuildExperimentRows(experiments, records, noteCounts, commentCounts);
+        var rows = BuildExperimentRows(experiments, recordStats, noteCounts, commentCounts);
         var ordered = SortExperimentRows(rows, key, ascending);
 
         return View(new InsightsExperimentsViewModel(key, ascending, ordered));
@@ -196,17 +202,39 @@ public class InsightsController(AppDbContext db) : Controller
         return View(new InsightsDatasetsViewModel(key, ascending, ordered));
     }
 
+    /// <summary>按实验聚合：完成数、参与人数（去重）、平均用时（只算大于 0 的用时）。</summary>
+    private static async Task<IReadOnlyDictionary<int, RecordStats>> LoadRecordStatsAsync(
+        IQueryable<ExperimentRecord> records,
+        CancellationToken cancellationToken)
+    {
+        var rows = await records
+            .GroupBy(item => item.ExperimentId)
+            .Select(group => new
+            {
+                ExperimentId = group.Key,
+                Records = group.Count(),
+                Participants = group.Select(item => item.UserId).Distinct().Count(),
+                AverageSeconds = group.Average(
+                    item => item.DurationSeconds > 0 ? (double?)item.DurationSeconds : null)
+            })
+            .ToListAsync(cancellationToken);
+
+        return rows.ToDictionary(
+            item => item.ExperimentId,
+            item => new RecordStats(item.Records, item.Participants, item.AverageSeconds));
+    }
+
     private IReadOnlyList<InsightExperimentRow> BuildExperimentRows(
         IReadOnlyList<ExperimentBrief> experiments,
-        IReadOnlyList<RecordActivity> records,
+        IReadOnlyDictionary<int, RecordStats> recordStats,
         IReadOnlyDictionary<int, int> noteCounts,
         IReadOnlyDictionary<int, int> commentCounts)
     {
         return experiments
             .Select(experiment =>
             {
-                var own = records.Where(item => item.ExperimentId == experiment.Id).ToList();
-                var duration = SummarizeDurations(own.Select(item => item.DurationSeconds));
+                recordStats.TryGetValue(experiment.Id, out var own);
+                var duration = SummarizeDuration(own?.AverageSeconds);
 
                 return new InsightExperimentRow(
                     experiment.Id,
@@ -215,8 +243,8 @@ public class InsightsController(AppDbContext db) : Controller
                     RecordTypeLabels.For(experiment.Type),
                     experiment.Status == PublishStatus.Published ? "已发布" : "草稿",
                     ExperimentLinks.Resolve(Url, experiment.Type),
-                    own.Count,
-                    own.Select(item => item.UserId).Distinct().Count(),
+                    own?.Records ?? 0,
+                    own?.Participants ?? 0,
                     duration.AverageSeconds,
                     duration.Text,
                     noteCounts.GetValueOrDefault(experiment.Id),
@@ -334,16 +362,15 @@ public class InsightsController(AppDbContext db) : Controller
             .ToList();
     }
 
-    private static (double AverageSeconds, string Text) SummarizeDurations(IEnumerable<int> durations)
+    /// <summary>用时汇总：没有任何大于 0 的用时时显示「—」，否则按分钟保留一位小数。</summary>
+    private static (double AverageSeconds, string Text) SummarizeDuration(double? average)
     {
-        var values = durations.Where(item => item > 0).ToList();
-        if (values.Count == 0)
+        if (average is not double value)
         {
             return (0, "—");
         }
 
-        var average = values.Average();
-        return (average, FormattableString.Invariant($"{average / 60.0:0.0} 分钟"));
+        return (value, FormattableString.Invariant($"{value / 60.0:0.0} 分钟"));
     }
 
     private static int NormalizeDays(int? days) =>
@@ -399,9 +426,8 @@ public class InsightsController(AppDbContext db) : Controller
         ExperimentType Type,
         PublishStatus Status);
 
-    private sealed record RecordActivity(
-        int ExperimentId,
-        int UserId,
-        int DurationSeconds,
-        DateTime CreatedAt);
+    private sealed record RecordStats(
+        int Records,
+        int Participants,
+        double? AverageSeconds);
 }

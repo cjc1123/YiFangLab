@@ -9,6 +9,8 @@ namespace YiFangLab.Controllers;
 /// <summary>
 /// 学习排行：最近 30 天完成记录数 Top 20、单实验 Top 10、我的排名。
 /// 页面只显示昵称，不显示账号。
+/// 分组、计数、取最近完成时间都在 SQL 端完成，昵称再单独查一次；
+/// 「我的排名」不再把整张记录表读进内存，只查总人数、我自己的聚合行、比我靠前的人数和前三名。
 /// </summary>
 public class LeaderboardController : AccountPageBase
 {
@@ -60,14 +62,38 @@ public class LeaderboardController : AccountPageBase
     {
         var userId = CurrentUserId;
         var since = DateTime.UtcNow.AddDays(-BoardDays);
-        var all = await LoadRankRowsAsync(since, experimentId: null, take: int.MaxValue, cancellationToken: cancellationToken);
-        var mine = all.FirstOrDefault(item => item.UserId == userId);
-        var top = all.Take(3).ToList();
+        var grouped = BuildRankQuery(since, experimentId: null);
+
+        var participants = await grouped.CountAsync(cancellationToken);
+        var mine = await grouped.FirstOrDefaultAsync(item => item.UserId == userId, cancellationToken);
+
+        // 名次 = 排在我前面的人数 + 1。并列时按「谁的记录先出现」定先后，与列表里的顺序一致。
+        var rank = 0;
+        if (mine is not null)
+        {
+            var myCount = mine.Count;
+            var myLast = mine.LastCompletedAt;
+            var myFirst = mine.FirstRecordId;
+
+            rank = 1 + await grouped.CountAsync(
+                item => item.Count > myCount
+                        || (item.Count == myCount && item.LastCompletedAt > myLast)
+                        || (item.Count == myCount && item.LastCompletedAt == myLast && item.FirstRecordId < myFirst),
+                cancellationToken);
+        }
+
+        var top = await LoadRowsAsync(
+            grouped
+                .OrderByDescending(item => item.Count)
+                .ThenByDescending(item => item.LastCompletedAt)
+                .ThenBy(item => item.FirstRecordId)
+                .Take(3),
+            cancellationToken);
 
         return View(new LeaderboardMyRankViewModel(
             mine?.Count ?? 0,
-            mine?.Rank ?? 0,
-            all.Count,
+            rank,
+            participants,
             mine is not null,
             top));
     }
@@ -78,52 +104,66 @@ public class LeaderboardController : AccountPageBase
         int take,
         CancellationToken cancellationToken)
     {
+        var ordered = BuildRankQuery(since, experimentId)
+            .OrderByDescending(item => item.Count)
+            .ThenByDescending(item => item.LastCompletedAt)
+            .ThenBy(item => item.FirstRecordId)
+            .Take(take);
+
+        return await LoadRowsAsync(ordered, cancellationToken);
+    }
+
+    /// <summary>把聚合结果补上昵称并编名次；昵称为空时回落到「学习者」。</summary>
+    private async Task<IReadOnlyList<LeaderboardRow>> LoadRowsAsync(
+        IQueryable<RankAggregate> aggregates,
+        CancellationToken cancellationToken)
+    {
+        var rows = await aggregates.ToListAsync(cancellationToken);
+        var userIds = rows.Select(item => item.UserId).ToList();
+
+        var names = await Db.UserProfiles
+            .AsNoTracking()
+            .Where(profile => userIds.Contains(profile.UserId))
+            .Select(profile => new { profile.UserId, profile.DisplayName })
+            .ToDictionaryAsync(item => item.UserId, item => item.DisplayName, cancellationToken);
+
+        return rows
+            .Select((item, index) =>
+            {
+                var displayName = names.GetValueOrDefault(item.UserId);
+                return new LeaderboardRow(
+                    item.UserId,
+                    index + 1,
+                    string.IsNullOrWhiteSpace(displayName) ? "学习者" : displayName!,
+                    item.Count,
+                    ToLocal(item.LastCompletedAt));
+            })
+            .ToList();
+    }
+
+    /// <summary>按用户聚合：完成数、最近完成时间，以及最早一条记录的编号（并列时用来定先后）。</summary>
+    private IQueryable<RankAggregate> BuildRankQuery(DateTime since, int? experimentId)
+    {
         var query = from record in Db.ExperimentRecords.AsNoTracking()
                     join user in Db.Users.AsNoTracking()
                         on record.UserId equals user.Id
-                    join profile in Db.UserProfiles.AsNoTracking()
-                        on user.Id equals profile.UserId into profiles
-                    from profile in profiles.DefaultIfEmpty()
                     where record.Status == RecordStatus.Completed && record.CreatedAt >= since
-                    select new
-                    {
-                        record.UserId,
-                        record.ExperimentId,
-                        record.CreatedAt,
-                        DisplayName = profile != null ? profile.DisplayName : null
-                    };
+                    select new { record.Id, record.UserId, record.ExperimentId, record.CreatedAt };
 
         if (experimentId is int id)
         {
             query = query.Where(item => item.ExperimentId == id);
         }
 
-        var raw = await query.ToListAsync(cancellationToken);
-
-        var grouped = raw
+        return query
             .GroupBy(item => item.UserId)
-            .Select(group => new
+            .Select(group => new RankAggregate
             {
                 UserId = group.Key,
-                DisplayName = group
-                    .Select(item => item.DisplayName)
-                    .FirstOrDefault(name => !string.IsNullOrWhiteSpace(name)),
                 Count = group.Count(),
-                LastCompletedAt = group.Max(item => item.CreatedAt)
-            })
-            .OrderByDescending(item => item.Count)
-            .ThenByDescending(item => item.LastCompletedAt)
-            .Take(take)
-            .ToList();
-
-        return grouped
-            .Select((item, index) => new LeaderboardRow(
-                item.UserId,
-                index + 1,
-                string.IsNullOrWhiteSpace(item.DisplayName) ? "学习者" : item.DisplayName!,
-                item.Count,
-                ToLocal(item.LastCompletedAt)))
-            .ToList();
+                LastCompletedAt = group.Max(item => item.CreatedAt),
+                FirstRecordId = group.Min(item => item.Id)
+            });
     }
 
     private async Task<IReadOnlyList<LeaderboardExperimentOption>> LoadExperimentOptionsAsync(
@@ -158,4 +198,15 @@ public class LeaderboardController : AccountPageBase
         DateTimeKind.Utc => value.ToLocalTime(),
         _ => DateTime.SpecifyKind(value, DateTimeKind.Utc).ToLocalTime()
     };
+
+    private sealed class RankAggregate
+    {
+        public int UserId { get; set; }
+
+        public int Count { get; set; }
+
+        public DateTime LastCompletedAt { get; set; }
+
+        public int FirstRecordId { get; set; }
+    }
 }
