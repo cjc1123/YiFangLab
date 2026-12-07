@@ -122,7 +122,17 @@ public class AdminDatasetController(
         };
 
         db.Datasets.Add(dataset);
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (DbConflict.IsUniqueViolation(exception))
+        {
+            // 并发下另一个请求抢先写入了同名同版本：上面的预查拦不住，这里补中文提示，不 500。
+            db.ChangeTracker.Clear();
+            ModelState.AddModelError(nameof(input.Name), "同名同版本的数据集已经存在，请换一个版本号。");
+            return View(input);
+        }
 
         await AuditLogService.WriteAsync(
             db,
