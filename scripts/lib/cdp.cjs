@@ -126,7 +126,7 @@ async function login(page, account, password) {
         const input = document.getElementById(id);
         if (!input) return false;
         input.focus();
-        input.value = ${JSON.stringify(account)};
+        input.value = value;
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.dispatchEvent(new Event('change', { bubbles: true }));
         return true;
@@ -139,6 +139,17 @@ async function login(page, account, password) {
   );
   if (!done) throw new Error('登录表单结构变了：找不到账号或密码输入框');
   await wait(2500);
+
+  // 提交后仍停在登录页说明凭据被拒；不拦住的话，后续页面会静默拍成登录页。
+  const stillOnLogin = await page.js(
+    `location.pathname.toLowerCase().startsWith('/auth/login')`
+  );
+  if (stillOnLogin) {
+    const message = await page.js(
+      `(document.querySelector('.account-validation')?.innerText || '').trim()`
+    );
+    throw new Error('登录失败：' + (message || '仍停留在登录页'));
+  }
 }
 
 module.exports = { launch, login, wait };
