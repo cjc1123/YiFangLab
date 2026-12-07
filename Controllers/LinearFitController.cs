@@ -73,6 +73,7 @@ namespace YiFangLab.Controllers
             var rSquared = varianceY <= 0 ? 0 : 1 - meanSquaredError / varianceY;
 
             var experiment = await db.Experiments
+                .AsNoTracking()
                 .FirstOrDefaultAsync(item => item.Type == ExperimentType.LinearFit, cancellationToken);
             if (experiment is null)
             {

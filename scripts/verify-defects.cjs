@@ -338,12 +338,35 @@ async function verifyCsvAdmin(page) {
     'status=' + auditCsv.status + ' length=' + auditCsv.length);
 }
 
+// A12：只读查询补 AsNoTracking 之后，实验记录仍然要能正常保存（服务端重算 MSE 与 R²）。
+async function verifyLinearFitSave(page) {
+  await page.go('/LinearFit');
+  const result = await page.js('(async () => {' +
+    ' const tokenEl = document.querySelector(\'input[name="__RequestVerificationToken"]\');' +
+    ' if (!tokenEl) return { error: "页面里没有防伪令牌" };' +
+    ' const response = await fetch("/LinearFit/SaveRecord", {' +
+    '   method: "POST",' +
+    '   headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", "RequestVerificationToken": tokenEl.value },' +
+    '   body: JSON.stringify({ slope: 1.5, intercept: 0.5, durationSeconds: 12 }),' +
+    '   credentials: "same-origin"' +
+    ' });' +
+    ' return { status: response.status, text: await response.text() };' +
+    '})()');
+
+  let payload = null;
+  try { payload = JSON.parse(result.text); } catch { payload = null; }
+  record('A12 实验记录仍能保存',
+    result.status === 200 && payload && payload.ok === true && Number.isFinite(payload.recordId),
+    'status=' + result.status + ' 返回=' + JSON.stringify(payload));
+}
+
 function cleanupTestData() {
   const statements = [
     "DELETE FROM FeedbackEntries WHERE Body LIKE N'%回归脚本提交%'",
     "DELETE FROM Datasets WHERE Name = N'A4回归临时数据集'",
     "DELETE FROM Datasets WHERE FilePath = N'Data/Labs/zz-a9-formula-temp.json'",
     "DELETE FROM ExperimentNotes WHERE Title = N'=1+1'",
+    `DELETE FROM ExperimentRecords WHERE CreatedAt >= '${runStartedAt}'`,
     `DELETE FROM AuditLogEntries WHERE CreatedAt >= '${runStartedAt}'`
   ];
   for (const account of helperAccounts) {
@@ -395,6 +418,7 @@ async function main() {
     await login(page, 'student', 'Student1234');
     await verifyFeedback(page);
     await verifyCsvNotes(page);
+    await verifyLinearFitSave(page);
 
     await page.send('Network.clearBrowserCookies');
     await login(page, 'admin', 'Admin1234');
