@@ -58,6 +58,15 @@ public class QuizController(AppDbContext db) : AccountPageBase(db)
 
         var score = reviews.Count(item => item.IsCorrect);
 
+        // 数据库重置或账号被删后，旧 Cookie 可能还指向不存在的用户；
+        // 这里再核对一次，避免插入 QuizAttempts 时撞外键约束。
+        if (!await Db.Users.AnyAsync(
+                item => item.Id == CurrentUserId && item.Status == AccountStatus.Active,
+                cancellationToken))
+        {
+            return Unauthorized(new { ok = false, message = "登录状态已失效，请重新登录。" });
+        }
+
         var attempt = new QuizAttempt
         {
             UserId = CurrentUserId,

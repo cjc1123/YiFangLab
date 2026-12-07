@@ -79,6 +79,7 @@ app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseAuthentication();
+app.UseMiddleware<StaleCookieMiddleware>();
 app.UseAuthorization();
 
 app.MapStaticAssets();
