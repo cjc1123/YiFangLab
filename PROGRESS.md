@@ -1,11 +1,11 @@
 # 翻新进度（PROGRESS）
 
 > 长程任务进度账。**上下文被压缩或会话中断后，第一动作是读本文件接续**，不依赖对话记忆，不重复已完成项。
-> 状态：进行中 · 最后更新 2026-12-08 01:25 · 关联计划：docs/视觉翻新计划.md
+> 状态：进行中 · 最后更新 2026-12-08 01:57 · 关联计划：docs/视觉翻新计划.md
 
 ## 当前里程碑
 
-**M3 轨道一缺陷修复 —— 夜间任务书的 10 项 must 已全部完成并各自提交；下一步是 should（A7、A8）与 nice（清理 wwwroot/lib、抽 tokens.css）**
+**M3 轨道一缺陷修复已收尾：A1–A14 里除 A11（本轮不做）外 13 项全部已修并各自提交；夜间任务书的 must / should / nice 全部完成。下一步是 M4 轨道二（CSS / JS / C# 三批代码整理）**
 
 > 2026-12-07 修正：M2 的登录助手有 bug（密码框被填成账号名），学生页与后台页的基线此前拍到的都是登录页。
 > 已修脚本（fb06021）并重拍基线、重跑门禁；本文件的门禁数据以修正后为准。
@@ -25,8 +25,8 @@
 | A12 | 只读查询缺 AsNoTracking | 已修 | 9739bfd |
 | A10 | 实验一、实验二数据文件缺失直接 500 | 已修 | fc5562f |
 | A14 | 头像只验魔数，坏图也能入库 | 已修 | f5eef62 |
-| A7 | CSV 上传通过后不回填 RecordCount | 待修（should） | — |
-| A8 | 排行/洞察整表读进内存 | 待修（should） | — |
+| A7 | CSV 上传通过后不回填 RecordCount | 已修 | 2ab05fc |
+| A8 | 排行/洞察整表读进内存 | 已修 | 45f48a8 |
 | A11 | 每个已登录请求多一次 DB 往返 | **本轮不做** | 与 A1 的安全目标冲突（缓存会延迟吊销生效） |
 
 ## 夜间任务书 2026-12-08（起点 00:11，用户明示夜间不提问）
@@ -48,17 +48,17 @@
 9. A14 头像只验魔数 → 入库前试解码 ✅ f5eef62
 10. A10 实验页数据文件缺失处理不一致 → 统一 503 友好页 ✅ fc5562f
 
-**should**
+**should（2 项，全部完成）**
 
-11. A7 CSV 上传通过后回填 RecordCount，并在页面写清生效范围
-12. A8 排行/洞察整表读内存 → SQL 端聚合（指标必须逐字不变）
+11. A7 CSV 上传通过后回填 RecordCount，并在页面写清生效范围 ✅ 2ab05fc
+12. A8 排行/洞察整表读内存 → SQL 端聚合（指标逐字不变）✅ 45f48a8
 
-**nice**
+**nice（2 项，全部完成）**
 
-13. 清理 `wwwroot/lib` 未引用资产（D-060 已授权，删前逐个 grep）
-14. 轨道二第一刀：抽 `tokens.css` 唯一根变量
+13. 清理 `wwwroot/lib` 未引用资产（删 49 个 / 8.04MB，保留 11 个；jQuery 改按需加载）✅ e2b9e51
+14. 轨道二第一刀：抽 `tokens.css` 唯一根变量（4 份重复色板 → 1 份，172 处引用统一）✅ 4d94fbd
 
-**验收门**：每项独立提交 + 本次新生成的命令输出；收尾派只读子代理对照 must 清单与 DECISIONS 终检；产出 `NIGHT-REPORT.html` 与一键自检脚本。
+**验收门**：每项独立提交 + 本次新生成的命令输出 ✅；收尾派只读子代理对照 must 清单与 DECISIONS 终检；产出 `NIGHT-REPORT.html` 与一键自检脚本 ✅（`scripts/selfcheck.cjs` 已入库）。
 
 ## 里程碑清单
 
@@ -67,8 +67,8 @@
 | M0 | 现状体检 + 视觉基线（47 张，1440/768/390 三档） | 完成 | docs/renovation/baseline/ + baseline.json | c7e0589 |
 | M1 | 翻新计划 + 决策固化 + 进度账 | 完成 | docs/视觉翻新计划.md、DECISIONS.md D-056~D-062 | dafc053 |
 | M2 | 门禁固化：验收脚本与基线入库 + visual-check 自动检查 | 完成（证据已修正） | 登录助手修复后重拍 47 张基线 | c7e0589、fb06021 |
-| M3 | 轨道一：缺陷修复 A1–A14 | **must 十项完成**，A7/A8 待修 | 缺陷回归 51 项全绿、并发回归 8 项全绿、视觉门禁 65 页 × 3 档 0 违规 | 见上表 |
-| M4 | 轨道二：代码整理（CSS / JS / C# 三批） | 待办 | — | 三批各一个提交 |
+| M3 | 轨道一：缺陷修复 A1–A14 | **完成**（A11 本轮不做） | 缺陷回归 56 项、并发回归 8 项、资产门禁 19 项、视觉门禁 65 页 × 3 档 0 违规 | 见上表 |
+| M4 | 轨道二：代码整理（CSS / JS / C# 三批） | 待办（已开第一刀：tokens.css） | — | 三批各一个提交 |
 | M5 | 轨道三：设计地基 + 组件合并 | 待办 | — | 两个提交 |
 | M6 | 轨道三：实验台共享层 | 待办 | — | 每实验页一个提交 |
 | M7 | 轨道三：样板页（实验台 / 列表 / 首页 / 后台） | 待办 | — | 每页一个提交 |
@@ -78,17 +78,16 @@
 
 ## 下一步（接续点）
 
-1. 读 DECISIONS.md 的 D-056 ~ D-067 —— 最高裁决依据
+1. 读 DECISIONS.md 的 D-056 ~ D-071 —— 最高裁决依据
 2. 读 docs/视觉翻新计划.md
 3. 先跑一键自检确认基线干净：`node scripts/selfcheck.cjs`
-4. 接着做 **should**：A7（上传通过后回填 RecordCount）、A8（排行/洞察改 SQL 端聚合，指标必须逐字不变）
-5. 再做 **nice**：清理 `wwwroot/lib` 未引用文件（D-060 已授权，删前逐个 grep，移入 .trash/）、抽 `tokens.css`
-6. 之后进入 M4 轨道二（CSS / JS / C# 三批整理）
+4. 进入 **M4 轨道二**：CSS / JS / C# 三批整理（`tokens.css` 已是第一刀；后续重点是 89 个视图里 61% 混用两套类名体系、实验页 scoped CSS 71.5KB 的重复）
+5. 之后 M5 轨道三（设计地基 + 组件合并），再按 M6–M10 推进
 
 ## 常用命令（可直接照抄）
 
 ```bash
-# 一键自检：构建 → 起实例 → 缺陷回归 + 并发回归 + 视觉门禁 → 收尾
+# 一键自检：构建 → 起实例 → 缺陷回归 + 并发回归 + 资产门禁 + 视觉门禁 → 收尾
 node scripts/selfcheck.cjs
 
 # 启动开发实例（Development 会自动迁移并播种；数据在 SQL Server LocalDB 的 YiFangLab 库）
@@ -106,8 +105,16 @@ node scripts/verify-defects.cjs http://localhost:5025 "C:\Program Files (x86)\Mi
 # 并发回归（A5/A6；两路浏览器会话各发 12 个并发请求）
 node scripts/verify-concurrency.cjs http://localhost:5025 "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
+# 资产门禁（jQuery 按需加载 + tokens.css 色板解析）
+node scripts/verify-assets.cjs http://localhost:5025 "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+
 # 视觉门禁（需要实例已启动）
 node scripts/visual-check.cjs http://localhost:5025 "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --report docs/renovation/visual-check-report.json
+
+# 页面可见文本快照：改动前后逐字对比（指标不变类改动的验收手段）
+node scripts/snapshot-pages.cjs .trash/before.json http://localhost:5025 "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+node scripts/snapshot-pages.cjs .trash/after.json  http://localhost:5025 "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+node -e "const a=require('./.trash/before.json'),b=require('./.trash/after.json'); for (const k of Object.keys(a)) if (a[k]!==b[k]) console.log('DIFF '+k);"
 
 # 重拍视觉基线
 node scripts/capture-baseline.cjs http://localhost:5025 "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
@@ -134,6 +141,10 @@ powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1
 | D-065 | A14 不引入图像库：用内置类型做结构化校验（CRC32 + zlib 解压 + 段结构） |
 | D-066 | 并发写冲突统一走 Services/DbConflict，冲突后给真实状态或中文提示，不 500 |
 | D-067 | 回归脚本自建自删夹具；并发回归独立成脚本 |
+| D-068 | 记录数 = 数据文件里 samples 的条数；不用上传 CSV 的行数顶替 |
+| D-069 | 排行/洞察统计一律 SQL 端聚合；指标逐字不变是验收红线 |
+| D-070 | wwwroot/lib 删 49 留 11（含 sourceMappingURL 指向的 2 个 map 与 4 个 LICENSE）；jQuery 改按需加载 |
+| D-071 | 色板收敛到 tokens.css 的 --ui-* 唯一根定义，色值不变 |
 
 ## 工作纪律
 
@@ -151,12 +162,16 @@ powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1
 - 数据集页容器占 90.9%，内容网格只占 58.4%，右侧 464px 空置
 - 决策树页左右卡高度差 53px（427×597 vs 853×650），留白在右侧卡内部
 - 实验页 scoped CSS 71.5KB，占自定义 CSS 137.5KB 的 53%
-- wwwroot/lib 9.3MB / 60 个文件，实际只引用 5 个；jQuery 87KB 全局加载但零使用
 - 89 个视图中 **54 个（61%）混用两套以上类名体系**
-- 门禁现状：`node scripts/visual-check.cjs` **65 页 × 3 档、0 违规**（审计表为空时跳过 `/AuditLog/Details/1` 并写进报告）
-- 缺陷回归 `node scripts/verify-defects.cjs` **51 项全绿**（A13 三项、A3 九项、A9 六项、A12 一项、A14 十一项、A4 九项、A10 六项、A1 四项）
-- 并发回归 `node scripts/verify-concurrency.cjs` **8 项全绿**；修复前同一套测试 A5 有 13/24 个 500、A6 有 8/24 个 500
-- 数据库基准状态：**1 数据集 / 0 反馈 / 0 审计 / 3 用户（admin、student、qwert）/ 2 笔记 / 0 实验记录 / 2 收藏**；头像只有 admin 有
+- `wwwroot/lib`：**9.3MB / 60 个文件 → 1.30MB / 11 个文件**（删 49 个共 8.04MB，移入 `.trash/lib-unreferenced/`）
+- jQuery（87KB）不再全局加载，只在 10 个带表单校验的页面按需加载
+- 色板：4 份前缀定义（account / community / admin / dataset）→ `tokens.css` 唯一根定义，172 处引用统一成 `--ui-*`
+- 门禁现状（本次新生成）：
+  - 缺陷回归 `verify-defects.cjs` **56 项全绿**（A13 三、A3 九、A9 六、A12 一、A14 十一、A4 九、A10 六、A7 五、A1 四）
+  - 并发回归 `verify-concurrency.cjs` **8 项全绿**；修复前同一套测试 A5 有 13/24 个 500、A6 有 8/24 个 500
+  - 资产门禁 `verify-assets.cjs` **19 项全绿**
+  - 视觉门禁 `visual-check.cjs` **65 页 × 3 档、0 违规**（审计表为空时跳过 `/AuditLog/Details/1` 并写进报告）
+- 数据库基准状态：**1 数据集（RecordCount=599）/ 0 反馈 / 0 审计 / 0 导入批次 / 3 用户（admin、student、qwert）/ 2 笔记 / 0 实验记录 / 2 收藏**；头像只有 admin 有
 
 ## 踩过的坑（别重试）
 
@@ -164,7 +179,11 @@ powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1
 - **库里存的是 UTC**：手工写清理 SQL 时按本地日期删会漏干净。脚本里的 `runStartedAt` 用 `toISOString()`（UTC）才对得上。
 - **HTML 中文会被编成数字实体**：断言页面文案前先 `DOMParser` 解码，否则永远匹配不到。
 - **并发测试要先看数据**：回归脚本的清理语句不能删掉种子数据（本次误删过 student 的收藏，已改成「恢复成测试前状态」）。
+- **ASP.NET Core 的 `data-val` 标在输入框上，不在 `<form>` 上**：判断「表单接了客户端校验」要看 `$.validator.unobtrusive` 是否存在、输入框有没有 `data-val`，不要去查 form 的属性。
+- **已登录时访问 `/Auth/Login` 会被直接跳走**：脚本里要换账号登录，必须先 `Network.clearBrowserCookies` 清会话，否则找不到账号密码输入框。
+- **`sourceMappingURL` 也算引用**：清理 vendored 库时，min 文件末尾指向的 `.map` 要一并保留，否则开发者工具里会留下悬空引用；MIT 库的 LICENSE 也要留。
+- **PowerShell 控制台回显 UTF-8 中文会变乱码**：判断文件内容用 `tools.read` 或 `[System.IO.File]::ReadAllText`，不要相信 `Get-Content` 的回显；改写文件用 `ReadAllText` + `WriteAllText(UTF8 无 BOM)` 才不会破坏中文注释。
 - `Remove-Item` 被 hard safety policy 拦截 → 用顶层 `rm "路径"` 走 mavis-trash；`Move-Item` / `Copy-Item` 可用。
-- `tools.write` 覆盖已存在文件前必须先 `tools.read`；`.cs` 是 LF、`.md`/`.cjs` 是 CRLF。
+- `tools.write` 覆盖已存在文件前必须先 `tools.read`；`.cs` 是 LF、`.md`/`.cjs` 是 CRLF（`wwwroot/css` 下两种都有）。
 - 实例运行期间 `dotnet build` 报 MSB3021/MSB3027（exe 被占用），不是代码错误；构建前先停实例。
 - 无头 Edge 偶发 `ECONNREFUSED`（CDP 端口），重跑即可；按 `--user-data-dir` 含 `yifang-cdp-` 精确清理自己拉起的无头进程。

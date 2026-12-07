@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>夜间报告 · 2026-12-08 · YiFangLab 翻新</title>
+<style>
+:root {
+  --ink: #18312c;
+  --muted: #51645d;
+  --line: #dce7e1;
+  --green: #126046;
+  --green-dark: #0c4935;
+  --soft: #edf7f3;
+  --danger: #a12d2d;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--ink);
+  background: #fff;
+}
+.wrap { max-width: 62rem; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+header { border-bottom: 1px solid var(--line); padding-bottom: 1.5rem; margin-bottom: 2rem; }
+h1 { font-size: 1.7rem; font-weight: 600; margin: 0 0 .5rem; }
+h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 3rem 0 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+h3 { font-size: 1rem; font-weight: 600; margin: 2rem 0 .5rem; }
+p { margin: 0 0 1rem; }
+ul, ol { margin: 0 0 1rem; padding-left: 1.4rem; }
+li { margin-bottom: .55rem; }
+.meta { color: var(--muted); font-size: .9rem; }
+.note { color: var(--muted); font-size: .9rem; }
+.lead {
+  background: var(--soft);
+  padding: 1.25rem 1.5rem;
+  border-radius: 6px;
+  font-size: 1.02rem;
+  margin-bottom: 1rem;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 1.5rem;
+  font-size: .92rem;
+}
+th, td {
+  text-align: left;
+  padding: .6rem .75rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+th { font-weight: 600; color: var(--green-dark); white-space: nowrap; }
+td:first-child { white-space: nowrap; }
+code {
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: .88em;
+  background: var(--soft);
+  padding: .1em .35em;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+.table-scroll {
+  overflow-x: auto;
+  margin: 0 0 1.5rem;
+  -webkit-overflow-scrolling: touch;
+}
+.table-scroll table {
+  margin: 0;
+  min-width: 34rem;
+}
+@media (max-width: 40rem) {
+  .wrap { padding: 2rem 1rem 3rem; }
+  th, td { padding: .5rem .55rem; }
+}
+.ok { color: var(--green); font-weight: 600; }
+.warn { color: var(--danger); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>夜间报告 · YiFangLab 翻新</h1>
+  <p class="meta">2026-12-08 · 本轮从 12-07 23:52 开始，凌晨收尾 · 分支 <code>main</code> · 全部为本地提交，未 push</p>
+</header>
+
+<h2>一句话结论</h2>
+<p class="lead">
+M3 轨道一的 14 个缺陷项收尾了：<strong>A11 按计划不做，其余 13 项全部已修并各自提交</strong>。
+顺手把两项 nice 也做完了——清掉 8.04MB 未引用的前端资产、把四份重复色板收敛成一份。
+四道门禁全绿，外观经逐像素比对确认没有变化。所有改动都是本地 commit，没有 push。
+</p>
+
+<h2>门禁结果（收尾前的最终自检，本次新生成）</h2>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>门禁</th><th>结果</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>构建</td><td class="ok">通过</td><td><code>dotnet build --no-incremental</code>，0 警告 0 错误</td></tr>
+    <tr><td>缺陷回归</td><td class="ok">56 项全绿</td><td>A13 三、A3 九、A9 八、A12 一、A14 十一、A4 九、A10 六、A7 五、A1 四</td></tr>
+    <tr><td>并发回归</td><td class="ok">8 项全绿</td><td>A5 四项、A6 四项；两路浏览器会话各 12 个并发请求，5xx 为 0</td></tr>
+    <tr><td>资产门禁</td><td class="ok">19 项全绿</td><td>jQuery 按需加载、客户端校验生效、<code>tokens.css</code> 色板在 6 个页面解析正确、全程无 4xx/5xx 与脚本报错</td></tr>
+    <tr><td>视觉门禁</td><td class="ok">0 违规</td><td>65 页 × 1440 / 768 / 390 三档</td></tr>
+    <tr><td>一键自检</td><td class="ok">6 步全绿</td><td><code>node scripts/selfcheck.cjs</code>：构建 → 起实例 → 四道门禁 → 关实例，不留孤儿进程</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">门禁覆盖范围：缺陷回归覆盖 A1 / A3 / A4 / A7 / A9 / A10 / A12 / A13 / A14；并发回归覆盖 A5 / A6；<strong>A2（生产环境启动探测）与 A8（SQL 端聚合）没有自动化门禁</strong>，A8 只有改动前后的逐字快照对比。</p>
+
+<h2>夜间完成的事</h2>
+
+<h3>轨道一缺陷修复 · 13 项</h3>
+<p class="note">其中 10 项是夜间任务书的 must；A3（反馈缺字段直接 500）在任务书开工前的 23:57 已经修完，列在这里一并交代。</p>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>提交</th><th>缺陷</th><th>改了什么</th></tr></thead>
+  <tbody>
+    <tr><td><code>4d48afb</code></td><td>A3 反馈缺字段直接 500</td><td>服务端校验后给中文提示</td></tr>
+    <tr><td><code>ef75d62</code></td><td>A4 管理端 FilePath 不校验</td><td>写入与下载两侧都限制到 <code>Data/Labs</code> 下的 <code>.json</code> 相对路径</td></tr>
+    <tr><td><code>736c243</code></td><td>A1 降权后旧 Cookie 仍带 Admin 角色</td><td>中间件同时比对角色</td></tr>
+    <tr><td><code>91d4f22</code></td><td>A2 生产环境不自动迁移</td><td>启动阶段探测库与核心表，缺失就中文提示并退出</td></tr>
+    <tr><td><code>9bc14a3</code></td><td>A13 无友好 404 / 错误页</td><td>中文状态码页，状态码保持不变</td></tr>
+    <tr><td><code>6d48e93</code></td><td>A9 导出 CSV 未防公式注入</td><td>新增 <code>Services/CsvCell</code>，四个导出入口统一走它</td></tr>
+    <tr><td><code>7f30cb5</code></td><td>A5 收藏 Toggle 并发撞复合主键</td><td>新增 <code>Services/DbConflict</code>，冲突后按库里真实状态返回</td></tr>
+    <tr><td><code>aa6b244</code></td><td>A6 数据集重名同版本唯一键冲突</td><td>捕获唯一冲突后回填与预查相同的中文提示</td></tr>
+    <tr><td><code>9739bfd</code></td><td>A12 只读查询缺 AsNoTracking</td><td>补在真正只读的查询上；要写回的保持不动</td></tr>
+    <tr><td><code>fc5562f</code></td><td>A10 实验页数据文件缺失处理不一致</td><td>新增共享 503 页，页面与导出给友好页、保存接口给 503 JSON</td></tr>
+    <tr><td><code>f5eef62</code></td><td>A14 头像只验魔数</td><td>PNG 逐块核对 CRC32 并真正解出 IDAT，JPEG / WebP 查段结构</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>should · 2 项</h3>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>提交</th><th>缺陷</th><th>改了什么</th></tr></thead>
+  <tbody>
+    <tr><td><code>2ab05fc</code></td><td>A7 上传通过后不回填记录数</td><td>新增 <code>Services/DatasetRecordCounter</code>，登记时与上传通过后各回填一次；<strong>特意没有拿 CSV 行数顶替</strong>（详情页自己读文件算统计，两数不一致会打架），并在页面写清生效范围</td></tr>
+    <tr><td><code>45f48a8</code></td><td>A8 排行/洞察整表读进内存</td><td>排行与洞察的统计全部改成 SQL 端聚合；「我的排名」不再 <code>take: int.MaxValue</code> 拉全表</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>nice · 2 项</h3>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>提交</th><th>内容</th></tr></thead>
+  <tbody>
+    <tr><td><code>e2b9e51</code></td><td>清理 <code>wwwroot/lib</code>：60 个文件删 49 个（8.04MB，移入 <code>.trash/lib-unreferenced/</code>），保留 11 个；jQuery 从全局加载改成只在 10 个表单页按需加载，并删掉空的 importmap 标签</td></tr>
+    <tr><td><code>4d94fbd</code></td><td>新增 <code>wwwroot/css/tokens.css</code> 作为全站色板唯一根定义；四个页面族各自那份前缀色板定义整段删除，172 处引用统一成 <code>--ui-*</code>，色值一个字节没变</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>工具与账本</h3>
+<ul>
+  <li><code>6cca3e5</code> 入库 <code>scripts/selfcheck.cjs</code>（一键自检）与 <code>scripts/snapshot-pages.cjs</code>（页面可见文本快照，用于指标不变类改动的逐字对比）</li>
+  <li>新增 <code>scripts/verify-assets.cjs</code> 资产门禁并接入一键自检</li>
+  <li><code>DECISIONS.md</code> 补 D-065 ~ D-071；<code>PROGRESS.md</code> 已按真实哈希重写</li>
+</ul>
+
+<h2>指标未变（A8 的红线）</h2>
+<p>改动前后用 <code>snapshot-pages.cjs</code> 抓 15 个页面的可见文本逐字对比：<strong class="ok">0 处差异</strong>。覆盖总榜、四个单实验榜、我的排名、洞察三档、实验表四种排序、数据集表两种排序。</p>
+<ul>
+  <li>并列场景用临时记录构造（两人完成数相同且最近完成时间完全相同），名次与顺序不变</li>
+  <li>空数据（0 条记录）下 15 个页面全部正常，平均用时显示「—」</li>
+  <li>验证用的 15 条临时记录已全部删除，库里 0 条残留</li>
+</ul>
+
+<h2>外观未变（像素级比对）</h2>
+<p>把 M2 拍的 47 张视觉基线与当前重新抓拍的 47 张做逐像素比对：<strong class="ok">43 张逐字节一致</strong>，4 张有差异，<strong>全部由日期或文案解释，没有一张来自本轮的样式或脚本改动</strong>。</p>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>截图</th><th>差异</th><th>原因</th></tr></thead>
+  <tbody>
+    <tr><td><code>base-admin-dataset-1440.png</code></td><td>9.43%</td><td>A7 在数据集管理页新增了一段说明文字，内容下移</td></tr>
+    <tr><td><code>base-student-studylog-1440.png</code></td><td>2.49%</td><td>学习日志按「今天」滚动 30 天 / 月历区间</td></tr>
+    <tr><td><code>base-student-insights-1440.png</code></td><td>0.023%</td><td>近 7 天趋势的日期标签从 12/1–12/7 变成 12/2–12/8</td></tr>
+    <tr><td><code>base-admin-dashboard-1440.png</code></td><td>0.023%</td><td>页面上的「刷新于 yyyy-MM-dd HH:mm」时间戳</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>待你裁决</h2>
+<p>这几条我按默认选项执行了，都记在 <code>DECISIONS.md</code> 里；你早上看一眼，需要改的话改动都很小。</p>
+<ol>
+  <li><strong>D-063 生产环境是否改为自动迁移？</strong>现状是启动探测 + 中文提示后退出。要改的话把探测换成 <code>MigrateAsync()</code> 即可。</li>
+  <li><strong>D-064 种子固定账号是否改为仅 Development 播种？</strong>现状是保持全环境播种。若要改，需要同时给生产环境提供首个管理员的创建方式，否则会没有管理员可登录。</li>
+  <li><strong>D-065 头像校验是否允许引入一个图像处理包？</strong>受「不新增 NuGet 包」红线约束，现在做的是结构化校验（CRC32 + zlib 解压 + 段结构），不是真正的像素级解码。允许加包的话可以升级。</li>
+  <li><strong>D-070 <code>wwwroot/lib</code> 保留了 11 个文件，而 D-060 写的是「只保留 5 个」。</strong>多留的 6 个是：两个被 min 文件 <code>sourceMappingURL</code> 指向的 map（删掉会在开发者工具里留下悬空引用）和 4 个 LICENSE（MIT 许可要求保留版权声明）。要不要按原授权删到 5 个？</li>
+  <li><strong>仓库外的临时目录 <code>D:\Project\_yifang-scratch\hashcheck</code> 要不要删？</strong>是个 .NET 10 控制台小程序，只用 FrameworkReference，不在仓库内。</li>
+</ol>
+
+<h2>没做 / 未验证</h2>
+<ul>
+  <li><strong>A11（每个已登录请求多一次 DB 往返）本轮不做</strong>：与 A1 的安全目标冲突，缓存会延迟吊销生效。</li>
+  <li><strong>视觉基线的 47 张没有重拍</strong>：它是轨道三视觉改动的「改动前」参照，重拍会覆盖掉。本轮改动的外观未变已由上面的像素比对证明。</li>
+  <li><strong>A8「聚合确实发生在 SQL 端」没有取到 SQL 文本证据</strong>：LocalDB 的计划缓存里只有我自己的 sqlcmd 语句。依据是 EF Core 3+ 对 <code>GroupBy</code> / 聚合不做客户端求值、翻译失败会直接抛异常，而 15 个页面全部返回 200 且逐字一致。</li>
+  <li><strong>M4 轨道二只开了第一刀</strong>（<code>tokens.css</code>），CSS / JS / C# 三批整理还没做；M5–M10 全部待办。</li>
+  <li><strong>这轮没有重跑全站功能回归</strong>：门禁覆盖的是本轮修的缺陷项，不是 47 条路由与全部交互流程。</li>
+</ul>
+
+<h2>数据与临时文件状态</h2>
+<ul>
+  <li>数据库已回到基准：1 数据集（RecordCount=599）/ 0 反馈 / 0 审计 / 0 导入批次 / 3 用户 / 2 笔记 / 0 实验记录 / 2 收藏；头像只有 admin 有</li>
+  <li><code>.trash/</code> 里留有本轮证据与可回退文件：<code>a8-before.json</code> / <code>a8-after.json</code> / <code>a8-empty.json</code>、<code>lib-unreferenced/</code>（49 个被移走的文件，可原样移回）、<code>baseline-now/</code>（47 张当前截图）、若干一次性脚本</li>
+  <li>全部提交都是本地 commit，<strong>没有 push</strong></li>
+</ul>
+
+<h2>怎么继续</h2>
+<ol>
+  <li>读 <code>PROGRESS.md</code>（接续点）与 <code>DECISIONS.md</code>（最高裁决依据，最新到 D-071）</li>
+  <li>先跑 <code>node scripts/selfcheck.cjs</code> 确认基线干净（约 7 分钟）</li>
+  <li>进入 M4 轨道二：CSS / JS / C# 三批整理。已知重点是 89 个视图里 61% 混用两套以上类名体系，以及实验页 scoped CSS 71.5KB 的重复</li>
+</ol>
+
+</div>
+</body>
+</html>
