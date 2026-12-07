@@ -1,11 +1,11 @@
 # 翻新进度（PROGRESS）
 
 > 长程任务进度账。**上下文被压缩或会话中断后，第一动作是读本文件接续**，不依赖对话记忆，不重复已完成项。
-> 状态：进行中 · 最后更新 2026-12-07 · 关联计划：docs/视觉翻新计划.md
+> 状态：进行中 · 最后更新 2026-12-08 01:25 · 关联计划：docs/视觉翻新计划.md
 
 ## 当前里程碑
 
-**M3 轨道一缺陷修复 —— 进行中（A3、A4、A1、A2、A13 已修，下一项 A9 导出 CSV 公式注入）**
+**M3 轨道一缺陷修复 —— 夜间任务书的 10 项 must 已全部完成并各自提交；下一步是 should（A7、A8）与 nice（清理 wwwroot/lib、抽 tokens.css）**
 
 > 2026-12-07 修正：M2 的登录助手有 bug（密码框被填成账号名），学生页与后台页的基线此前拍到的都是登录页。
 > 已修脚本（fb06021）并重拍基线、重跑门禁；本文件的门禁数据以修正后为准。
@@ -14,12 +14,20 @@
 
 | # | 缺陷 | 状态 | 提交 |
 |---|---|---|---|
-| A3 | 反馈缺字段直接 500 | 已修 | 1603424 |
-| A4 | 管理端 FilePath 不校验（下载可回传任意文件字节） | 已修 | be36482 |
-| A2 | 生产环境不自动迁移 → 启动探测 + 中文提示后退出 | 已修 | 0733f9c |
-| A1 | 降权后旧 Cookie 仍带 Admin 角色 | 已修 | 83f56a3 |
-| A13 | 无友好 404 / 错误页（用户看到的是浏览器自带英文错误页） | 已修 | 4e01e3e |
-| A5–A12、A14 | 应修级 | 待修 | — |
+| A3 | 反馈缺字段直接 500 | 已修 | 4d48afb |
+| A4 | 管理端 FilePath 不校验（下载可回传任意文件字节） | 已修 | ef75d62 |
+| A1 | 降权后旧 Cookie 仍带 Admin 角色 | 已修 | 736c243 |
+| A2 | 生产环境不自动迁移 → 启动探测 + 中文提示后退出 | 已修 | 91d4f22 |
+| A13 | 无友好 404 / 错误页 | 已修 | 9bc14a3 |
+| A9 | 导出 CSV 未防公式注入 | 已修 | 6d48e93 |
+| A5 | 收藏 Toggle 并发撞复合主键 → 500 | 已修 | 7f30cb5 |
+| A6 | 数据集重名同版本未捕获唯一键冲突 → 500 | 已修 | aa6b244 |
+| A12 | 只读查询缺 AsNoTracking | 已修 | 9739bfd |
+| A10 | 实验一、实验二数据文件缺失直接 500 | 已修 | fc5562f |
+| A14 | 头像只验魔数，坏图也能入库 | 已修 | f5eef62 |
+| A7 | CSV 上传通过后不回填 RecordCount | 待修（should） | — |
+| A8 | 排行/洞察整表读进内存 | 待修（should） | — |
+| A11 | 每个已登录请求多一次 DB 往返 | **本轮不做** | 与 A1 的安全目标冲突（缓存会延迟吊销生效） |
 
 ## 夜间任务书 2026-12-08（起点 00:11，用户明示夜间不提问）
 
@@ -27,18 +35,18 @@
 **时间预算**：至少 3 小时，至多 6 小时（06:00 前收尾）。
 **禁问规则**：低置信决策自行执行最优选项，记入 NIGHT-REPORT「待裁决」区。
 
-**must（未完成不算合格）**
+**must（10 项，全部完成）**
 
-1. A4 管理端 FilePath 不校验 → 限制到 `Data/Labs` 相对路径（写入与下载两侧）
-2. A1 降权后旧 Cookie 仍带 Admin 角色 → 中间件同时比对 Role，改角色/停用时重签或吊销
-3. A2 生产环境不自动迁移 → 非 Development 启动检测「库未建」后输出中文提示并退出（不动生产库）
-4. A13 无友好 404 / 错误页 → 中文状态码页
-5. A9 导出 CSV 未防公式注入
-6. A5 收藏 Toggle 并发撞复合主键 → 不 500
-7. A6 数据集重名同版本未捕获唯一键冲突 → 不 500
-8. A12 只读查询补 AsNoTracking
-9. A14 头像只验魔数 → 入库前试解码
-10. A10 实验页数据文件缺失处理不一致 → 统一 503 友好页
+1. A4 管理端 FilePath 不校验 → 限制到 `Data/Labs` 相对路径（写入与下载两侧）✅ ef75d62
+2. A1 降权后旧 Cookie 仍带 Admin 角色 → 中间件同时比对 Role ✅ 736c243
+3. A2 生产环境不自动迁移 → 非 Development 启动检测「库未建」后中文提示并退出 ✅ 91d4f22
+4. A13 无友好 404 / 错误页 → 中文状态码页 ✅ 9bc14a3
+5. A9 导出 CSV 未防公式注入 ✅ 6d48e93
+6. A5 收藏 Toggle 并发撞复合主键 → 不 500 ✅ 7f30cb5
+7. A6 数据集重名同版本未捕获唯一键冲突 → 不 500 ✅ aa6b244
+8. A12 只读查询补 AsNoTracking ✅ 9739bfd
+9. A14 头像只验魔数 → 入库前试解码 ✅ f5eef62
+10. A10 实验页数据文件缺失处理不一致 → 统一 503 友好页 ✅ fc5562f
 
 **should**
 
@@ -50,20 +58,16 @@
 13. 清理 `wwwroot/lib` 未引用资产（D-060 已授权，删前逐个 grep）
 14. 轨道二第一刀：抽 `tokens.css` 唯一根变量
 
-**本轮不做（记原因）**
-
-- A11 给中间件加短 TTL 缓存：与 A1 的安全目标直接冲突（缓存会延迟吊销生效），留待裁决。
-
 **验收门**：每项独立提交 + 本次新生成的命令输出；收尾派只读子代理对照 must 清单与 DECISIONS 终检；产出 `NIGHT-REPORT.html` 与一键自检脚本。
 
 ## 里程碑清单
 
 | # | 里程碑 | 状态 | 证据 | 提交 |
 |---|---|---|---|---|
-| M0 | 现状体检 + 视觉基线（47 张，1440/768/390 三档） | 完成 | docs/renovation/baseline/ + baseline.json | c7e0589（已入库） |
+| M0 | 现状体检 + 视觉基线（47 张，1440/768/390 三档） | 完成 | docs/renovation/baseline/ + baseline.json | c7e0589 |
 | M1 | 翻新计划 + 决策固化 + 进度账 | 完成 | docs/视觉翻新计划.md、DECISIONS.md D-056~D-062 | dafc053 |
-| M2 | 门禁固化：验收脚本与基线入库 + visual-check 自动检查 | 完成（证据已修正） | 登录助手修复后重拍 47 张基线；visual-check 65 页 × 3 档零违规 | c7e0589、fb06021 |
-| M3 | 轨道一：缺陷修复 A1–A14 | 待办 | — | 每项一个提交 |
+| M2 | 门禁固化：验收脚本与基线入库 + visual-check 自动检查 | 完成（证据已修正） | 登录助手修复后重拍 47 张基线 | c7e0589、fb06021 |
+| M3 | 轨道一：缺陷修复 A1–A14 | **must 十项完成**，A7/A8 待修 | 缺陷回归 51 项全绿、并发回归 8 项全绿、视觉门禁 65 页 × 3 档 0 违规 | 见上表 |
 | M4 | 轨道二：代码整理（CSS / JS / C# 三批） | 待办 | — | 三批各一个提交 |
 | M5 | 轨道三：设计地基 + 组件合并 | 待办 | — | 两个提交 |
 | M6 | 轨道三：实验台共享层 | 待办 | — | 每实验页一个提交 |
@@ -74,24 +78,33 @@
 
 ## 下一步（接续点）
 
-1. 读 DECISIONS.md 的 D-056 ~ D-062 —— 最高裁决依据
+1. 读 DECISIONS.md 的 D-056 ~ D-067 —— 最高裁决依据
 2. 读 docs/视觉翻新计划.md
-3. 执行 **M3（轨道一）**：按计划文档「轨道一 · 缺陷修复」的 A1–A14 逐项修，
-   **每修完一项立刻本地提交**。当前顺序：A3 → A4 → A2 → A1 → 其余应修级。
-4. 每项缺陷修完跑 `node scripts/verify-defects.cjs`（服务端 POST 回归）+ `node scripts/visual-check.cjs`，
-   附本次新生成的命令输出作为证据。
-5. 两项**需用户裁决**（种子固定账号是否改为仅开发环境播种、生产建库方式）已发问卷，
-   答案回来之前不动 A1/A2。
+3. 先跑一键自检确认基线干净：`node scripts/selfcheck.cjs`
+4. 接着做 **should**：A7（上传通过后回填 RecordCount）、A8（排行/洞察改 SQL 端聚合，指标必须逐字不变）
+5. 再做 **nice**：清理 `wwwroot/lib` 未引用文件（D-060 已授权，删前逐个 grep，移入 .trash/）、抽 `tokens.css`
+6. 之后进入 M4 轨道二（CSS / JS / C# 三批整理）
 
 ## 常用命令（可直接照抄）
 
 ```bash
+# 一键自检：构建 → 起实例 → 缺陷回归 + 并发回归 + 视觉门禁 → 收尾
+node scripts/selfcheck.cjs
+
 # 启动开发实例（Development 会自动迁移并播种；数据在 SQL Server LocalDB 的 YiFangLab 库）
 dotnet run --project YiFangLab.csproj
 # 实例地址 http://localhost:5025 ，账号 admin/Admin1234 、student/Student1234
 
-# 构建门禁
+# 构建门禁（实例运行时会报 MSB3021/MSB3027，先停实例再构建）
 dotnet build -v q --nologo
+# 从 .trash/ 恢复过文件、或用 Copy-Item 改过源码之后，必须全量重建，否则增量构建可能不重编：
+dotnet build --no-incremental -v q --nologo
+
+# 缺陷回归（需要实例已启动；环境变量 SQLCMD 指向 sqlcmd.exe）
+node scripts/verify-defects.cjs http://localhost:5025 "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+
+# 并发回归（A5/A6；两路浏览器会话各发 12 个并发请求）
+node scripts/verify-concurrency.cjs http://localhost:5025 "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
 # 视觉门禁（需要实例已启动）
 node scripts/visual-check.cjs http://localhost:5025 "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --report docs/renovation/visual-check-report.json
@@ -103,9 +116,7 @@ node scripts/capture-baseline.cjs http://localhost:5025 "C:\Program Files (x86)\
 powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1
 ```
 
-注意：实例运行期间 `dotnet build` 会因 exe 被占用而报 MSB3021/MSB3027，**先停实例再构建**。
-
-`scripts/verify-defects.cjs` 会真实提交一条反馈（写 FeedbackEntries 与审计记录），跑完要清掉测试数据。
+`scripts/verify-defects.cjs` 与 `scripts/verify-concurrency.cjs` 都会往库里写临时数据（反馈、审计、临时账号、临时数据集、收藏、头像、实验记录），跑完自带清理；夹具现在由脚本自建自删，不需要手工预置。
 
 ## 已锁定的裁决（摘要）
 
@@ -118,6 +129,11 @@ powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1
 | D-060 | 授权删除 wwwroot/lib 未引用文件（约 9MB），移入 .trash/ |
 | D-061 | 长程任务：每到里程碑立即本地提交，不 push；不真删文件，移入 .trash/ |
 | D-062 | 维护 PROGRESS.md 作为恢复接续点 |
+| D-063 | 生产环境不自动迁移，改为启动探测 + 中文提示后退出（待用户确认） |
+| D-064 | 种子固定账号保持现状，继续全环境播种（待用户确认） |
+| D-065 | A14 不引入图像库：用内置类型做结构化校验（CRC32 + zlib 解压 + 段结构） |
+| D-066 | 并发写冲突统一走 Services/DbConflict，冲突后给真实状态或中文提示，不 500 |
+| D-067 | 回归脚本自建自删夹具；并发回归独立成脚本 |
 
 ## 工作纪律
 
@@ -137,6 +153,18 @@ powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1
 - 实验页 scoped CSS 71.5KB，占自定义 CSS 137.5KB 的 53%
 - wwwroot/lib 9.3MB / 60 个文件，实际只引用 5 个；jQuery 87KB 全局加载但零使用
 - 89 个视图中 **54 个（61%）混用两套以上类名体系**
-- 门禁现状：`node scripts/visual-check.cjs` 当前 **0 违规**；页面数在 65/66 之间随审计表是否有记录变化（脚本动态取真实审计记录号，库为空时跳过该页并写进报告）
-- 审计日志表当前 **0 条**：`/AuditLog/Details/1` 返回 404 且响应体为空，用户看到的是浏览器自带错误页 —— A13（无友好 404 页）的直接证据
-- 基线：`docs/renovation/baseline/` 47 张（1440 全量 29 张 + 768 九张 + 390 九张），4.6MB，已入库
+- 门禁现状：`node scripts/visual-check.cjs` **65 页 × 3 档、0 违规**（审计表为空时跳过 `/AuditLog/Details/1` 并写进报告）
+- 缺陷回归 `node scripts/verify-defects.cjs` **51 项全绿**（A13 三项、A3 九项、A9 六项、A12 一项、A14 十一项、A4 九项、A10 六项、A1 四项）
+- 并发回归 `node scripts/verify-concurrency.cjs` **8 项全绿**；修复前同一套测试 A5 有 13/24 个 500、A6 有 8/24 个 500
+- 数据库基准状态：**1 数据集 / 0 反馈 / 0 审计 / 3 用户（admin、student、qwert）/ 2 笔记 / 0 实验记录 / 2 收藏**；头像只有 admin 有
+
+## 踩过的坑（别重试）
+
+- **增量构建会骗人**：用 Copy-Item 把文件恢复回去（时间戳比上一次编译还早）之后，`dotnet build` 报成功但没重编，跑起来仍是旧代码。改了源码时间戳不可信时用 `dotnet build --no-incremental`。
+- **库里存的是 UTC**：手工写清理 SQL 时按本地日期删会漏干净。脚本里的 `runStartedAt` 用 `toISOString()`（UTC）才对得上。
+- **HTML 中文会被编成数字实体**：断言页面文案前先 `DOMParser` 解码，否则永远匹配不到。
+- **并发测试要先看数据**：回归脚本的清理语句不能删掉种子数据（本次误删过 student 的收藏，已改成「恢复成测试前状态」）。
+- `Remove-Item` 被 hard safety policy 拦截 → 用顶层 `rm "路径"` 走 mavis-trash；`Move-Item` / `Copy-Item` 可用。
+- `tools.write` 覆盖已存在文件前必须先 `tools.read`；`.cs` 是 LF、`.md`/`.cjs` 是 CRLF。
+- 实例运行期间 `dotnet build` 报 MSB3021/MSB3027（exe 被占用），不是代码错误；构建前先停实例。
+- 无头 Edge 偶发 `ECONNREFUSED`（CDP 端口），重跑即可；按 `--user-data-dir` 含 `yifang-cdp-` 精确清理自己拉起的无头进程。
