@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using YiFangLab.Data;
@@ -77,7 +78,17 @@ namespace YiFangLab.Controllers
                 return NotFound();
             }
 
-            var content = await reader.ReadAsync(dataset.FilePath, cancellationToken);
+            LinearFitDataset content;
+            try
+            {
+                content = await reader.ReadAsync(dataset.FilePath, cancellationToken);
+            }
+            catch (Exception exception) when (exception is FileNotFoundException or InvalidDataException or JsonException)
+            {
+                // 数据文件缺失或路径不在白名单内：按 404 处理，不暴露站点目录结构。
+                return NotFound();
+            }
+
             var statistics = LinearFitStatistics.Compute(content.Samples);
             var scatter = DatasetScatterBuilder.Build(content.Samples);
 

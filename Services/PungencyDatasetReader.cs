@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.FileProviders;
 using YiFangLab.Models;
 
 namespace YiFangLab.Services;
@@ -12,11 +13,7 @@ public sealed class PungencyDatasetReader(IWebHostEnvironment environment)
 
     public async Task<PungencyDataset> ReadAsync(string path, CancellationToken cancellationToken = default)
     {
-        var file = environment.ContentRootFileProvider.GetFileInfo(path);
-        if (!file.Exists)
-        {
-            throw new FileNotFoundException("数据集文件不存在。", path);
-        }
+        var file = GetFile(path);
 
         await using var stream = file.CreateReadStream();
         var dataset = await JsonSerializer.DeserializeAsync<PungencyDataset>(
@@ -28,5 +25,22 @@ public sealed class PungencyDatasetReader(IWebHostEnvironment environment)
         }
 
         return dataset;
+    }
+
+    /// <summary>按白名单解析数据文件；路径越界与文件缺失都按「不存在」处理。</summary>
+    private IFileInfo GetFile(string path)
+    {
+        if (DatasetPathGuard.Resolve(path, environment.ContentRootPath) is null)
+        {
+            throw new FileNotFoundException("数据集文件不存在。", path);
+        }
+
+        var file = environment.ContentRootFileProvider.GetFileInfo(path);
+        if (!file.Exists)
+        {
+            throw new FileNotFoundException("数据集文件不存在。", path);
+        }
+
+        return file;
     }
 }

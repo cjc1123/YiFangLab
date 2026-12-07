@@ -40,7 +40,7 @@
                     <label asp-for="FilePath"></label>
                     <input asp-for="FilePath" class="form-control" maxlength="400"
                            placeholder="例如：Data/Labs/linear-fit-pharmacopoeia-2020.json" />
-                    <p class="account-hint">相对仓库根目录的路径；文件本身不需要在这次操作里上传。</p>
+                    <p class="account-hint">必须是 Data/Labs 目录下的 .json 相对路径，例如 Data/Labs/linear-fit-pharmacopoeia-2020.json；文件本身不需要在这次操作里上传。</p>
                     <span asp-validation-for="FilePath" class="account-error"></span>
                 </div>
 

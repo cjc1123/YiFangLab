@@ -85,6 +85,16 @@ public class AdminDatasetController(
 
         var name = input.Name.Trim();
         var version = input.Version.Trim();
+        var filePath = input.FilePath.Trim();
+
+        // 下载接口会按 FilePath 回传文件内容，所以登记时只接受站点内 Data/Labs 下的 .json 相对路径。
+        if (!DatasetPathGuard.IsAllowed(filePath, environment.ContentRootPath))
+        {
+            ModelState.AddModelError(
+                nameof(input.FilePath),
+                $"文件路径必须是 {DatasetPathGuard.AllowedFolder} 目录下的 .json 相对路径，例如 {LinearFitDatasetReader.DefaultPath}。");
+            return View(input);
+        }
 
         // Name + Version 在数据库上有唯一索引（Data/AppDbContext.cs:73），先查一次给出中文提示。
         var exists = await db.Datasets
@@ -100,7 +110,7 @@ public class AdminDatasetController(
         {
             Name = name,
             Version = version,
-            FilePath = input.FilePath.Trim(),
+            FilePath = filePath,
             Category = input.Category,
             FieldDescription = string.IsNullOrWhiteSpace(input.FieldDescription)
                 ? null

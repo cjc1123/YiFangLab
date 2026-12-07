@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using YiFangLab.Data;
@@ -38,7 +39,17 @@ namespace YiFangLab.Controllers
                 return NotFound();
             }
 
-            var content = await reader.ReadAsync(dataset.FilePath, cancellationToken);
+            LinearFitDataset content;
+            try
+            {
+                content = await reader.ReadAsync(dataset.FilePath, cancellationToken);
+            }
+            catch (Exception exception) when (exception is FileNotFoundException or InvalidDataException or JsonException)
+            {
+                // 数据文件缺失或路径不在白名单内：按 404 处理，不暴露站点目录结构。
+                return NotFound();
+            }
+
             var csv = BuildCsv(content.Samples);
             var payload = Encoding.UTF8.GetPreamble()
                 .Concat(Encoding.UTF8.GetBytes(csv))
@@ -57,7 +68,17 @@ namespace YiFangLab.Controllers
                 return NotFound();
             }
 
-            var bytes = await reader.ReadBytesAsync(dataset.FilePath, cancellationToken);
+            byte[] bytes;
+            try
+            {
+                bytes = await reader.ReadBytesAsync(dataset.FilePath, cancellationToken);
+            }
+            catch (FileNotFoundException)
+            {
+                // 路径越界与文件缺失都按 404 处理：这里绝不回传白名单之外的字节。
+                return NotFound();
+            }
+
             return File(bytes, "application/json; charset=utf-8", Path.GetFileName(dataset.FilePath));
         }
 
