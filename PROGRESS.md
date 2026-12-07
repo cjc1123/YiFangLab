@@ -5,7 +5,7 @@
 
 ## 当前里程碑
 
-**M1 规划与基线 —— 已完成**
+**M2 门禁固化 —— 已完成，下一步 M3 轨道一缺陷修复**
 
 ## 里程碑清单
 
@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | M0 | 现状体检 + 视觉基线（43 张，1440/768/390 三档） | 完成 | .zcode/workflow/screens/baseline/ | 未入库（本地） |
 | M1 | 翻新计划 + 决策固化 + 进度账 | 完成 | docs/视觉翻新计划.md、DECISIONS.md D-056~D-062 | M1 首个提交 |
-| M2 | 门禁固化：验收脚本与基线入库 + visual-check 自动检查 | 待办 | — | — |
+| M2 | 门禁固化：验收脚本与基线入库 + visual-check 自动检查 | 完成 | scripts/visual-check.cjs 66 页 × 3 档零违规；docs/renovation/baseline/ 47 张 | M2 提交 |
 | M3 | 轨道一：缺陷修复 A1–A14 | 待办 | — | 每项一个提交 |
 | M4 | 轨道二：代码整理（CSS / JS / C# 三批） | 待办 | — | 三批各一个提交 |
 | M5 | 轨道三：设计地基 + 组件合并 | 待办 | — | 两个提交 |
@@ -27,11 +27,14 @@
 
 1. 读 DECISIONS.md 的 D-056 ~ D-062 —— 最高裁决依据
 2. 读 docs/视觉翻新计划.md
-3. 执行 **M2**：
-   - 把 .zcode/workflow/baseline-capture.cjs 整理为 scripts/capture-baseline.cjs（含 768 档、student/admin 登录态）并入库
-   - 新增 scripts/visual-check.cjs：三档无横向滚动、无 console 异常、关键元素可见
-   - 43 张基线截图与基线清单入 docs/renovation/
-4. M2 结束立即本地提交，进入 M3
+3. 执行 **M3（轨道一）**：按计划文档「轨道一 · 缺陷修复」的 A1–A14 逐项修，
+   **每修完一项立刻本地提交**（A1 降权后旧 Cookie 越权、A2 生产环境不自动迁移、
+   A3 反馈缺字段 500、A4 数据集 FilePath 不校验 四项为已核实成立的阻断/高危项，优先）。
+   修复顺序建议：A3 → A4 → A2 → A1 → 其余应修级。
+4. 每项缺陷修完跑一次 `node scripts/visual-check.cjs` + VERIFY.md 的对应交互，
+   附本次新生成的截图或命令输出作为证据。
+5. 缺陷清单里的两项**需用户裁决**（种子固定账号是否改为仅开发环境播种、生产建库方式）
+   在动 A1/A2 之前单独确认。
 
 ## 已锁定的裁决（摘要）
 
@@ -63,3 +66,5 @@
 - 实验页 scoped CSS 71.5KB，占自定义 CSS 137.5KB 的 53%
 - wwwroot/lib 9.3MB / 60 个文件，实际只引用 5 个；jQuery 87KB 全局加载但零使用
 - 89 个视图中 **54 个（61%）混用两套以上类名体系**
+- 门禁现状：`node scripts/visual-check.cjs` 对 66 个页面 × 3 档做 198 次检查，当前 **0 违规**
+- 基线：`docs/renovation/baseline/` 47 张（1440 全量 29 张 + 768 九张 + 390 九张），4.6MB，已入库

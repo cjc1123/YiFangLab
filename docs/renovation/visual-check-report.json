@@ -1,0 +1,12 @@
+{
+  "origin": "http://localhost:5025",
+  "checkedAt": "2026-12-07T14:00:29.913Z",
+  "widths": [
+    1440,
+    768,
+    390
+  ],
+  "pageCount": 66,
+  "violationCount": 0,
+  "failures": []
+}

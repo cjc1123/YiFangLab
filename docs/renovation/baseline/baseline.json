@@ -1,0 +1,289 @@
+{
+  "origin": "http://localhost:5025",
+  "capturedAt": "2026-12-07T14:00:41.557Z",
+  "shots": [
+    "docs\\renovation\\baseline\\base-home.png",
+    "docs\\renovation\\baseline\\base-dataset.png",
+    "docs\\renovation\\baseline\\base-dataset-detail.png",
+    "docs\\renovation\\baseline\\base-lab.png",
+    "docs\\renovation\\baseline\\base-linearfit.png",
+    "docs\\renovation\\baseline\\base-traintest.png",
+    "docs\\renovation\\baseline\\base-decisiontree.png",
+    "docs\\renovation\\baseline\\base-treedepth.png",
+    "docs\\renovation\\baseline\\base-discussion.png",
+    "docs\\renovation\\baseline\\base-discussion-recent.png",
+    "docs\\renovation\\baseline\\base-glossary.png",
+    "docs\\renovation\\baseline\\base-search.png",
+    "docs\\renovation\\baseline\\base-quiz.png",
+    "docs\\renovation\\baseline\\base-help.png",
+    "docs\\renovation\\baseline\\base-leaderboard.png",
+    "docs\\renovation\\baseline\\base-notice.png",
+    "docs\\renovation\\baseline\\base-login.png",
+    "docs\\renovation\\baseline\\base-register.png",
+    "docs\\renovation\\baseline\\base-home-768.png",
+    "docs\\renovation\\baseline\\base-lab-768.png",
+    "docs\\renovation\\baseline\\base-linearfit-768.png",
+    "docs\\renovation\\baseline\\base-traintest-768.png",
+    "docs\\renovation\\baseline\\base-decisiontree-768.png",
+    "docs\\renovation\\baseline\\base-treedepth-768.png",
+    "docs\\renovation\\baseline\\base-discussion-768.png",
+    "docs\\renovation\\baseline\\base-dataset-768.png",
+    "docs\\renovation\\baseline\\base-glossary-768.png",
+    "docs\\renovation\\baseline\\base-home-390.png",
+    "docs\\renovation\\baseline\\base-lab-390.png",
+    "docs\\renovation\\baseline\\base-linearfit-390.png",
+    "docs\\renovation\\baseline\\base-traintest-390.png",
+    "docs\\renovation\\baseline\\base-decisiontree-390.png",
+    "docs\\renovation\\baseline\\base-treedepth-390.png",
+    "docs\\renovation\\baseline\\base-discussion-390.png",
+    "docs\\renovation\\baseline\\base-dataset-390.png",
+    "docs\\renovation\\baseline\\base-glossary-390.png",
+    "docs\\renovation\\baseline\\base-student-personalspace-1440.png",
+    "docs\\renovation\\baseline\\base-student-discussion-exp-1440.png",
+    "docs\\renovation\\baseline\\base-student-note-1440.png",
+    "docs\\renovation\\baseline\\base-student-record-1440.png",
+    "docs\\renovation\\baseline\\base-student-studylog-1440.png",
+    "docs\\renovation\\baseline\\base-student-insights-1440.png",
+    "docs\\renovation\\baseline\\base-student-myrank-1440.png",
+    "docs\\renovation\\baseline\\base-admin-dashboard-1440.png",
+    "docs\\renovation\\baseline\\base-admin-user-1440.png",
+    "docs\\renovation\\baseline\\base-admin-auditlog-1440.png",
+    "docs\\renovation\\baseline\\base-admin-dataset-1440.png"
+  ],
+  "measurements": {
+    "/Lab": {
+      "viewport": 1425,
+      "items": [
+        {
+          "cls": "lab-toolbar",
+          "x": 65,
+          "w": 1296,
+          "h": 24,
+          "pct": 90.9
+        },
+        {
+          "cls": "lab-entry",
+          "x": 65,
+          "w": 636,
+          "h": 244,
+          "pct": 44.6
+        },
+        {
+          "cls": "lab-entry-copy",
+          "x": 66,
+          "w": 317,
+          "h": 186,
+          "pct": 22.2
+        },
+        {
+          "cls": "lab-entry-art",
+          "x": 383,
+          "w": 317,
+          "h": 242,
+          "pct": 22.2
+        },
+        {
+          "cls": "lab-entry",
+          "x": 725,
+          "w": 636,
+          "h": 244,
+          "pct": 44.6
+        },
+        {
+          "cls": "lab-entry-copy",
+          "x": 726,
+          "w": 317,
+          "h": 186,
+          "pct": 22.2
+        },
+        {
+          "cls": "lab-entry-art",
+          "x": 1043,
+          "w": 317,
+          "h": 242,
+          "pct": 22.2
+        },
+        {
+          "cls": "lab-entry",
+          "x": 65,
+          "w": 636,
+          "h": 244,
+          "pct": 44.6
+        },
+        {
+          "cls": "lab-entry-copy",
+          "x": 66,
+          "w": 317,
+          "h": 186,
+          "pct": 22.2
+        },
+        {
+          "cls": "lab-entry-art",
+          "x": 383,
+          "w": 317,
+          "h": 242,
+          "pct": 22.2
+        },
+        {
+          "cls": "lab-entry",
+          "x": 725,
+          "w": 636,
+          "h": 244,
+          "pct": 44.6
+        },
+        {
+          "cls": "lab-entry-copy",
+          "x": 726,
+          "w": 317,
+          "h": 186,
+          "pct": 22.2
+        },
+        {
+          "cls": "lab-entry-art",
+          "x": 1043,
+          "w": 317,
+          "h": 242,
+          "pct": 22.2
+        }
+      ]
+    },
+    "/Dataset": {
+      "viewport": 1425,
+      "items": [
+        {
+          "cls": "dataset-page",
+          "x": 65,
+          "w": 1296,
+          "h": 774,
+          "pct": 90.9
+        },
+        {
+          "cls": "dataset-legend",
+          "x": 65,
+          "w": 960,
+          "h": 63,
+          "pct": 67.4
+        },
+        {
+          "cls": "dataset-grid",
+          "x": 65,
+          "w": 832,
+          "h": 234,
+          "pct": 58.4
+        }
+      ]
+    },
+    "/DecisionTree": {
+      "viewport": 1425,
+      "items": [
+        {
+          "cls": "dt-workspace",
+          "x": 65,
+          "w": 1296,
+          "h": 682,
+          "pct": 90.9
+        },
+        {
+          "cls": "dt-card dt-controls",
+          "x": 65,
+          "w": 427,
+          "h": 597,
+          "pct": 29.9
+        },
+        {
+          "cls": "dt-card dt-figure",
+          "x": 507,
+          "w": 853,
+          "h": 650,
+          "pct": 59.9
+        }
+      ]
+    },
+    "/PersonalSpace": {
+      "viewport": 1440,
+      "items": []
+    },
+    "/Glossary": {
+      "viewport": 1440,
+      "items": [
+        {
+          "cls": "community-grid",
+          "x": 72,
+          "w": 1296,
+          "h": 652,
+          "pct": 90
+        },
+        {
+          "cls": "community-card community-card-link",
+          "x": 72,
+          "w": 312,
+          "h": 207,
+          "pct": 21.7
+        },
+        {
+          "cls": "community-card community-card-link",
+          "x": 400,
+          "w": 312,
+          "h": 207,
+          "pct": 21.7
+        },
+        {
+          "cls": "community-card community-card-link",
+          "x": 728,
+          "w": 312,
+          "h": 207,
+          "pct": 21.7
+        },
+        {
+          "cls": "community-card community-card-link",
+          "x": 1056,
+          "w": 312,
+          "h": 207,
+          "pct": 21.7
+        },
+        {
+          "cls": "community-card community-card-link",
+          "x": 72,
+          "w": 312,
+          "h": 207,
+          "pct": 21.7
+        },
+        {
+          "cls": "community-card community-card-link",
+          "x": 400,
+          "w": 312,
+          "h": 207,
+          "pct": 21.7
+        },
+        {
+          "cls": "community-card community-card-link",
+          "x": 728,
+          "w": 312,
+          "h": 207,
+          "pct": 21.7
+        },
+        {
+          "cls": "community-card community-card-link",
+          "x": 1056,
+          "w": 312,
+          "h": 207,
+          "pct": 21.7
+        },
+        {
+          "cls": "community-card community-card-link",
+          "x": 72,
+          "w": 312,
+          "h": 207,
+          "pct": 21.7
+        },
+        {
+          "cls": "community-card community-card-link",
+          "x": 400,
+          "w": 312,
+          "h": 207,
+          "pct": 21.7
+        }
+      ]
+    }
+  }
+}
