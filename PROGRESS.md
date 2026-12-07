@@ -23,7 +23,7 @@
 | A5 | 收藏 Toggle 并发撞复合主键 → 500 | 已修 | 7f30cb5 |
 | A6 | 数据集重名同版本未捕获唯一键冲突 → 500 | 已修 | aa6b244 |
 | A12 | 只读查询缺 AsNoTracking | 已修 | 9739bfd |
-| A10 | 实验一、实验二数据文件缺失直接 500 | 已修 | fc5562f |
+| A10 | 实验页数据文件缺失直接 500（四个实验统一 503 页） | 已修 | fc5562f、1436c9e |
 | A14 | 头像只验魔数，坏图也能入库 | 已修 | f5eef62 |
 | A7 | CSV 上传通过后不回填 RecordCount | 已修 | 2ab05fc |
 | A8 | 排行/洞察整表读进内存 | 已修 | 45f48a8 |
@@ -46,7 +46,7 @@
 7. A6 数据集重名同版本未捕获唯一键冲突 → 不 500 ✅ aa6b244
 8. A12 只读查询补 AsNoTracking ✅ 9739bfd
 9. A14 头像只验魔数 → 入库前试解码 ✅ f5eef62
-10. A10 实验页数据文件缺失处理不一致 → 统一 503 友好页 ✅ fc5562f
+10. A10 实验页数据文件缺失处理不一致 → 统一 503 友好页 ✅ fc5562f、1436c9e
 
 **should（2 项，全部完成）**
 
@@ -167,7 +167,7 @@ powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1
 - jQuery（87KB）不再全局加载，只在 10 个带表单校验的页面按需加载
 - 色板：4 份前缀定义（account / community / admin / dataset）→ `tokens.css` 唯一根定义，172 处引用统一成 `--ui-*`
 - 门禁现状（本次新生成）：
-  - 缺陷回归 `verify-defects.cjs` **56 项全绿**（A13 三、A3 九、A9 六、A12 一、A14 十一、A4 九、A10 六、A7 五、A1 四）
+  - 缺陷回归 `verify-defects.cjs` **62 项全绿**（A13 三、A3 九、A9 八、A12 一、A14 十一、A4 九、A10 十二、A7 五、A1 四）
   - 并发回归 `verify-concurrency.cjs` **8 项全绿**；修复前同一套测试 A5 有 13/24 个 500、A6 有 8/24 个 500
   - 资产门禁 `verify-assets.cjs` **19 项全绿**
   - 视觉门禁 `visual-check.cjs` **65 页 × 3 档、0 违规**（审计表为空时跳过 `/AuditLog/Details/1` 并写进报告）
@@ -182,6 +182,7 @@ powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1
 - **ASP.NET Core 的 `data-val` 标在输入框上，不在 `<form>` 上**：判断「表单接了客户端校验」要看 `$.validator.unobtrusive` 是否存在、输入框有没有 `data-val`，不要去查 form 的属性。
 - **已登录时访问 `/Auth/Login` 会被直接跳走**：脚本里要换账号登录，必须先 `Network.clearBrowserCookies` 清会话，否则找不到账号密码输入框。
 - **`sourceMappingURL` 也算引用**：清理 vendored 库时，min 文件末尾指向的 `.map` 要一并保留，否则开发者工具里会留下悬空引用；MIT 库的 LICENSE 也要留。
+- **顶层语句里一旦出现带值的 `return`，所有代码路径都必须返回值**：只想改退出码时用 `Environment.ExitCode = 1;` 配 `return;`，不要写 `return 1;`，否则会连带把 `--init-db` 的成功路径也逼出编译错误。
 - **PowerShell 控制台回显 UTF-8 中文会变乱码**：判断文件内容用 `tools.read` 或 `[System.IO.File]::ReadAllText`，不要相信 `Get-Content` 的回显；改写文件用 `ReadAllText` + `WriteAllText(UTF8 无 BOM)` 才不会破坏中文注释。
 - `Remove-Item` 被 hard safety policy 拦截 → 用顶层 `rm "路径"` 走 mavis-trash；`Move-Item` / `Copy-Item` 可用。
 - `tools.write` 覆盖已存在文件前必须先 `tools.read`；`.cs` 是 LF、`.md`/`.cjs` 是 CRLF（`wwwroot/css` 下两种都有）。

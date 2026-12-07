@@ -106,7 +106,7 @@ M3 轨道一的 14 个缺陷项收尾了：<strong>A11 按计划不做，其余 
   <thead><tr><th>门禁</th><th>结果</th><th>说明</th></tr></thead>
   <tbody>
     <tr><td>构建</td><td class="ok">通过</td><td><code>dotnet build --no-incremental</code>，0 警告 0 错误</td></tr>
-    <tr><td>缺陷回归</td><td class="ok">56 项全绿</td><td>A13 三、A3 九、A9 八、A12 一、A14 十一、A4 九、A10 六、A7 五、A1 四</td></tr>
+    <tr><td>缺陷回归</td><td class="ok">62 项全绿</td><td>A13 三、A3 九、A9 八、A12 一、A14 十一、A4 九、A10 十二、A7 五、A1 四</td></tr>
     <tr><td>并发回归</td><td class="ok">8 项全绿</td><td>A5 四项、A6 四项；两路浏览器会话各 12 个并发请求，5xx 为 0</td></tr>
     <tr><td>资产门禁</td><td class="ok">19 项全绿</td><td>jQuery 按需加载、客户端校验生效、<code>tokens.css</code> 色板在 6 个页面解析正确、全程无 4xx/5xx 与脚本报错</td></tr>
     <tr><td>视觉门禁</td><td class="ok">0 违规</td><td>65 页 × 1440 / 768 / 390 三档</td></tr>
@@ -127,13 +127,14 @@ M3 轨道一的 14 个缺陷项收尾了：<strong>A11 按计划不做，其余 
     <tr><td><code>4d48afb</code></td><td>A3 反馈缺字段直接 500</td><td>服务端校验后给中文提示</td></tr>
     <tr><td><code>ef75d62</code></td><td>A4 管理端 FilePath 不校验</td><td>写入与下载两侧都限制到 <code>Data/Labs</code> 下的 <code>.json</code> 相对路径</td></tr>
     <tr><td><code>736c243</code></td><td>A1 降权后旧 Cookie 仍带 Admin 角色</td><td>中间件同时比对角色</td></tr>
-    <tr><td><code>91d4f22</code></td><td>A2 生产环境不自动迁移</td><td>启动阶段探测库与核心表，缺失就中文提示并退出</td></tr>
+    <tr><td><code>91d4f22</code><br><code>1436c9e</code></td><td>A2 生产环境不自动迁移</td><td>启动阶段探测库与核心表，缺失就中文提示并退出；终检指出原来以退出码 0 结束，已改为 <code>Environment.ExitCode = 1</code></td></tr>
     <tr><td><code>9bc14a3</code></td><td>A13 无友好 404 / 错误页</td><td>中文状态码页，状态码保持不变</td></tr>
     <tr><td><code>6d48e93</code></td><td>A9 导出 CSV 未防公式注入</td><td>新增 <code>Services/CsvCell</code>，四个导出入口统一走它</td></tr>
     <tr><td><code>7f30cb5</code></td><td>A5 收藏 Toggle 并发撞复合主键</td><td>新增 <code>Services/DbConflict</code>，冲突后按库里真实状态返回</td></tr>
     <tr><td><code>aa6b244</code></td><td>A6 数据集重名同版本唯一键冲突</td><td>捕获唯一冲突后回填与预查相同的中文提示</td></tr>
     <tr><td><code>9739bfd</code></td><td>A12 只读查询缺 AsNoTracking</td><td>补在真正只读的查询上；要写回的保持不动</td></tr>
-    <tr><td><code>fc5562f</code></td><td>A10 实验页数据文件缺失处理不一致</td><td>新增共享 503 页，页面与导出给友好页、保存接口给 503 JSON</td></tr>
+    <tr><td><code>fc5562f</code><br><code>1436c9e</code></td><td>A10 实验页数据文件缺失处理不一致</td><td>新增共享 503 页，页面与导出给友好页、保存接口给 503 JSON；终检发现只统一了一半，实验三、四补上（见下一行）</td></tr>
+    <tr><td><code>1436c9e</code></td><td>A10 收尾：503 页只统一了一半</td><td>终检发现实验三、四各自原有的 <code>Unavailable.cshtml</code> 会遮蔽共享页；把这两张移入 <code>.trash/a10-unavailable-views/</code>，四个实验现在共用同一张，并把实验三、四纳入 A10 回归</td></tr>
     <tr><td><code>f5eef62</code></td><td>A14 头像只验魔数</td><td>PNG 逐块核对 CRC32 并真正解出 IDAT，JPEG / WebP 查段结构</td></tr>
   </tbody>
 </table>
@@ -203,7 +204,7 @@ M3 轨道一的 14 个缺陷项收尾了：<strong>A11 按计划不做，其余 
 <h2>没做 / 未验证</h2>
 <ul>
   <li><strong>A11（每个已登录请求多一次 DB 往返）本轮不做</strong>：与 A1 的安全目标冲突，缓存会延迟吊销生效。</li>
-  <li><strong>视觉基线的 47 张没有重拍</strong>：它是轨道三视觉改动的「改动前」参照，重拍会覆盖掉。本轮改动的外观未变已由上面的像素比对证明。</li>
+  <li><strong>本轮没有重拍视觉基线</strong>：它是轨道三视觉改动的「改动前」参照，重拍会覆盖掉。最后一次重拍是 <code>d924b12</code>（12-07 23:52），在任务书开工之前。本轮改动的外观未变已由上面的像素比对证明。</li>
   <li><strong>A8「聚合确实发生在 SQL 端」没有取到 SQL 文本证据</strong>：LocalDB 的计划缓存里只有我自己的 sqlcmd 语句。依据是 EF Core 3+ 对 <code>GroupBy</code> / 聚合不做客户端求值、翻译失败会直接抛异常，而 15 个页面全部返回 200 且逐字一致。</li>
   <li><strong>M4 轨道二只开了第一刀</strong>（<code>tokens.css</code>），CSS / JS / C# 三批整理还没做；M5–M10 全部待办。</li>
   <li><strong>这轮没有重跑全站功能回归</strong>：门禁覆盖的是本轮修的缺陷项，不是 47 条路由与全部交互流程。</li>
@@ -212,7 +213,7 @@ M3 轨道一的 14 个缺陷项收尾了：<strong>A11 按计划不做，其余 
 <h2>数据与临时文件状态</h2>
 <ul>
   <li>数据库已回到基准：1 数据集（RecordCount=599）/ 0 反馈 / 0 审计 / 0 导入批次 / 3 用户 / 2 笔记 / 0 实验记录 / 2 收藏；头像只有 admin 有</li>
-  <li><code>.trash/</code> 里留有本轮证据与可回退文件：<code>a8-before.json</code> / <code>a8-after.json</code> / <code>a8-empty.json</code>、<code>lib-unreferenced/</code>（49 个被移走的文件，可原样移回）、<code>baseline-now/</code>（47 张当前截图）、若干一次性脚本</li>
+  <li><code>.trash/</code> 里留有本轮证据与可回退文件：<code>a8-before.json</code> / <code>a8-after.json</code> / <code>a8-empty.json</code>、<code>lib-unreferenced/</code>（49 个被移走的文件，可原样移回）、<code>a10-unavailable-views/</code>（两张被移走的 503 视图）、<code>baseline-now/</code>（47 张当前截图）、若干一次性脚本</li>
   <li>全部提交都是本地 commit，<strong>没有 push</strong></li>
 </ul>
 
