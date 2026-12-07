@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -56,6 +57,37 @@ if (args.Contains("--init-db", StringComparer.OrdinalIgnoreCase))
     await SeedData.InitializeAsync(initDb, app.Environment.ContentRootFileProvider);
     Console.WriteLine("数据库已初始化");
     return;
+}
+
+// 非开发环境不自动迁移：全新部署漏建库会让每个查询都抛 "Invalid object name"，整站 500。
+// 这里在启动阶段就检测，把问题挡在监听端口之前；初始化统一走 --init-db，不自动改生产库。
+if (!app.Environment.IsDevelopment())
+{
+    using var probeScope = app.Services.CreateScope();
+    var probeDb = probeScope.ServiceProvider.GetRequiredService<AppDbContext>();
+    try
+    {
+        // 用原始连接探测：库不存在时 OpenAsync 抛 SqlException，表缺失时下面的标量查询返回 0。
+        // 不走 EF 查询，避免把探测阶段的异常刷成一屏日志。
+        await using var connection = probeDb.Database.GetDbConnection();
+        await connection.OpenAsync();
+
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT CASE WHEN OBJECT_ID(N'[Users]') IS NULL THEN 0 ELSE 1 END";
+        var hasUsers = await command.ExecuteScalarAsync() as int?;
+        if (hasUsers != 1)
+        {
+            throw new InvalidOperationException("数据库里没有 Users 表，迁移尚未执行。");
+        }
+    }
+    catch (Exception exception) when (exception is DbException or InvalidOperationException or TimeoutException)
+    {
+        Console.Error.WriteLine("数据库不可用，站点没有启动。");
+        Console.Error.WriteLine("原因：" + exception.Message);
+        Console.Error.WriteLine("请确认连接串指向的数据库已创建并完成迁移。");
+        Console.Error.WriteLine("初始化方式：dotnet YiFangLab.dll --init-db（或 dotnet run -- --init-db）。");
+        return;
+    }
 }
 
 // Configure the HTTP request pipeline.
