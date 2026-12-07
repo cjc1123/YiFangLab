@@ -143,16 +143,46 @@ async function runGroup(page, pages, label) {
   return results;
 }
 
+// 审计详情页的记录号来自库里真实数据：库为空时这一页无从检查，跳过并写进报告。
+async function resolveAuditDetail(page) {
+  await page.viewport(1440, 1000);
+  await page.go('/AuditLog');
+  return page.js(
+    `(() => {
+      const link = document.querySelector('a[href*="/AuditLog/Details/"]');
+      return link ? link.getAttribute('href') : null;
+    })()`
+  );
+}
+
 async function main() {
   const page = await launch({ origin, executable });
   const failures = [];
+  const skipped = [];
+  let adminChecked = adminPages.length;
   try {
     failures.push(...await runGroup(page, anonymousPages, '匿名'));
     await login(page, 'student', 'Student1234');
     failures.push(...await runGroup(page, studentPages, '学生'));
     await page.send('Network.clearBrowserCookies');
     await login(page, 'admin', 'Admin1234');
-    failures.push(...await runGroup(page, adminPages, '管理员'));
+
+    const auditDetail = await resolveAuditDetail(page);
+    const adminTargets = [];
+    for (const [pathname, selector] of adminPages) {
+      if (pathname !== '/AuditLog/Details/1') {
+        adminTargets.push([pathname, selector]);
+        continue;
+      }
+      if (auditDetail) {
+        adminTargets.push([auditDetail, selector]);
+      } else {
+        adminChecked -= 1;
+        skipped.push({ pathname, reason: '库中没有审计记录，详情页无从检查' });
+        console.log('SKIP ' + pathname + ' :: 库中没有审计记录');
+      }
+    }
+    failures.push(...await runGroup(page, adminTargets, '管理员'));
 
     // 未知路由必须是 404，不能是 500。
     await page.viewport(1440, 1000);
@@ -171,8 +201,9 @@ async function main() {
     origin,
     checkedAt: new Date().toISOString(),
     widths,
-    pageCount: anonymousPages.length + studentPages.length + adminPages.length,
+    pageCount: anonymousPages.length + studentPages.length + adminChecked,
     violationCount: failures.length,
+    skipped,
     failures
   };
   if (reportPath) {

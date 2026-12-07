@@ -1,6 +1,6 @@
 {
   "origin": "http://localhost:5025",
-  "capturedAt": "2026-12-07T14:00:41.557Z",
+  "capturedAt": "2026-12-07T15:45:11.261Z",
   "shots": [
     "docs\\renovation\\baseline\\base-home.png",
     "docs\\renovation\\baseline\\base-dataset.png",
@@ -200,8 +200,37 @@
       ]
     },
     "/PersonalSpace": {
-      "viewport": 1440,
-      "items": []
+      "viewport": 1425,
+      "items": [
+        {
+          "cls": "account-stats",
+          "x": 65,
+          "w": 1296,
+          "h": 93,
+          "pct": 90.9
+        },
+        {
+          "cls": "account-stat",
+          "x": 65,
+          "w": 421,
+          "h": 93,
+          "pct": 29.6
+        },
+        {
+          "cls": "account-stat",
+          "x": 502,
+          "w": 421,
+          "h": 93,
+          "pct": 29.6
+        },
+        {
+          "cls": "account-stat",
+          "x": 939,
+          "w": 421,
+          "h": 93,
+          "pct": 29.6
+        }
+      ]
     },
     "/Glossary": {
       "viewport": 1440,

@@ -1,12 +1,18 @@
 {
   "origin": "http://localhost:5025",
-  "checkedAt": "2026-12-07T14:00:29.913Z",
+  "checkedAt": "2026-12-07T15:51:46.264Z",
   "widths": [
     1440,
     768,
     390
   ],
-  "pageCount": 66,
+  "pageCount": 65,
   "violationCount": 0,
+  "skipped": [
+    {
+      "pathname": "/AuditLog/Details/1",
+      "reason": "库中没有审计记录，详情页无从检查"
+    }
+  ],
   "failures": []
 }
