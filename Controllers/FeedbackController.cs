@@ -22,16 +22,23 @@ public class FeedbackController(AppDbContext db) : AccountPageBase(db)
     [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Submit(
-        [FromForm] FeedbackFormViewModel input,
+        [FromForm] FeedbackFormViewModel? input,
         CancellationToken cancellationToken)
     {
+        // 请求没带表单体时绑定结果可能是 null，先兜一个空模型，后面统一走校验。
+        input ??= new FeedbackFormViewModel();
+
         if (!FeedbackCategories.All.Contains(input.Category))
         {
             ModelState.AddModelError(nameof(input.Category), "请从列表里选择一个反馈分类。");
         }
 
-        var body = input.Body.Trim();
-        if (body.Length < 5)
+        // 表单把 Body 留空时，模型绑定会把空串转成 null；先兜底再 Trim，避免空引用。
+        var body = input.Body?.Trim() ?? string.Empty;
+
+        // Required / StringLength 已经报错时不再重复提示，保证一个字段只显示一条。
+        var bodyAlreadyInvalid = ModelState[nameof(input.Body)]?.Errors.Count > 0;
+        if (body.Length < 5 && !bodyAlreadyInvalid)
         {
             ModelState.AddModelError(nameof(input.Body), "反馈内容至少写 5 个字，方便我们理解问题。");
         }

@@ -5,10 +5,20 @@
 
 ## 当前里程碑
 
-**M3 轨道一缺陷修复 —— 进行中（A3 反馈缺字段 500）**
+**M3 轨道一缺陷修复 —— 进行中（A3 已修，下一项 A4 数据集 FilePath 不校验）**
 
 > 2026-12-07 修正：M2 的登录助手有 bug（密码框被填成账号名），学生页与后台页的基线此前拍到的都是登录页。
 > 已修脚本（fb06021）并重拍基线、重跑门禁；本文件的门禁数据以修正后为准。
+
+## 轨道一进度（A1–A14，每项一个提交）
+
+| # | 缺陷 | 状态 | 提交 |
+|---|---|---|---|
+| A3 | 反馈缺字段直接 500 | 已修 | 1603424 |
+| A4 | 管理端 FilePath 不校验（下载可回传任意文件字节） | 待修 | — |
+| A2 | 生产环境不自动迁移 | 待裁决后修 | — |
+| A1 | 降权后旧 Cookie 仍带 Admin 角色 | 待修 | — |
+| A5–A14 | 应修级 | 待修 | — |
 
 ## 里程碑清单
 
@@ -59,6 +69,8 @@ powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1
 
 注意：实例运行期间 `dotnet build` 会因 exe 被占用而报 MSB3021/MSB3027，**先停实例再构建**。
 
+`scripts/verify-defects.cjs` 会真实提交一条反馈（写 FeedbackEntries 与审计记录），跑完要清掉测试数据。
+
 ## 已锁定的裁决（摘要）
 
 | 条目 | 裁决 |
@@ -89,6 +101,6 @@ powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1
 - 实验页 scoped CSS 71.5KB，占自定义 CSS 137.5KB 的 53%
 - wwwroot/lib 9.3MB / 60 个文件，实际只引用 5 个；jQuery 87KB 全局加载但零使用
 - 89 个视图中 **54 个（61%）混用两套以上类名体系**
-- 门禁现状：`node scripts/visual-check.cjs` 对 **65 个页面 × 3 档**做 195 次检查，当前 **0 违规**；`/AuditLog/Details/1` 因库中无审计记录而跳过（脚本动态取真实记录号，库里有记录后自动恢复检查）
+- 门禁现状：`node scripts/visual-check.cjs` 当前 **0 违规**；页面数在 65/66 之间随审计表是否有记录变化（脚本动态取真实审计记录号，库为空时跳过该页并写进报告）
 - 审计日志表当前 **0 条**：`/AuditLog/Details/1` 返回 404 且响应体为空，用户看到的是浏览器自带错误页 —— A13（无友好 404 页）的直接证据
 - 基线：`docs/renovation/baseline/` 47 张（1440 全量 29 张 + 768 九张 + 390 九张），4.6MB，已入库
