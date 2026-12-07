@@ -432,6 +432,99 @@ async function verifyDataUnavailable(page) {
   record('A10 数据恢复后实验一正常', fit.status === 200, 'status=' + fit.status);
 }
 
+// A14：头像入库前要确认图片真的能打开。只过魔数的截断图、改坏一个字节的图、只有文件头的 JPEG 都必须被拒。
+function uploadAvatar(page, bytes, fileName) {
+  const base64 = Buffer.from(bytes).toString('base64');
+  return page.js('(async () => {' +
+    ' const tokenEl = document.querySelector(\'input[name="__RequestVerificationToken"]\');' +
+    ' if (!tokenEl) return { error: "页面里没有防伪令牌" };' +
+    ' const binary = atob(' + JSON.stringify(base64) + ');' +
+    ' const bytes = new Uint8Array(binary.length);' +
+    ' for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);' +
+    ' const form = new FormData();' +
+    ' form.append("file", new Blob([bytes]), ' + JSON.stringify(fileName) + ');' +
+    ' const response = await fetch("/Profile/Avatar", {' +
+    '   method: "POST",' +
+    '   headers: { "X-Requested-With": "XMLHttpRequest", "RequestVerificationToken": tokenEl.value },' +
+    '   body: form,' +
+    '   credentials: "same-origin"' +
+    ' });' +
+    ' return { status: response.status, text: await response.text() };' +
+    '})()');
+}
+
+// 结构完整但像素极小的 JPEG：SOI、APP0、SOF0（16×16）、SOS、少量熵数据、EOI。
+function buildMinimalJpeg() {
+  return Buffer.from([
+    0xFF, 0xD8,
+    0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00,
+    0xFF, 0xC0, 0x00, 0x11, 0x08, 0x00, 0x10, 0x00, 0x10, 0x03, 0x01, 0x11, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01,
+    0xFF, 0xDA, 0x00, 0x0C, 0x03, 0x01, 0x00, 0x02, 0x11, 0x03, 0x11, 0x00, 0x3F, 0x00,
+    0x00, 0x00, 0x00,
+    0xFF, 0xD9
+  ]);
+}
+
+// 1×1 的无损 WebP：RIFF 容器 + VP8L 块。
+function buildMinimalWebp() {
+  return Buffer.from([
+    0x52, 0x49, 0x46, 0x46, 0x11, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50,
+    0x56, 0x50, 0x38, 0x4C, 0x05, 0x00, 0x00, 0x00, 0x2F, 0x00, 0x00, 0x00, 0x00
+  ]);
+}
+
+async function verifyAvatarUpload(page) {
+  await page.go('/Profile');
+  const imagesDir = path.join(__dirname, '..', 'wwwroot', 'images');
+
+  const accepted = ['yifang-default-user-avatar.png', 'single-feature-tree-preview.png',
+    'train-test-preview.png', 'two-feature-tree-preview.png', 'linear-regression-preview.png'];
+  for (const name of accepted) {
+    const bytes = fs.readFileSync(path.join(imagesDir, name));
+    const result = await uploadAvatar(page, bytes, name);
+    let payload = null;
+    try { payload = JSON.parse(result.text); } catch { payload = null; }
+    record('A14 完好的 PNG 可以上传：' + name,
+      result.status === 200 && payload && payload.ok === true,
+      'status=' + result.status + ' 返回=' + JSON.stringify(payload));
+  }
+
+  const full = fs.readFileSync(path.join(imagesDir, 'single-feature-tree-preview.png'));
+  const truncated = full.subarray(0, Math.floor(full.length * 0.6));
+  const corrupted = Buffer.from(full);
+  corrupted[Math.floor(corrupted.length / 2)] ^= 0xFF;
+  const headerOnlyJpeg = Buffer.from([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46,
+    0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00]);
+  const truncatedWebp = buildMinimalWebp().subarray(0, 21);
+
+  const rejected = [
+    ['截断的 PNG', truncated, 'cut.png'],
+    ['改坏一个字节的 PNG', corrupted, 'bad.png'],
+    ['只有文件头的 JPEG', headerOnlyJpeg, 'head.jpg'],
+    ['被截断的 WebP', truncatedWebp, 'cut.webp']
+  ];
+  for (const [label, bytes, fileName] of rejected) {
+    const result = await uploadAvatar(page, bytes, fileName);
+    let payload = null;
+    try { payload = JSON.parse(result.text); } catch { payload = null; }
+    record('A14 被拒：' + label,
+      result.status === 400 && payload && payload.ok === false,
+      'status=' + result.status + ' 返回=' + JSON.stringify(payload));
+  }
+
+  for (const [label, bytes, fileName] of [
+    ['结构完整的 JPEG', buildMinimalJpeg(), 'ok.jpg'],
+    ['结构完整的 WebP', buildMinimalWebp(), 'ok.webp']
+  ]) {
+    const result = await uploadAvatar(page, bytes, fileName);
+    let payload = null;
+    try { payload = JSON.parse(result.text); } catch { payload = null; }
+    record('A14 可以上传：' + label,
+      result.status === 200 && payload && payload.ok === true,
+      'status=' + result.status + ' 返回=' + JSON.stringify(payload));
+  }
+}
+
 function cleanupTestData() {
   const statements = [
     "DELETE FROM FeedbackEntries WHERE Body LIKE N'%回归脚本提交%'",
@@ -440,6 +533,8 @@ function cleanupTestData() {
     "DELETE FROM Datasets WHERE FilePath = N'Data/Labs/zz-a9-formula-temp.json'",
     "DELETE FROM ExperimentNotes WHERE Title = N'=1+1'",
     `DELETE FROM ExperimentRecords WHERE CreatedAt >= '${runStartedAt}'`,
+    "UPDATE UserProfiles SET AvatarData = NULL, AvatarContentType = NULL, AvatarUpdatedAt = NULL" +
+    " WHERE UserId = (SELECT Id FROM Users WHERE Account = N'student')",
     `DELETE FROM AuditLogEntries WHERE CreatedAt >= '${runStartedAt}'`
   ];
   for (const account of helperAccounts) {
@@ -492,6 +587,7 @@ async function main() {
     await verifyFeedback(page);
     await verifyCsvNotes(page);
     await verifyLinearFitSave(page);
+    await verifyAvatarUpload(page);
 
     await page.send('Network.clearBrowserCookies');
     await login(page, 'admin', 'Admin1234');

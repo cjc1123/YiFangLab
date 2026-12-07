@@ -46,7 +46,7 @@ namespace YiFangLab.Controllers
                 var uploaded = await AvatarUpload.TryReadAsync(model.Avatar, cancellationToken);
                 if (uploaded is null)
                 {
-                    ModelState.AddModelError(nameof(model.Avatar), "头像需为 1MB 以内的 JPEG、PNG 或 WebP 图片");
+                    ModelState.AddModelError(nameof(model.Avatar), "头像需为 1MB 以内、能正常打开的 JPEG、PNG 或 WebP 图片");
                     return View(model);
                 }
 
@@ -109,7 +109,7 @@ namespace YiFangLab.Controllers
             var uploaded = await AvatarUpload.TryReadAsync(file, cancellationToken);
             if (uploaded is null)
             {
-                return BadRequest(new { ok = false, message = "头像需为 1MB 以内的 JPEG、PNG 或 WebP 图片" });
+                return BadRequest(new { ok = false, message = "头像需为 1MB 以内、能正常打开的 JPEG、PNG 或 WebP 图片" });
             }
 
             var user = await LoadCurrentUserAsync(cancellationToken);
