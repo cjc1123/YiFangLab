@@ -86,7 +86,21 @@ public class BookmarkController(AppDbContext db) : AccountPageBase(db)
             Db.ExperimentBookmarks.Remove(bookmark);
         }
 
-        await Db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await Db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (DbConflict.IsConcurrencyOrUnique(exception))
+        {
+            // 复合主键（实验 + 用户）上并发撞车：另一个请求已经写入或删掉了同一行。
+            // 丢掉本次改动，按库里的真实状态回给前端，不让按钮点下去变成 500。
+            Db.ChangeTracker.Clear();
+            bookmarked = await Db.ExperimentBookmarks
+                .AsNoTracking()
+                .AnyAsync(
+                    item => item.ExperimentId == experimentId && item.UserId == userId,
+                    cancellationToken);
+        }
 
         var count = await Db.ExperimentBookmarks
             .AsNoTracking()
