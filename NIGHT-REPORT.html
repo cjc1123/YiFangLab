@@ -264,10 +264,52 @@ M3 轨道一的 14 个缺陷项收尾了：<strong>A11 按计划不做，其余 
 <p class="note">删除一律按 D-061 走 <code>.trash/</code>，没有真删；清完之后逐表计数与上面「数据与临时文件状态」一节记的基线逐项一致，门禁跑完也仍然停在基线。</p>
 <p class="note">一键自检这一次以<strong>退出码 1</strong> 结束：视觉门禁那一步撞上无头 Edge 偶发的 <code>fetch failed</code>（CDP 端口瞬时不可用），单独重跑即通过（65 页 × 3 档 0 违规）；不是代码问题。构建、缺陷回归、并发回归、资产门禁四步在同一次运行里都是 PASS。</p>
 
+<h2>2026-12-09 视觉修复（用户审阅夜间成果后提出）</h2>
+<p class="note">用户手工看过夜间成果后提了两项：鼠标掠过按钮时按钮会浮起移动（要求：强调效果保留、位移删掉）；后面两个实验的「参考资料」布局不对（要求：左文右图，以实验一为参照）。</p>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>项</th><th>改法</th><th>涉及文件</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>入口卡悬停</td>
+      <td>去掉 <code>transform: translateY(-2px)</code>，同时把 <code>transform</code> 从 <code>transition</code> 里移除；保留边框变绿 <code>#126046</code> + 投影 <code>0 8px 20px rgba(18,96,70,.08)</code> 这层强调</td>
+      <td><code>Views/Home/Index.cshtml.css</code></td>
+    </tr>
+    <tr>
+      <td>实验二参考资料</td>
+      <td>知识区改用命名区域 <code>"copy" "resource"</code>，<code>.exp-resource</code> 归入 <code>resource</code>；≥992px 两栏 <code>minmax(0,1fr) clamp(18rem,30vw,28rem)</code> + <code>column-gap: 1.5rem</code>，窄屏回落为上下堆叠</td>
+      <td><code>Views/TrainTest/Index.cshtml.css</code></td>
+    </tr>
+    <tr>
+      <td>实验三参考资料</td>
+      <td>同上（类名 <code>.dt-knowledge</code> / <code>.dt-knowledge-copy</code>）</td>
+      <td><code>Views/DecisionTree/Index.cshtml.css</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<p class="note">实验一（<code>Views/LinearFit/Index.cshtml.css</code>）与实验四（<code>Views/TreeDepth/Index.cshtml.css</code>）本来就是左文右图，本次未改动。</p>
+
+<h3>实测（本次新生成，CDP 实测 DOM，不目测）</h3>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>实验页</th><th>文案区宽</th><th>资源卡左沿</th><th>同一行</th><th>资源卡在右</th><th>资源卡在下</th></tr></thead>
+  <tbody>
+    <tr><td>一 LinearFit（参照，未改）</td><td>790</td><td>904</td><td class="ok">是</td><td class="ok">是</td><td>否</td></tr>
+    <tr><td>二 TrainTest</td><td>790</td><td>904</td><td class="ok">是</td><td class="ok">是</td><td>否</td></tr>
+    <tr><td>三 DecisionTree</td><td>790</td><td>904</td><td class="ok">是</td><td class="ok">是</td><td>否</td></tr>
+    <tr><td>四 TreeDepth（本来就是两栏，未改）</td><td>757</td><td>862</td><td class="ok">是</td><td class="ok">是</td><td>否</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">改动前实验二、实验三是 <code>copyW=1246 / resLeft=90 / sameRow=false</code>（资源卡掉到文案下方排成单列），改动后与实验一完全一致。</p>
+<p class="note">悬停实测：<code>.home-hub-card</code> 悬停前后 <code>transform</code> 由 <code>matrix(1,0,0,1,0,-2)</code> 变为 <code>none</code>、位移 dy 由 −2 变为 0；首页两个主按钮、统计区链接、「更多」链接、对照标题悬停均无位移。截图留档 <code>.trash/before-exp1..4.png</code> 与 <code>.trash/after-exp1..4.png</code>（<code>.trash/</code> 不入库）。</p>
+<p class="note">本轮门禁（<code>node scripts/selfcheck.cjs</code>，本次新生成）：构建 0 警告 0 错误 / 缺陷回归 62 项 / 并发回归 8 项 / 资产门禁 19 项 / 视觉门禁 65 页 × 3 档 0 违规 —— 6 步全绿。</p>
+
 <h2>怎么继续</h2>
 <ol>
-  <li>读 <code>PROGRESS.md</code>（接续点）与 <code>DECISIONS.md</code>（最高裁决依据，最新到 D-072）</li>
-  <li>一键自检已在 2026-12-09 复检时跑过一遍，四道门禁全绿、基线干净，不必再跑</li>
+  <li>读 <code>PROGRESS.md</code>（接续点）与 <code>DECISIONS.md</code>（最高裁决依据，最新到 D-074）</li>
+  <li>一键自检已在 2026-12-09 跑过两遍，四道门禁全绿、基线干净，不必再跑</li>
   <li>进入 M4 轨道二：CSS / JS / C# 三批整理。已知重点是 89 个视图里 61% 混用两套以上类名体系，以及实验页 scoped CSS 71.5KB 的重复</li>
 </ol>
 

@@ -1,7 +1,7 @@
 # 翻新进度（PROGRESS）
 
 > 长程任务进度账。**上下文被压缩或会话中断后，第一动作是读本文件接续**，不依赖对话记忆，不重复已完成项。
-> 状态：进行中 · 最后更新 2026-12-09 22:05 · 关联计划：docs/视觉翻新计划.md
+> 状态：进行中 · 最后更新 2026-12-09 23:52 · 关联计划：docs/视觉翻新计划.md
 
 ## 当前里程碑
 
@@ -37,6 +37,20 @@
 > 一键自检这一次以**退出码 1** 结束：视觉门禁那一步撞上无头 Edge 偶发的 `fetch failed`（CDP 端口瞬时不可用），单独重跑即通过（65 页 × 3 档 0 违规）；不是代码问题。构建、缺陷回归、并发回归、资产门禁四步在同一次运行里都是 PASS。
 
 **A8 的红线独立复验**：把 `2ab05fc`（A8 之前）与当前 HEAD 各编译一版，同一份夹具数据、同一时刻各抓一遍 15 个页面 → **逐字完全一致**；再把两次的 EF Core SQL 日志对比，确认聚合确实在数据库端（详见 `DECISIONS.md` D-069 的补充验收）。留档在 `.trash/a8-verify-*.json`、`.trash/log-*-a8.txt`、`.trash/a8-sql-evidence.txt`。
+
+## 2026-12-09 视觉修复（用户手工审阅夜间成果后提出）
+
+用户审阅后提了两项：① 鼠标掠过按钮时按钮会浮起移动，这个位移删掉、强调效果保留；② 后面两个实验的「参考资料」布局不对，应为左文右图（链接），以实验一为正确参照。
+
+| 项 | 改法 | 涉及文件 |
+|---|---|---|
+| 入口卡悬停 | 去掉 `transform: translateY(-2px)` 与 `transition` 里的 `transform`，保留边框变绿 + 投影 | `Views/Home/Index.cshtml.css` |
+| 实验二参考资料 | 知识区改命名区域 `"copy" "resource"`，`.exp-resource` 归入 `resource`；≥992px 两栏 `minmax(0,1fr) clamp(18rem,30vw,28rem)` + `column-gap:1.5rem` | `Views/TrainTest/Index.cshtml.css` |
+| 实验三参考资料 | 同上（类名 `.dt-knowledge` / `.dt-knowledge-copy`） | `Views/DecisionTree/Index.cshtml.css` |
+
+实验一（`Views/LinearFit/Index.cshtml.css`）与实验四（`Views/TreeDepth/Index.cshtml.css`）本来就是左文右图，未改。
+
+**实测**（本次新生成，CDP）：四个实验页的 copy / resource 相对位置——实验二、三改动后与实验一完全一致（文案宽 790px、资源卡左沿 904px、同行且在右），实验四 757px / 862px 保持原样；首页 `.home-hub-card` 悬停前后 `transform` 由 `matrix(1,0,0,1,0,-2)` 变为 `none`、位移 dy 由 -2 变为 0，首页其余主按钮 / 统计区链接 / 「更多」链接 / 对照标题悬停均无位移。截图留档 `.trash/before-exp1..4.png` 与 `.trash/after-exp1..4.png`（`.trash/` 不入库）。
 
 ## 轨道一进度（A1–A14，每项一个提交）
 
@@ -177,6 +191,7 @@ powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1
 | D-071 | 色板收敛到 tokens.css 的 --ui-* 唯一根定义，色值不变 |
 | D-072 | 12-09 复检：夜里的报告与提交原样保留，只清残留（三处移入 .trash/）+ 忽略 .artifacts/ |
 | D-073 | 12-09 用户裁决：D-063 / D-064 / D-065 均保持现状；仓库外 hashcheck 临时目录删除；D-070 保留数量仍待定 |
+| D-074 | 入口卡悬停只留强调去掉位移；四个实验页「参考资料」统一左文右图，以实验一为基准 |
 
 ## 工作纪律
 
