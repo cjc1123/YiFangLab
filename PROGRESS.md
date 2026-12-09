@@ -83,7 +83,7 @@
 
 **nice（2 项，全部完成）**
 
-13. 清理 `wwwroot/lib` 未引用资产（删 49 个 / 8.04MB，保留 11 个；jQuery 改按需加载）✅ e2b9e51
+13. 清理 `wwwroot/lib` 未引用资产（删 49 个 / 8.04MB，保留 11 个；jQuery 改按需加载）✅ e2b9e51；12-09 按用户裁决再删 6 个到 5 个
 14. 轨道二第一刀：抽 `tokens.css` 唯一根变量（4 份重复色板 → 1 份，172 处引用统一）✅ 4d94fbd
 
 **验收门**：每项独立提交 + 本次新生成的命令输出 ✅；收尾派只读子代理对照 must 清单与 DECISIONS 终检；产出 `NIGHT-REPORT.html` 与一键自检脚本 ✅（`scripts/selfcheck.cjs` 已入库）。
@@ -171,7 +171,7 @@ powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1
 | D-067 | 回归脚本自建自删夹具；并发回归独立成脚本 |
 | D-068 | 记录数 = 数据文件里 samples 的条数；不用上传 CSV 的行数顶替 |
 | D-069 | 排行/洞察统计一律 SQL 端聚合；指标逐字不变是验收红线 |
-| D-070 | wwwroot/lib 删 49 留 11（含 sourceMappingURL 指向的 2 个 map 与 4 个 LICENSE）；jQuery 改按需加载 |
+| D-070 | wwwroot/lib 先删 49 留 11（jQuery 改按需加载）；12-09 用户裁决再删到 5 个（2 个 map + 4 个 LICENSE），并去掉 min 文件末尾的 sourceMappingURL 注释 |
 | D-071 | 色板收敛到 tokens.css 的 --ui-* 唯一根定义，色值不变 |
 | D-072 | 12-09 复检：夜里的报告与提交原样保留，只清残留（三处移入 .trash/）+ 忽略 .artifacts/ |
 | D-073 | 12-09 用户裁决：D-063 / D-064 / D-065 均保持现状；仓库外 hashcheck 临时目录删除；D-070 保留数量仍待定 |
@@ -193,7 +193,7 @@ powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1
 - 决策树页左右卡高度差 53px（427×597 vs 853×650），留白在右侧卡内部
 - 实验页 scoped CSS 71.5KB，占自定义 CSS 137.5KB 的 53%
 - 89 个视图中 **54 个（61%）混用两套以上类名体系**
-- `wwwroot/lib`：**9.3MB / 60 个文件 → 1.30MB / 11 个文件**（删 49 个共 8.04MB，移入 `.trash/lib-unreferenced/`）
+- `wwwroot/lib`：**9.3MB / 60 个文件 → 1.30MB / 11 个文件 → 0.41MB / 5 个文件**（先删 49 个共 8.04MB，12-09 按用户裁决再删 2 个 map 与 4 个 LICENSE，全部移入 `.trash/lib-unreferenced/`；两个 min 文件末尾的 `sourceMappingURL` 注释一并去掉，不留悬空引用）
 - jQuery（87KB）不再全局加载，只在 10 个带表单校验的页面按需加载
 - 色板：4 份前缀定义（account / community / admin / dataset）→ `tokens.css` 唯一根定义，172 处引用统一成 `--ui-*`
 - 门禁现状（本次新生成）：
