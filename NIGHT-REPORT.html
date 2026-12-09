@@ -234,7 +234,8 @@ M3 轨道一的 14 个缺陷项收尾了：<strong>A11 按计划不做，其余 
 
 <h2>数据与临时文件状态</h2>
 <ul>
-  <li>数据库已回到基准：1 数据集（RecordCount=599）/ 0 反馈 / 0 审计 / 0 导入批次 / 3 用户 / 2 笔记 / 0 实验记录 / 2 收藏；头像只有 admin 有</li>
+  <li>数据库已回到基准：1 数据集（RecordCount=599）/ 0 反馈 / 0 审计 / 0 导入批次 / 3 用户 / 2 笔记 / 2 收藏；头像只有 admin 有</li>
+  <li><strong>2026-12-09 23:5x 复核时补记一处偏差</strong>：<code>ExperimentRecords</code> 有 1 行 Id 1045（UserId=1 admin / ExperimentId=1 / Status=Completed / DurationSeconds=4 / ParametersJson=<code>{"slope":1,"intercept":10.1}</code> / ResultJson 含 MSE 45.9077、R² 0.4637 / CreatedAt 2026-12-09 14:30:54）。这是有人在实验一页面拖动滑块后<strong>手动保存</strong>的真实操作记录，不是门禁夹具（A12 夹具是 slope 1.5 / intercept 0.5，门禁自己那条 Id 1046 已自清），所以<strong>保留未删</strong>；要回到账面上的「0 实验记录」就删这一行，内容不可恢复，删前需备份。</li>
   <li><code>.trash/</code> 里留有本轮证据与可回退文件：<code>a8-before.json</code> / <code>a8-after.json</code> / <code>a8-empty.json</code>、12-09 独立复验的 <code>a8-verify-before.json</code> / <code>a8-verify-after.json</code> / <code>log-pre-a8.txt</code> / <code>log-post-a8.txt</code> / <code>a8-sql-evidence.txt</code>、<code>lib-unreferenced/</code>（55 个被移走的文件，含 12-09 删掉的 2 个 map 与 4 个 LICENSE，可原样移回）、<code>hashcheck-scratch/</code>（被删的仓库外临时项目）、<code>a10-unavailable-views/</code>（两张被移走的 503 视图）、<code>baseline-now/</code>（47 张当前截图）、若干一次性脚本</li>
   <li>全部提交都是本地 commit，<strong>没有 push</strong></li>
 </ul>
@@ -304,13 +305,13 @@ M3 轨道一的 14 个缺陷项收尾了：<strong>A11 按计划不做，其余 
 </div>
 <p class="note">改动前实验二、实验三是 <code>copyW=1246 / resLeft=90 / sameRow=false</code>（资源卡掉到文案下方排成单列），改动后与实验一完全一致。</p>
 <p class="note">悬停实测：<code>.home-hub-card</code> 悬停前后 <code>transform</code> 由 <code>matrix(1,0,0,1,0,-2)</code> 变为 <code>none</code>、位移 dy 由 −2 变为 0；首页两个主按钮、统计区链接、「更多」链接、对照标题悬停均无位移。截图留档 <code>.trash/before-exp1..4.png</code> 与 <code>.trash/after-exp1..4.png</code>（<code>.trash/</code> 不入库）。</p>
-<p class="note">链接可达性：参考卡本身就是 <code>&lt;a href="https://www.bilibili.com/video/BV1gG411f7zX" target="_blank"&gt;</code>，整卡可点；悬停时说明条 <code>opacity</code> 由 0 变 1、<code>transform</code> 由 <code>translateY(40px)</code> 变 <code>none</code>（升起显形），而卡片自身 <code>transform</code> 始终为 <code>none</code>（不位移），实验一、二、三行为完全一致。全站 CSS 通扫 <code>:hover</code> 规则：改动后唯一还带 <code>transform</code> 的悬停规则只剩这条说明条升起——也就是说「鼠标路过按钮就浮起」全站只此一处，现已清干净。</p>
+<p class="note">链接可达性：参考卡本身就是 <code>&lt;a href="https://www.bilibili.com/video/BV1gG411f7zX" target="_blank"&gt;</code>，整卡可点；悬停时说明条 <code>opacity</code> 由 0 变 1、<code>transform</code> 由 <code>translateY(40px)</code> 变 <code>none</code>（升起显形），而卡片自身 <code>transform</code> 始终为 <code>none</code>（不位移），实验一、二、三行为完全一致。全站 CSS 通扫 <code>:hover</code> 规则（62 条，含 vendor 库）：带 <code>transform</code> 的只有 3 条——两条是这张参考卡的说明条升起（卡片自身不位移），一条是 Bootstrap 自带的 <code>.icon-link-hover</code>（本项目未使用该类）；项目 JS 里没有任何 <code>mouseenter</code> / <code>mouseleave</code> 驱动的位移。也就是说「鼠标路过按钮就浮起」全站只此一处，现已清干净。</p>
 <p class="note">本轮门禁（<code>node scripts/selfcheck.cjs</code>，本次新生成）：构建 0 警告 0 错误 / 缺陷回归 62 项 / 并发回归 8 项 / 资产门禁 19 项 / 视觉门禁 65 页 × 3 档 0 违规 —— 6 步全绿。</p>
 
 <h2>怎么继续</h2>
 <ol>
   <li>读 <code>PROGRESS.md</code>（接续点）与 <code>DECISIONS.md</code>（最高裁决依据，最新到 D-074）</li>
-  <li>一键自检最近一次是 2026-12-09 23:48（构建 + 四道门禁），6 步全绿、退出码 0、基线干净，不必再跑</li>
+  <li>一键自检最近一次是 2026-12-09 23:48（构建 + 四道门禁），6 步全绿、退出码 0，不必再跑；数据库除上面记的那 1 行手动保存的实验记录外与基线一致</li>
   <li>进入 M4 轨道二：CSS / JS / C# 三批整理。已知重点是 89 个视图里 61% 混用两套以上类名体系，以及实验页 scoped CSS 71.5KB 的重复</li>
 </ol>
 

@@ -218,7 +218,7 @@ powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1
   - 并发回归 `verify-concurrency.cjs` **8 项全绿**；修复前同一套测试 A5 有 13/24 个 500、A6 有 8/24 个 500
   - 资产门禁 `verify-assets.cjs` **19 项全绿**
   - 视觉门禁 `visual-check.cjs` **65 页 × 3 档、0 违规**（审计表为空时跳过 `/AuditLog/Details/1` 并写进报告）
-- 数据库基准状态：**1 数据集（RecordCount=599）/ 0 反馈 / 0 审计 / 0 导入批次 / 3 用户（admin、student、qwert）/ 2 笔记 / 0 实验记录 / 2 收藏**；头像只有 admin 有
+- 数据库基准状态：**1 数据集（RecordCount=599）/ 0 反馈 / 0 审计 / 0 导入批次 / 3 用户（admin、student、qwert）/ 2 笔记 / 2 收藏**；头像只有 admin 有（实验记录数见下条偏差说明）
 - **数据库基线有一处偏差（2026-12-09 23:5x 复核时发现，未擅自删除）**：`ExperimentRecords` 里多 1 行 Id 1045（UserId=1 admin / ExperimentId=1 / Status=Completed / DurationSeconds=4 / ParametersJson=`{"slope":1,"intercept":10.1}` / ResultJson 含 MSE 45.9077、R² 0.4637 / CreatedAt 2026-12-09 14:30:54）。这是有人在实验一页面拖动滑块后**手动保存**的真实操作记录，不是门禁夹具（A12 夹具是 slope 1.5 / intercept 0.5，门禁自己那条 Id 1046 已自清），所以**保留未删**；要回到账面基线「0 实验记录」就删这一行，但内容不可恢复，删前需备份。
 
 ## 踩过的坑（别重试）
