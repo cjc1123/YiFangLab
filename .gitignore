@@ -4,6 +4,9 @@
 /artifacts/
 [Tt]est[Rr]esults/
 
+# 脚本临时输出目录（健壮性测试、探测程序等）
+.artifacts/
+
 # Visual Studio 本地设置和缓存
 .vs/
 *.user
