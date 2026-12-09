@@ -217,10 +217,35 @@ M3 轨道一的 14 个缺陷项收尾了：<strong>A11 按计划不做，其余 
   <li>全部提交都是本地 commit，<strong>没有 push</strong></li>
 </ul>
 
+<h2>2026-12-09 复检补记</h2>
+<p class="note">本报告写于 2026-12-08 02:25。2026-12-09 会话恢复后在当前 HEAD 上把整套门禁重跑了一遍，结论仍然成立；期间冒出来的测试残留也清掉了。</p>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>门禁</th><th>12-09 复检结果</th></tr></thead>
+  <tbody>
+    <tr><td>构建</td><td class="ok">通过，0 警告 0 错误</td></tr>
+    <tr><td>缺陷回归</td><td class="ok">62 项全绿</td></tr>
+    <tr><td>并发回归</td><td class="ok">8 项全绿</td></tr>
+    <tr><td>资产门禁</td><td class="ok">19 项全绿</td></tr>
+    <tr><td>视觉门禁</td><td class="ok">65 页 × 3 档，0 违规</td></tr>
+    <tr><td>数据库</td><td class="ok">回到基线：3 用户 / 0 实验记录 / 1 数据集（599）/ 0 反馈 / 0 审计 / 0 导入批次 / 2 笔记 / 2 收藏</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>清掉的残留</h3>
+<ul>
+  <li>库里的 <code>robusttest</code> 账号与它留下的 5 条反馈 / 16 条审计 / 8 个导入批次（健壮性测试留下的）</li>
+  <li>15 条 A8 对比用的临时完成记录（<code>ParametersJson = '{"a8temp":true}'</code>）</li>
+  <li><code>App_Data/imports/</code> 里 2 个 2026-12-08 的上传 CSV → <code>.trash/residue-imports/</code></li>
+  <li>根目录 <code>.artifacts/</code>（健壮性测试的构建与素材输出）→ <code>.trash/artifacts-20261208/</code>，并加进 <code>.gitignore</code>（<code>50272c3</code>）</li>
+</ul>
+<p class="note">删除一律按 D-061 走 <code>.trash/</code>，没有真删；清完之后逐表计数与上面「数据与临时文件状态」一节记的基线逐项一致，门禁跑完也仍然停在基线。</p>
+<p class="note">视觉门禁第一次跑撞上无头 Edge 偶发的 <code>fetch failed</code>（CDP 端口瞬时不可用），单独重跑即通过；不是代码问题。</p>
+
 <h2>怎么继续</h2>
 <ol>
-  <li>读 <code>PROGRESS.md</code>（接续点）与 <code>DECISIONS.md</code>（最高裁决依据，最新到 D-071）</li>
-  <li>先跑 <code>node scripts/selfcheck.cjs</code> 确认基线干净（约 7 分钟）</li>
+  <li>读 <code>PROGRESS.md</code>（接续点）与 <code>DECISIONS.md</code>（最高裁决依据，最新到 D-072）</li>
+  <li>一键自检已在 2026-12-09 复检时跑过一遍，四道门禁全绿、基线干净，不必再跑</li>
   <li>进入 M4 轨道二：CSS / JS / C# 三批整理。已知重点是 89 个视图里 61% 混用两套以上类名体系，以及实验页 scoped CSS 71.5KB 的重复</li>
 </ol>
 
