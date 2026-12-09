@@ -122,7 +122,7 @@
 
 1. 读 DECISIONS.md 的 D-056 ~ D-073 —— 最高裁决依据
 2. 读 docs/视觉翻新计划.md
-3. 先跑一键自检确认基线干净：`node scripts/selfcheck.cjs`（2026-12-09 22:0x 已跑过一遍，6 步全绿、退出码 0；M4 开始前可不必重跑）
+3. 先跑一键自检确认基线干净：`node scripts/selfcheck.cjs`（最近一次 2026-12-09 23:48，6 步全绿、退出码 0；M4 开始前可不必重跑）
 4. 进入 **M4 轨道二**：CSS / JS / C# 三批整理（`tokens.css` 已是第一刀；后续重点是 89 个视图里 61% 混用两套类名体系、实验页 scoped CSS 71.5KB 的重复）
 5. 之后 M5 轨道三（设计地基 + 组件合并），再按 M6–M10 推进
 
@@ -219,6 +219,7 @@ powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1
   - 资产门禁 `verify-assets.cjs` **19 项全绿**
   - 视觉门禁 `visual-check.cjs` **65 页 × 3 档、0 违规**（审计表为空时跳过 `/AuditLog/Details/1` 并写进报告）
 - 数据库基准状态：**1 数据集（RecordCount=599）/ 0 反馈 / 0 审计 / 0 导入批次 / 3 用户（admin、student、qwert）/ 2 笔记 / 0 实验记录 / 2 收藏**；头像只有 admin 有
+- **数据库基线有一处偏差（2026-12-09 23:5x 复核时发现，未擅自删除）**：`ExperimentRecords` 里多 1 行 Id 1045（UserId=1 admin / ExperimentId=1 / Status=Completed / DurationSeconds=4 / ParametersJson=`{"slope":1,"intercept":10.1}` / ResultJson 含 MSE 45.9077、R² 0.4637 / CreatedAt 2026-12-09 14:30:54）。这是有人在实验一页面拖动滑块后**手动保存**的真实操作记录，不是门禁夹具（A12 夹具是 slope 1.5 / intercept 0.5，门禁自己那条 Id 1046 已自清），所以**保留未删**；要回到账面基线「0 实验记录」就删这一行，但内容不可恢复，删前需备份。
 
 ## 踩过的坑（别重试）
 
