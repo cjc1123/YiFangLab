@@ -470,6 +470,7 @@
 - **裁决**：排行与洞察的统计一律**在 SQL 端聚合**，不再把整张完成记录表读进内存：`LeaderboardController` 用 `GroupBy` 在库内算完成数、最近完成时间与最早记录编号，昵称单独查一次；「我的排名」不再 `take: int.MaxValue` 拉全表，改为查总人数、自己的聚合行、排在自己前面的人数和前三名。`InsightsController` 新增 `LoadRecordStatsAsync`，按实验分组在库内算记录数、去重参与人数和平均用时，全局三个数字同样改成聚合查询，趋势只取最近 8 天的完成时间。平均用时显式转 `double`，避免 SQL Server 的 `AVG(int)` 截断成整数。
 - **背景**：两个页面都把「最近 30 天 / 全部」的完成记录整表物化到内存再 LINQ 分组，记录一多就是 O(全表) 的内存与网络开销；`MyRank` 更夸张，为算一个名次把全表拉回来。
 - **验收（红线：指标逐字不变）**：新增 `scripts/snapshot-pages.cjs` 抓 15 个页面的可见文本，改动前后逐字对比 `diffs=0`；覆盖总榜、四个单实验榜、我的排名、洞察三档、实验表四种排序、数据集表两种排序。并列场景用临时记录构造（两人完成数相同且 `LastCompletedAt` 完全相同），名次与顺序不变；空数据（0 条记录）下 15 个页面全部正常，平均用时显示「—」。
+- **补充验收（2026-12-09 独立复验）**：把 `2ab05fc`（A8 之前）与当前 HEAD 各编译一版，在**同一份夹具数据、同一时刻**各抓一遍 15 个页面，**逐字完全一致**；同时把两次的 EF Core SQL 日志抓下来对比，补上了当晚没拿到的硬证据——聚合确实在数据库端：A8 之后涉及 `ExperimentRecords` 的 15 条 SQL 全部是 `GROUP BY` / `COUNT(*)` / `COUNT(DISTINCT)` / `AVG(CASE WHEN … THEN CAST(… AS float) END)` 或单列投影，没有一条把整张表搬回内存；排行总榜从「整表取回 UserId/ExperimentId/CreatedAt/DisplayName 后内存分组」变成 `GROUP BY [e].[UserId]` + `COUNT(*)` + `MAX([e].[CreatedAt])` + `MIN([e].[Id])`；平均用时显式 `CAST(… AS float)`，避开 SQL Server 对 `int` 求平均截断成整数。证据留档在 `.trash/a8-verify-before.json`、`.trash/a8-verify-after.json`、`.trash/log-pre-a8.txt`、`.trash/log-post-a8.txt`、`.trash/a8-sql-evidence.txt`。
 - **状态**：生效
 - **来源**：2026-12-08 夜间任务书（should 第 12 项）。
 
