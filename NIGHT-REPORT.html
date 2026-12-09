@@ -257,7 +257,7 @@ M3 轨道一的 14 个缺陷项收尾了：<strong>A11 按计划不做，其余 
   <li>根目录 <code>.artifacts/</code>（健壮性测试的构建与素材输出）→ <code>.trash/artifacts-20261208/</code>，并加进 <code>.gitignore</code>（<code>50272c3</code>）</li>
 </ul>
 <p class="note">删除一律按 D-061 走 <code>.trash/</code>，没有真删；清完之后逐表计数与上面「数据与临时文件状态」一节记的基线逐项一致，门禁跑完也仍然停在基线。</p>
-<p class="note">视觉门禁第一次跑撞上无头 Edge 偶发的 <code>fetch failed</code>（CDP 端口瞬时不可用），单独重跑即通过；不是代码问题。</p>
+<p class="note">一键自检这一次以<strong>退出码 1</strong> 结束：视觉门禁那一步撞上无头 Edge 偶发的 <code>fetch failed</code>（CDP 端口瞬时不可用），单独重跑即通过（65 页 × 3 档 0 违规）；不是代码问题。构建、缺陷回归、并发回归、资产门禁四步在同一次运行里都是 PASS。</p>
 
 <h2>怎么继续</h2>
 <ol>
