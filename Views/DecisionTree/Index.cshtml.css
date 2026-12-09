@@ -904,15 +904,30 @@
     font-weight: 700;
 }
 
+/* 与实验一同一套「左文右图」：宽屏两栏，窄屏上下堆叠（D-074）。 */
 .dt-knowledge {
     grid-area: knowledge;
     display: grid;
+    grid-template-areas: "copy" "resource";
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
 }
 
 .dt-knowledge-copy {
+    grid-area: copy;
     min-width: 0;
+}
+
+.dt-knowledge ::deep .exp-resource {
+    grid-area: resource;
+}
+
+@media (min-width: 992px) {
+    .dt-knowledge {
+        grid-template-areas: "copy resource";
+        grid-template-columns: minmax(0, 1fr) clamp(18rem, 30vw, 28rem);
+        column-gap: 1.5rem;
+    }
 }
 
 .dt-knowledge h3 {

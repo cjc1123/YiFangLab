@@ -573,14 +573,29 @@
     font-size: 1.75rem;
 }
 
+/* 与实验一同一套「左文右图」：宽屏两栏，窄屏上下堆叠（D-074）。 */
 .fit-knowledge {
     display: grid;
+    grid-template-areas: "copy" "resource";
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
 }
 
 .fit-knowledge-copy {
+    grid-area: copy;
     min-width: 0;
+}
+
+.fit-knowledge ::deep .exp-resource {
+    grid-area: resource;
+}
+
+@media (min-width: 992px) {
+    .fit-knowledge {
+        grid-template-areas: "copy resource";
+        grid-template-columns: minmax(0, 1fr) clamp(18rem, 30vw, 28rem);
+        column-gap: 1.5rem;
+    }
 }
 
 .fit-knowledge h3 {

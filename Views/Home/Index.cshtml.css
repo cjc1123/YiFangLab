@@ -64,14 +64,14 @@
     background: #fff;
     color: inherit;
     text-decoration: none;
-    transition: transform 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out;
+    transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
 }
 
+/* 悬停只做「变边框 + 投影」这层强调，不让卡片位移：上浮 2px 会让整排卡片的鼠标目标在悬停瞬间挪位（D-074）。 */
 .home-hub-grid ::deep .home-hub-card:hover,
 .home-hub-grid ::deep .home-hub-card:focus-visible {
     border-color: #126046;
     box-shadow: 0 8px 20px rgba(18, 96, 70, .08);
-    transform: translateY(-2px);
     text-decoration: none;
 }
 
