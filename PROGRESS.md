@@ -1,7 +1,7 @@
 # 翻新进度（PROGRESS）
 
 > 长程任务进度账。**上下文被压缩或会话中断后，第一动作是读本文件接续**，不依赖对话记忆，不重复已完成项。
-> 状态：进行中 · 最后更新 2026-12-09 23:52 · 关联计划：docs/视觉翻新计划.md
+> 状态：进行中 · 最后更新 2026-12-10 00:10 · 关联计划：**docs/项目重整计划.md（执行版）** · docs/视觉翻新计划.md（12-07 分析底稿）
 
 ## 当前里程碑
 
@@ -110,7 +110,7 @@
 | M1 | 翻新计划 + 决策固化 + 进度账 | 完成 | docs/视觉翻新计划.md、DECISIONS.md D-056~D-062 | dafc053 |
 | M2 | 门禁固化：验收脚本与基线入库 + visual-check 自动检查 | 完成（证据已修正） | 登录助手修复后重拍 47 张基线 | c7e0589、fb06021 |
 | M3 | 轨道一：缺陷修复 A1–A14 | **完成**（A11 本轮不做） | 缺陷回归 56 项、并发回归 8 项、资产门禁 19 项、视觉门禁 65 页 × 3 档 0 违规 | 见上表 |
-| M4 | 轨道二：代码整理（CSS / JS / C# 三批） | 待办（已开第一刀：tokens.css） | — | 三批各一个提交 |
+| M4 | 轨道二：代码整理（CSS / JS / C# 三批） | **已并入执行版 S2–S5**（见 `docs/项目重整计划.md`） | 已开第一刀：`tokens.css` | 三批各一个提交 |
 | M5 | 轨道三：设计地基 + 组件合并 | 待办 | — | 两个提交 |
 | M6 | 轨道三：实验台共享层 | 待办 | — | 每实验页一个提交 |
 | M7 | 轨道三：样板页（实验台 / 列表 / 首页 / 后台） | 待办 | — | 每页一个提交 |
@@ -120,11 +120,11 @@
 
 ## 下一步（接续点）
 
-1. 读 DECISIONS.md 的 D-056 ~ D-073 —— 最高裁决依据
-2. 读 docs/视觉翻新计划.md
-3. 先跑一键自检确认基线干净：`node scripts/selfcheck.cjs`（最近一次 2026-12-09 23:48，6 步全绿、退出码 0；M4 开始前可不必重跑）
-4. 进入 **M4 轨道二**：CSS / JS / C# 三批整理（`tokens.css` 已是第一刀；后续重点是 89 个视图里 61% 混用两套类名体系、实验页 scoped CSS 71.5KB 的重复）
-5. 之后 M5 轨道三（设计地基 + 组件合并），再按 M6–M10 推进
+1. 读 **docs/项目重整计划.md**（执行版，2026-12-10 重整）—— 接下来唯一的执行依据
+2. 读 DECISIONS.md 的 D-056 ~ D-074 —— 最高裁决依据；需要原始缺陷分析 / 审美准则 / 风险表时再翻 docs/视觉翻新计划.md（12-07 底稿）
+3. 门禁不用重跑：最近一次一键自检 2026-12-09 23:48，6 步全绿、退出码 0（`node scripts/selfcheck.cjs`）
+4. **下一步是 S2 设计地基**：4 个实验页 scoped CSS 的本地令牌（164 个定义 / 289 处引用，零 `--ui-` 使用）并入 `tokens.css`，色值逐字不变；随后建 `wwwroot/css/base.css`
+5. 之后 S3 组件合并 → S4 JS 工具层 → S5 C# 整洁 → S6 实验台共享层 → S7 样板页 → S8 铺开 + 响应式 + 收尾
 
 > **2026-12-09 22:27 用户选择「先自己看看」，M4 轨道二尚未开始。** 五项待裁决（D-063 / D-064 / D-065 / D-070 + 仓库外临时目录）已全部拍板落地，D-070 最终是「`wwwroot/lib` 删到 5 个」——已知取舍：不再附带上游库的 MIT 版权声明，且两个 min 文件末尾的 `sourceMappingURL` 注释被去掉（选项之外我加的，理由见 D-070）。
 
@@ -213,6 +213,11 @@ powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1
 - `wwwroot/lib`：**9.3MB / 60 个文件 → 1.30MB / 11 个文件 → 0.41MB / 5 个文件**（先删 49 个共 8.04MB，12-09 按用户裁决再删 2 个 map 与 4 个 LICENSE，全部移入 `.trash/lib-unreferenced/`；两个 min 文件末尾的 `sourceMappingURL` 注释一并去掉，不留悬空引用）
 - jQuery（87KB）不再全局加载，只在 10 个带表单校验的页面按需加载
 - 色板：4 份前缀定义（account / community / admin / dataset）→ `tokens.css` 唯一根定义，172 处引用统一成 `--ui-*`
+- **2026-12-10 实测补充（重整计划的依据）**：令牌只收敛了一半——`--ui-*` 只被 4 个共享 CSS 使用（172 处），**4 个实验页 scoped CSS 零使用**，各自定义本地令牌 164 个、引用 289 处（dt 55 / fit 40 / td 36 / fit 33）
+- **CSS 重复实测**：admin ↔ community **45 条逐字相同**（admin 81 条中）；account ↔ community 仅 **1** 条、account ↔ admin **4** 条、community ↔ dataset **1** 条 → 组件合并的真实对象只有 admin + community，比原计划小
+- **实验页 CSS 重复**：TrainTest ↔ LinearFit **115 条规则里 95 条逐字相同**；DecisionTree ↔ TreeDepth 交集 **63 条**；scoped CSS 合计 **85KB**
+- **JS 重复实测**：decision-tree ↔ tree-depth **54 行**相同；linear-fit ↔ train-test **80 行**相同；`showToast` 4 份、`CurrentUserId` 9 份实现、内联 `style` 23 处
+- **模板残留仍在**：`_Layout.cshtml.css` 5 处（`#0077cc` / `#1b6ec2` ×2 / `#e5e5e5` / `button.accept-policy`）+ 第 7 行 `word-break: break-all`
 - 门禁现状（本次新生成）：
   - 缺陷回归 `verify-defects.cjs` **62 项全绿**（A13 三、A3 九、A9 八、A12 一、A14 十一、A4 九、A10 十二、A7 五、A1 四）
   - 并发回归 `verify-concurrency.cjs` **8 项全绿**；修复前同一套测试 A5 有 13/24 个 500、A6 有 8/24 个 500
