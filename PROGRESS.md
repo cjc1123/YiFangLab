@@ -174,6 +174,7 @@ powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1
 | D-070 | wwwroot/lib 删 49 留 11（含 sourceMappingURL 指向的 2 个 map 与 4 个 LICENSE）；jQuery 改按需加载 |
 | D-071 | 色板收敛到 tokens.css 的 --ui-* 唯一根定义，色值不变 |
 | D-072 | 12-09 复检：夜里的报告与提交原样保留，只清残留（三处移入 .trash/）+ 忽略 .artifacts/ |
+| D-073 | 12-09 用户裁决：D-063 / D-064 / D-065 均保持现状；仓库外 hashcheck 临时目录删除；D-070 保留数量仍待定 |
 
 ## 工作纪律
 

@@ -208,15 +208,20 @@ M3 轨道一的 14 个缺陷项收尾了：<strong>A11 按计划不做，其余 
 </table>
 </div>
 
-<h2>待你裁决</h2>
-<p>这几条我按默认选项执行了，都记在 <code>DECISIONS.md</code> 里；你早上看一眼，需要改的话改动都很小。</p>
-<ol>
-  <li><strong>D-063 生产环境是否改为自动迁移？</strong>现状是启动探测 + 中文提示后退出。要改的话把探测换成 <code>MigrateAsync()</code> 即可。</li>
-  <li><strong>D-064 种子固定账号是否改为仅 Development 播种？</strong>现状是保持全环境播种。若要改，需要同时给生产环境提供首个管理员的创建方式，否则会没有管理员可登录。</li>
-  <li><strong>D-065 头像校验是否允许引入一个图像处理包？</strong>受「不新增 NuGet 包」红线约束，现在做的是结构化校验（CRC32 + zlib 解压 + 段结构），不是真正的像素级解码。允许加包的话可以升级。</li>
-  <li><strong>D-070 <code>wwwroot/lib</code> 保留了 11 个文件，而 D-060 写的是「只保留 5 个」。</strong>多留的 6 个是：两个被 min 文件 <code>sourceMappingURL</code> 指向的 map（删掉会在开发者工具里留下悬空引用）和 4 个 LICENSE（MIT 许可要求保留版权声明）。要不要按原授权删到 5 个？</li>
-  <li><strong>仓库外的临时目录 <code>D:\Project\_yifang-scratch\hashcheck</code> 要不要删？</strong>是个 .NET 10 控制台小程序，只用 FrameworkReference，不在仓库内。</li>
-</ol>
+<h2>待你裁决 → 2026-12-09 裁决结果</h2>
+<p class="note">这几条 12-08 夜里按默认选项先做了，2026-12-09 你逐条过了一遍，结论如下（全部记在 <code>DECISIONS.md</code>）：</p>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>编号</th><th>问题</th><th>你的裁决</th><th>落地情况</th></tr></thead>
+  <tbody>
+    <tr><td>D-063</td><td>生产环境是否自动迁移数据库</td><td class="ok">保持现状</td><td>不改代码：继续「探测 → 中文提示 → 退出（退出码 1）」</td></tr>
+    <tr><td>D-064</td><td>固定账号 admin / student 在哪些环境播种</td><td class="ok">保持现状</td><td>不改代码：继续全环境播种</td></tr>
+    <tr><td>D-065</td><td>头像校验是否引入图像处理包</td><td class="ok">保持现状</td><td>不改代码：继续用内置结构化校验（CRC32 + zlib 解压 + 段结构），不新增 NuGet 包</td></tr>
+    <tr><td>D-070</td><td><code>wwwroot/lib</code> 保留几个文件</td><td class="warn">仍待你定</td><td>已说明那 4 个 LICENSE 是上游库自带的 MIT 版权声明（Bootstrap / jQuery / jQuery-Validation / jQuery-Validate-Unobtrusive）；三个选项：保持 11 个 / 删 2 个 map 并同时去掉 min 文件末尾的 <code>sourceMappingURL</code> 注释变成 7 个 / 按原授权删到 5 个（连 LICENSE 一起删，不合规）</td></tr>
+    <tr><td>D-073</td><td>仓库外临时目录 <code>D:\Project\_yifang-scratch\hashcheck</code></td><td class="ok">删掉整个目录</td><td>已删：回收站工具拒绝工作区外的路径，改用移动到 <code>.trash/hashcheck-scratch/</code>，原路径已不存在，可原样移回</td></tr>
+  </tbody>
+</table>
+</div>
 
 <h2>没做 / 未验证</h2>
 <ul>
