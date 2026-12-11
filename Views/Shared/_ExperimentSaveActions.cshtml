@@ -1,0 +1,14 @@
+<div class="experiment-save-actions" data-experiment-save
+     data-save-url="@Url.Action("SaveRecord")"
+     data-authenticated="@(User.Identity?.IsAuthenticated == true ? "true" : "false")">
+    @Html.AntiForgeryToken()
+    <button class="btn experiment-save-button" type="button" data-save-button>保存实验</button>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="btn experiment-records-link" asp-action="History">我的记录</a>
+    }
+    <div class="experiment-save-status" aria-live="polite">
+        <span data-save-message></span>
+        <a asp-controller="Auth" asp-action="Login" asp-route-returnUrl="@Context.Request.Path.ToString()" data-save-login hidden>去登录</a>
+    </div>
+</div>

@@ -19,7 +19,7 @@
     @if (Model.Count == 0)
     {
         <section class="account-card account-empty-card">
-            <p class="account-empty">还没有实验记录。先从实验一完成一次拟合，提交成功后就会出现在这里。</p>
+            <p class="account-empty">还没有实验记录。完成实验后，点击「保存实验」即可记录进度。</p>
             <a class="btn account-primary" asp-controller="LinearFit" asp-action="Index">去做第一次拟合</a>
         </section>
     }

@@ -8,47 +8,18 @@
     color: var(--fit-ink);
 }
 
-.fit-heading {
-    padding-block: .5rem 1.5rem;
-}
-
-.fit-heading ::deep .fit-back {
-    display: inline-block;
-    margin-bottom: .75rem;
-    color: var(--fit-green);
-    text-underline-offset: .2em;
-}
-
 .fit-title-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: .5rem .9rem;
-    margin-bottom: .5rem;
+    margin-bottom: .25rem;
 }
 
 .fit-title-row h1 {
     margin: 0;
-    font-size: clamp(1.9rem, 3.6vw, 3rem);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
     font-weight: 750;
-}
-
-.fit-heading p {
-    margin-bottom: 0;
-    color: var(--fit-muted);
-}
-
-.fit-subnav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .35rem .6rem;
-    margin-top: .5rem;
-}
-
-/* 带 asp-* 的 <a> 渲染后不带 CSS 隔离的 scope 属性，要从带 scope 的父级用 ::deep 选中。 */
-.fit-subnav ::deep a {
-    color: var(--fit-green);
-    text-underline-offset: .2em;
 }
 
 .fit-scenario-toggle,
@@ -243,20 +214,8 @@
     }
 }
 
-.fit-workspace-instruction {
-    margin: 0 0 .85rem;
-    color: var(--fit-muted);
-}
-
-.fit-direction-wide {
-    display: none;
-}
-
 .fit-workspace {
-    display: grid;
     grid-template-areas: "chart" "controls";
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
 }
 
 .fit-card {
@@ -573,12 +532,33 @@
     font-size: 1.75rem;
 }
 
+@media (min-width: 992px) {
+    .fit-card.fit-result-wide {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 2rem;
+    }
+
+    .fit-result-wide .fit-explanation {
+        margin: 0;
+        text-wrap: pretty;
+    }
+}
+
 /* 与实验一同一套「左文右图」：宽屏两栏，窄屏上下堆叠（D-074）。 */
-.fit-knowledge {
+.fit-knowledge-details > summary {
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.fit-knowledge-body {
     display: grid;
     grid-template-areas: "copy" "resource";
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
+    margin-top: .75rem;
 }
 
 .fit-knowledge-copy {
@@ -591,7 +571,7 @@
 }
 
 @media (min-width: 992px) {
-    .fit-knowledge {
+    .fit-knowledge-body {
         grid-template-areas: "copy resource";
         grid-template-columns: minmax(0, 1fr) clamp(18rem, 30vw, 28rem);
         column-gap: 1.5rem;
@@ -689,19 +669,22 @@
     border-bottom: 0;
 }
 
-@media (min-width: 768px) {
-    .fit-direction-narrow {
-        display: none;
-    }
-
-    .fit-direction-wide {
-        display: inline;
-    }
-
-    /* 两栏各自贴合内容：操作台比散点图矮得多，不再被撑到等高。 */
+@media (min-width: 992px) {
     .fit-workspace {
         grid-template-areas: "controls chart";
-        grid-template-columns: minmax(15.5rem, 1fr) minmax(0, 2fr);
-        align-items: start;
+    }
+
+    .fit-chart {
+        flex: 1 1 0;
+        height: 0;
+        min-height: 0;
+    }
+
+    .fit-controls .fit-result {
+        padding: .6rem .75rem;
+    }
+
+    .fit-controls .fit-metrics {
+        margin-top: .4rem;
     }
 }

@@ -9,7 +9,8 @@ public sealed record QuizIndexQuestion(
 
 public sealed record QuizIndexViewModel(
     IReadOnlyList<QuizIndexQuestion> Questions,
-    bool IsAuthenticated);
+    bool IsAuthenticated,
+    int Version);
 
 /// <summary>
 /// 提交表单的六个答案，字段名与页面上的单选组一致（Q1…Q6）。
@@ -17,6 +18,8 @@ public sealed record QuizIndexViewModel(
 /// </summary>
 public sealed class QuizAnswerInput
 {
+    public int? Version { get; set; }
+
     public int? Q1 { get; set; }
 
     public int? Q2 { get; set; }

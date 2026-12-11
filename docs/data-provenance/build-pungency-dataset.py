@@ -379,13 +379,13 @@ def stump_leaf_classes(model: DecisionTreeClassifier) -> tuple[int, int]:
 
 
 def evaluate_two_layer(samples: list[dict]) -> dict:
-    """Layer 1: qiScore > 0.25 -> 辛味 (fixed).  Layer 2: dose stump in the 非辛 branch."""
+    """Layer 1: qiScore > 0.25 -> 辛味 (fixed).  Layer 2: dose stump in the 辛味 branch."""
     qi = np.asarray([row["qiScore"] for row in samples], dtype=float)
     dose = np.asarray([row["upper"] for row in samples], dtype=float)
     y = np.asarray([row["isPungent"] for row in samples], dtype=int)
 
     # Stump learned on all data, reported in the JSON.
-    branch = qi <= 0.25
+    branch = qi > 0.25
     full_stump = fit_dose_stump(dose[branch], y[branch])
 
     # Honest 5-fold CV: the layer-2 stump is re-fitted on each training fold.
@@ -394,16 +394,16 @@ def evaluate_two_layer(samples: list[dict]) -> dict:
     fold_thresholds: list[float | None] = []
     fold_accuracies: list[float] = []
     for train_idx, test_idx in cv.split(qi.reshape(-1, 1), y):
-        train_branch = train_idx[qi[train_idx] <= 0.25]
+        train_branch = train_idx[qi[train_idx] > 0.25]
         stump = fit_dose_stump(dose[train_branch], y[train_branch])
         fold_thresholds.append(
             None if stump is None else range_round(float(stump.tree_.threshold[0]))
         )
         pred = (qi[test_idx] > 0.25).astype(int)
-        apply = qi[test_idx] <= 0.25
+        apply = qi[test_idx] > 0.25
         if apply.any():
             if stump is None:
-                pred[apply] = 0
+                pred[apply] = 1
             else:
                 pred[apply] = stump.predict(dose[test_idx][apply].reshape(-1, 1))
         oof[test_idx] = pred
@@ -414,7 +414,7 @@ def evaluate_two_layer(samples: list[dict]) -> dict:
 
     if full_stump is None:
         dose_threshold = None
-        method = "第一层固定 qiScore > 0.25；非辛分支无满足叶子>=10 的剂量切分。"
+        method = "第一层固定 qiScore > 0.25；辛味分支无满足叶子>=10 的剂量切分。"
     else:
         threshold = float(full_stump.tree_.threshold[0])
         left_class, right_class = stump_leaf_classes(full_stump)
@@ -428,16 +428,16 @@ def evaluate_two_layer(samples: list[dict]) -> dict:
         )
         dose_threshold = range_round(threshold)
         method = (
-            "第一层固定 qiScore > 0.25（不重新学习）。在 qiScore <= 0.25 的非辛分支内，"
+            "第一层固定 qiScore > 0.25 判辛味（不重新学习）。在辛味分支"
+            f"（qiScore > 0.25，{int(branch.sum())} 条）内，"
             "以 doseUpper 为唯一特征拟合深度 1 的 CART 决策树桩："
             "DecisionTreeClassifier(max_depth=1, min_samples_leaf=10, "
             "class_weight='balanced', random_state=42)，即按加权基尼不纯度下降最大"
             "搜索阈值，左右叶各至少 10 条，叶节点判加权多数类。"
             f"全量数据上的最佳切分：{direction}。"
-            "5 折 CV 中该树桩只在每折训练集上重新拟合，再预测该折验证集；"
+            "5 折 CV 固定第一层和加层分支，只在每折训练集重新拟合第二层，再预测该折验证集；"
             "depth2.accuracy 为 5 折平均准确率，confusion 为同一批样本外预测的合并矩阵。"
-            "注意：非辛分支内没有任何阈值的原始（未加权）准确率能超过常数“非辛”"
-            "（305/386），因此加权树桩会牺牲部分总体准确率；这正是两层反而略低的原因。"
+            "页面滑块的准确率用手动阈值在全量记录上计算，与这组交叉验证指标口径不同。"
         )
 
     return {

@@ -13,13 +13,13 @@
 
     <header class="account-heading">
         <h1>@ViewData["Title"]</h1>
-        <p>「拟合一条直线」提交成功的记录，最多显示最近 50 条。</p>
+        <p>这里显示最近 50 条已保存的拟合记录。</p>
     </header>
 
     @if (Model.Count == 0)
     {
         <section class="account-card account-empty-card">
-            <p class="account-empty">还没有拟合记录。把均方误差降到 50 g² 以下再提交，就会保存到这里。</p>
+            <p class="account-empty">还没有拟合记录。提交通过后，点击「保存实验」即可添加记录。</p>
             <a class="btn account-primary" asp-controller="LinearFit" asp-action="Index">去做一次拟合</a>
         </section>
     }

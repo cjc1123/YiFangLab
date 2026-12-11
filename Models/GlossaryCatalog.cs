@@ -102,7 +102,7 @@ public static class GlossaryCatalog
             [
                 "决策树的每个内部节点做一次特征阈值判断，样本沿分支往下走，最后到达叶子得到类别。",
                 "实验三的树只分裂一次：四气评分是否大于阈值。规则少，所以一眼能看懂，也容易在课堂上讨论。",
-                "实验四在非辛分支再加一层剂量判断。层数增加后规则更细，但也更容易把训练数据里的偶然细节记下来。"
+                "实验四在辛味分支再加一层剂量判断：剂量上限超过阈值就改判非辛味。切错叶子会更差，切对也只是小幅提升。"
             ],
             [ExperimentType.DecisionTreeSingleFeature, ExperimentType.DecisionTreeTwoFeatures]),
         new(

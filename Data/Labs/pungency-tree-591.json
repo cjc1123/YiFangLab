@@ -22,15 +22,15 @@
     }
   },
   "depth2": {
-    "doseThreshold": 1.35,
-    "accuracy": 0.7378,
+    "doseThreshold": 11.0,
+    "accuracy": 0.77,
     "confusion": {
-      "tn": 290,
-      "fp": 80,
-      "fn": 75,
-      "tp": 146
+      "tn": 332,
+      "fp": 38,
+      "fn": 98,
+      "tp": 123
     },
-    "method": "第一层固定 qiScore > 0.25（不重新学习）。在 qiScore <= 0.25 的非辛分支内，以 doseUpper 为唯一特征拟合深度 1 的 CART 决策树桩：DecisionTreeClassifier(max_depth=1, min_samples_leaf=10, class_weight='balanced', random_state=42)，即按加权基尼不纯度下降最大搜索阈值，左右叶各至少 10 条，叶节点判加权多数类。全量数据上的最佳切分：doseUpper <= 1.350 判 辛味（13 条），doseUpper > 1.350 判 非辛味（373 条）。5 折 CV 中该树桩只在每折训练集上重新拟合，再预测该折验证集；depth2.accuracy 为 5 折平均准确率，confusion 为同一批样本外预测的合并矩阵。注意：非辛分支内没有任何阈值的原始（未加权）准确率能超过常数“非辛”（305/386），因此加权树桩会牺牲部分总体准确率；这正是两层反而略低的原因。"
+    "method": "第一层固定 qiScore > 0.25 判辛味（不重新学习）。在辛味分支（qiScore > 0.25，205 条）内，以 doseUpper 为唯一特征拟合深度 1 的 CART 决策树桩：DecisionTreeClassifier(max_depth=1, min_samples_leaf=10, class_weight='balanced', random_state=42)，即按加权基尼不纯度下降最大搜索阈值，左右叶各至少 10 条，叶节点判加权多数类。全量数据上的最佳切分：doseUpper <= 11.000 判 辛味（161 条），doseUpper > 11.000 判 非辛味（44 条）。5 折 CV 固定第一层和加层分支，只在每折训练集重新拟合第二层，再预测该折验证集；depth2.accuracy 为 5 折平均准确率，confusion 为同一批样本外预测的合并矩阵。页面滑块的准确率用手动阈值在全量记录上计算，与这组交叉验证指标口径不同。"
   },
   "samples": [
     {

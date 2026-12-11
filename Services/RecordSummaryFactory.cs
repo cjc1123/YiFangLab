@@ -54,7 +54,7 @@ public static class RecordSummaryFactory
 
     /// <summary>
     /// 按结果 JSON 里的字段给出一条与实验类型匹配的摘要：
-    /// 决策树显示准确率，线性拟合与训练/测试划分显示 MSE 与 R²。
+    /// 决策树显示准确率，线性实验显示各自的误差指标。
     /// </summary>
     public static string CreateSummaryText(string? resultJson)
     {
@@ -86,6 +86,12 @@ public static class RecordSummaryFactory
                 return TryGetNumber(root, "baseline", out var baseline)
                     ? FormattableString.Invariant($"{text} · 基线 {baseline * 100:0.0}%")
                     : text;
+            }
+
+            if (TryGetNumber(root, "trainMse", out var trainMse) &&
+                TryGetNumber(root, "testMse", out var testMse))
+            {
+                return FormattableString.Invariant($"训练集 MSE {trainMse:0.000} · 测试集 MSE {testMse:0.000}");
             }
 
             if (TryGetNumber(root, "meanSquaredError", out var meanSquaredError) &&

@@ -15,8 +15,7 @@
 }
 
 <section class="fit-lab" aria-labelledby="fit-title">
-    <header class="fit-heading">
-        <a asp-controller="Lab" asp-action="Index" class="fit-back">← 返回实验工作台</a>
+    <header class="experiment-heading">
         <div class="fit-title-row">
             <h1 id="fit-title">@ViewData["Title"]</h1>
             <button class="btn fit-scenario-toggle" type="button" data-fit-scenario-toggle
@@ -25,10 +24,16 @@
                 <span data-fit-scenario-toggle-label>情景引入</span>
             </button>
         </div>
-        <p>帮助小芳找到方剂各药材剂量上下限之间的线性关系</p>
+        <div class="experiment-toolbar">
+            <p>帮助小芳找到方剂各药材剂量上下限之间的线性关系</p>
+            <nav class="experiment-links" aria-label="实验相关操作">
+                <a asp-controller="Lab" asp-action="Index">返回工作台</a>
+                <a asp-action="History">历史记录</a>
+                <a asp-controller="TrainTest" asp-action="Index" aria-label="下一关：训练集与测试集" title="训练集与测试集">下一关<span class="experiment-next-name">：训练集与测试集</span> →</a>
+                @await Component.InvokeAsync("ExperimentActions", new { type = ExperimentType.LinearFit })
+            </nav>
+        </div>
     </header>
-
-    @await Component.InvokeAsync("ExperimentActions", new { type = ExperimentType.LinearFit })
 
     <div id="fit-scenario" class="fit-scenario" role="region" aria-label="情景引入" inert>
         <div class="fit-scenario-clip">
@@ -61,12 +66,8 @@
 
     <noscript><p>请启用 JavaScript 以使用拟合实验。</p></noscript>
 
-    <p class="fit-workspace-instruction">
-        通过<span class="fit-direction-wide">左侧</span><span class="fit-direction-narrow">下方</span>的滑块修改拟合曲线，使得其在<span class="fit-direction-wide">右侧</span>小智整理的“剂量区间散点图”中拟合效果更好。
-    </p>
-    <div id="fit-workspace" class="fit-workspace" role="region" aria-label="线性回归实验" tabindex="-1"
-         data-fit-save-url="@Url.Action("SaveRecord")">
-        <figure class="fit-card fit-figure">
+    <div id="fit-workspace" class="fit-workspace experiment-workspace" role="region" aria-label="线性回归实验" tabindex="-1">
+        <figure class="fit-card fit-figure experiment-panel">
             <div class="fit-figure-heading">
                 <h2>剂量区间散点图</h2>
                 <p>@Model.Samples.Length 条药典记录</p>
@@ -92,54 +93,41 @@
             <p class="fit-chart-source">数据整理自《中国药典》2020 年版一部</p>
         </figure>
 
-        <section class="fit-card fit-controls" aria-labelledby="fit-controls-title">
+        <section class="fit-card fit-controls experiment-panel" aria-labelledby="fit-controls-title">
             <h2 id="fit-controls-title">手动拟合</h2>
-            <div class="fit-result fit-current">
-                <p class="fit-metric-label">当前公式</p>
-                <p class="fit-equation" data-fit-equation>ŷ = 1.00x + 0.00</p>
-                <p class="fit-explanation"><var>x</var> 是剂量下限（g），<var>ŷ</var> 是直线拟合出的剂量上限（g）。</p>
+            <div class="experiment-controls-body">
+                <div class="fit-result fit-current">
+                    <p class="fit-metric-label">当前公式</p>
+                    <p class="fit-equation" data-fit-equation>ŷ = 1.00x + 0.00</p>
+                    <p class="fit-explanation"><var>x</var> 是剂量下限，<var>ŷ</var> 是拟合上限，单位均为 g。</p>
+                </div>
+
+                <div class="fit-field">
+                    <label for="fit-slope">斜率 <span>a</span></label>
+                    <output for="fit-slope" data-fit-slope-value>1.00</output>
+                    <input id="fit-slope" type="range" min="-1" max="4" step="0.01" value="1" />
+                </div>
+                <div class="fit-field">
+                    <label for="fit-intercept">截距 <span>b</span></label>
+                    <output for="fit-intercept" data-fit-intercept-value>0.00</output>
+                    <input id="fit-intercept" type="range" min="-20" max="25" step="0.1" value="0" />
+                </div>
+
+                <div class="fit-result">
+                    <dl class="fit-metrics">
+                        <div>
+                            <dt>均方误差（MSE）</dt>
+                            <dd><span data-fit-error>—</span> <small>g²</small></dd>
+                        </div>
+                    </dl>
+                    <p class="fit-explanation">拖动滑块，试着减小均方误差。</p>
+                </div>
             </div>
 
-            <div class="fit-field">
-                <label for="fit-slope">斜率 <span>a</span></label>
-                <output for="fit-slope" data-fit-slope-value>1.00</output>
-                <input id="fit-slope" type="range" min="-1" max="4" step="0.01" value="1" />
-            </div>
-            <div class="fit-field">
-                <label for="fit-intercept">截距 <span>b</span></label>
-                <output for="fit-intercept" data-fit-intercept-value>0.00</output>
-                <input id="fit-intercept" type="range" min="-20" max="25" step="0.1" value="0" />
-            </div>
-
-            <div class="fit-result">
-                <dl class="fit-metrics">
-                    <div>
-                        <dt>均方误差（MSE）</dt>
-                        <dd><span data-fit-error>—</span> <small>g²</small></dd>
-                    </div>
-                </dl>
-                <p class="fit-explanation">把每条记录的纵向误差平方后求平均。数值越小，直线越贴近这些散点。</p>
-            </div>
-
-            <div class="fit-actions">
+            <div class="fit-actions experiment-panel-actions">
                 <button class="btn fit-reset" type="button" data-fit-reset>重置</button>
                 <button class="btn fit-submit" type="button" data-fit-submit>提交</button>
             </div>
-
-            <p class="fit-save-note">
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                    <text>提交成功后，本次结果会保存到你的实验记录。</text>
-                }
-                else
-                {
-                    <text><a asp-controller="Auth" asp-action="Login" asp-route-returnUrl="@Url.Action("Index", "LinearFit")">登录</a>后提交，结果会自动保存到实验记录。</text>
-                }
-            </p>
-            @if (User.Identity?.IsAuthenticated == true)
-            {
-                <p class="fit-chart-note"><a asp-action="History">查看我的拟合记录</a></p>
-            }
         </section>
     </div>
 
@@ -154,48 +142,55 @@
                 实验成功
             </h2>
 
-            <div class="fit-completion-tools">
-                <button class="btn fit-compare" type="button" data-fit-compare aria-expanded="false"
-                        aria-controls="fit-reference">显示最小二乘线</button>
-                <div id="fit-reference" class="fit-reference" aria-hidden="true">
-                    <p class="fit-equation" data-fit-reference-equation></p>
-                    <dl class="fit-metrics">
-                        <div>
-                            <dt>最小均方误差</dt>
-                            <dd><span data-fit-reference-error></span> <small>g²</small></dd>
-                        </div>
-                        <div>
-                            <dt>决定系数 R²</dt>
-                            <dd data-fit-r-squared></dd>
-                        </div>
-                    </dl>
-                </div>
-            </div>
+            <partial name="_ExperimentSaveActions" />
         </div>
+
+        <section class="fit-card fit-reference-card" aria-labelledby="fit-reference-title">
+            <h2 id="fit-reference-title">最小二乘线对照</h2>
+            <button class="btn fit-compare" type="button" data-fit-compare aria-expanded="false"
+                    aria-controls="fit-reference">显示最小二乘线</button>
+            <div id="fit-reference" class="fit-reference" aria-hidden="true">
+                <p class="fit-equation" data-fit-reference-equation></p>
+                <dl class="fit-metrics">
+                    <div>
+                        <dt>最小均方误差</dt>
+                        <dd><span data-fit-reference-error></span> <small>g²</small></dd>
+                    </div>
+                    <div>
+                        <dt>决定系数 R²</dt>
+                        <dd data-fit-r-squared></dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
 
         <p class="fit-completion-intro">我们刚刚做的就是在手动尝试降低均方误差，达到最好的线性拟合效果，机器学习领域内有一种专门的方法，叫做“最小二乘法”。</p>
 
-        <section class="fit-card fit-knowledge" aria-labelledby="fit-knowledge-title">
-            <div class="fit-knowledge-copy">
-                <h3 id="fit-knowledge-title">最小二乘法</h3>
-                <p>对每个散点，把它的横坐标 <var>x</var> 代入直线，得到预测值 <var>ŷ</var>。真实值 <var>y</var> 与预测值的差 <var>y</var> − <var>ŷ</var>，就是这个点的残差。</p>
-                <p>把残差平方后相加，可以避免正负误差互相抵消，也会让偏差较大的点对结果影响更大。用这个总和除以记录数，就得到你刚才看到的均方误差。</p>
-                <p>最小二乘法会算出一组斜率和截距，让残差平方和最小。样本数固定时，这同样会让均方误差最小。试着显示参考线，看看它和你拟合的绿线有多接近。</p>
-            </div>
-            <a class="fit-resource" href="https://www.bilibili.com/video/BV1gG411f7zX" target="_blank"
-               rel="noopener noreferrer">
-                <img class="fit-resource-image" src="~/images/machine-learning-course.png" asp-append-version="true"
-                     width="1500" height="800" alt="《机器学习初步》视频封面" />
-                <span class="fit-resource-badge" aria-hidden="true">
-                    @* bootstrap-icons 1.11.3 · camera-video-fill (MIT) *@
-                    <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false">
-                        <path fill-rule="evenodd"
-                              d="M0 5a2 2 0 0 1 2-2h7.5a2 2 0 0 1 1.983 1.738l3.11-1.382A1 1 0 0 1 16 4.269v7.462a1 1 0 0 1-1.406.913l-3.111-1.382A2 2 0 0 1 9.5 13H2a2 2 0 0 1-2-2z"
-                              fill="currentColor" />
-                    </svg>
-                </span>
-                <span class="fit-resource-caption">参考学习资源<span class="visually-hidden">（视频，在新标签页打开）</span></span>
-            </a>
+        <section class="fit-card fit-knowledge">
+            <details class="fit-knowledge-details">
+                <summary id="fit-knowledge-title">最小二乘法</summary>
+                <div class="fit-knowledge-body">
+                    <div class="fit-knowledge-copy">
+                        <p>对每个散点，把它的横坐标 <var>x</var> 代入直线，得到预测值 <var>ŷ</var>。真实值 <var>y</var> 与预测值的差 <var>y</var> − <var>ŷ</var>，就是这个点的残差。</p>
+                        <p>把残差平方后相加，可以避免正负误差互相抵消，也会让偏差较大的点对结果影响更大。用这个总和除以记录数，就得到你刚才看到的均方误差。</p>
+                        <p>最小二乘法会算出一组斜率和截距，让残差平方和最小。样本数固定时，这同样会让均方误差最小。试着显示参考线，看看它和你拟合的绿线有多接近。</p>
+                    </div>
+                    <a class="fit-resource" href="https://www.bilibili.com/video/BV1gG411f7zX" target="_blank"
+                       rel="noopener noreferrer">
+                        <img class="fit-resource-image" src="~/images/machine-learning-course.png" asp-append-version="true"
+                             width="1500" height="800" alt="《机器学习初步》视频封面" />
+                        <span class="fit-resource-badge" aria-hidden="true">
+                            @* bootstrap-icons 1.11.3 · camera-video-fill (MIT) *@
+                            <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false">
+                                <path fill-rule="evenodd"
+                                      d="M0 5a2 2 0 0 1 2-2h7.5a2 2 0 0 1 1.983 1.738l3.11-1.382A1 1 0 0 1 16 4.269v7.462a1 1 0 0 1-1.406.913l-3.111-1.382A2 2 0 0 1 9.5 13H2a2 2 0 0 1-2-2z"
+                                      fill="currentColor" />
+                            </svg>
+                        </span>
+                        <span class="fit-resource-caption">参考学习资源<span class="visually-hidden">（视频，在新标签页打开）</span></span>
+                    </a>
+                </div>
+            </details>
         </section>
     </section>
 
@@ -237,8 +232,8 @@
 </section>
 
 @section Scripts {
-    @Html.AntiForgeryToken()
     <script id="fit-samples" type="application/json">@Json.Serialize(Model.Samples.Select(sample => new { sample.Name, sample.Lower, sample.Upper }))</script>
+    <script src="~/js/experiment-save.js" asp-append-version="true" defer></script>
     <script src="~/js/linear-fit.js" asp-append-version="true" defer></script>
     <script src="~/js/linear-fit-scenario.js" asp-append-version="true" defer></script>
 }

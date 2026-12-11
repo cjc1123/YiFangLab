@@ -23,7 +23,7 @@ namespace YiFangLab.Controllers
             (ExperimentType.DecisionTreeSingleFeature, "辛味药材小树", "拖动四气阈值，看一棵只分裂一次的树如何区分辛味药材。",
                 "single-feature-tree-preview.png", "一棵只按四气评分分裂一次的决策树示意图。", "DecisionTree", "Index"),
             (ExperimentType.DecisionTreeTwoFeatures, "多一层会更好吗", "给树加一层，用剂量再分一次，看看准确率会不会更高。",
-                "two-feature-tree-preview.png", "一棵在非辛分支上按剂量再分裂一次的决策树示意图。", "TreeDepth", "Index")
+                "two-feature-tree-preview.png", "一棵在辛味分支上按剂量再分裂一次的决策树示意图。", "TreeDepth", "Index")
         ];
 
         [HttpGet]

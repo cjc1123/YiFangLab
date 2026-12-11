@@ -13,8 +13,7 @@
 }
 
 <section class="fit-lab" aria-labelledby="tt-title">
-    <header class="fit-heading">
-        <a asp-controller="Lab" asp-action="Index" class="fit-back">← 返回实验工作台</a>
+    <header class="experiment-heading">
         <div class="fit-title-row">
             <h1 id="tt-title">@ViewData["Title"]</h1>
             <button class="btn fit-scenario-toggle" type="button" data-fit-scenario-toggle
@@ -23,15 +22,16 @@
                 <span data-fit-scenario-toggle-label>情景引入</span>
             </button>
         </div>
-        <p>把药典记录分成两组：用一组拟合直线，检验它在另一组没见过的记录上还准不准</p>
-        <p class="fit-subnav">
-            <a asp-action="History">历史记录</a>
-            <span aria-hidden="true">·</span>
-            <a asp-action="Export">导出训练/测试划分 CSV</a>
-        </p>
+        <div class="experiment-toolbar">
+            <p>先用训练集拟合，再检验直线在留出的记录上有多准。</p>
+            <nav class="experiment-links" aria-label="实验相关操作">
+                <a asp-controller="Lab" asp-action="Index">返回工作台</a>
+                <a asp-action="History">历史记录</a>
+                <a asp-controller="DecisionTree" asp-action="Index" aria-label="下一关：辛味药材小树" title="辛味药材小树">下一关<span class="experiment-next-name">：辛味药材小树</span> →</a>
+                @await Component.InvokeAsync("ExperimentActions", new { type = ExperimentType.TrainTestSplit })
+            </nav>
+        </div>
     </header>
-
-    @await Component.InvokeAsync("ExperimentActions", new { type = ExperimentType.TrainTestSplit })
 
     <div id="fit-scenario" class="fit-scenario" role="region" aria-label="情景引入" inert>
         <div class="fit-scenario-clip">
@@ -64,11 +64,8 @@
 
     <noscript><p>请启用 JavaScript 以使用训练集与测试集实验。</p></noscript>
 
-    <p class="fit-workspace-instruction">
-        点击<span class="fit-direction-wide">左侧</span><span class="fit-direction-narrow">下方</span>操作台的按钮，先用训练记录拟合直线，再检验它在<span class="fit-direction-wide">右侧</span>测试记录上的表现。横轴和第 1 关一样到 32 g，方便对照。
-    </p>
-    <div id="fit-workspace" class="fit-workspace" role="region" aria-label="训练集与测试集实验" tabindex="-1">
-        <figure class="fit-card fit-figure">
+    <div id="fit-workspace" class="fit-workspace experiment-workspace" role="region" aria-label="训练集与测试集实验" tabindex="-1">
+        <figure class="fit-card fit-figure experiment-panel">
             <div class="fit-figure-heading">
                 <h2>剂量区间散点图</h2>
                 <p>训练 @Model.Train.Length 条 · 测试 @Model.Test.Length 条</p>
@@ -94,34 +91,36 @@
             <p class="fit-chart-source">数据整理自《中国药典》2020 年版一部</p>
         </figure>
 
-        <section class="fit-card fit-controls" aria-labelledby="tt-controls-title">
+        <section class="fit-card fit-controls experiment-panel" aria-labelledby="tt-controls-title">
             <h2 id="tt-controls-title">操作台</h2>
-            <div class="fit-result fit-current">
-                <p class="fit-metric-label">数据划分（固定随机种子）</p>
-                <p class="fit-split-summary">
-                    训练记录 <strong>@Model.Train.Length</strong> 条 · 测试记录 <strong>@Model.Test.Length</strong> 条
-                </p>
-                <p class="fit-explanation">从全部 @(Model.Train.Length + Model.Test.Length) 条药典记录中划分。每次打开页面划分都相同，保证大家看到的是同一轮实验。</p>
+            <div class="experiment-controls-body">
+                <div class="fit-result fit-current">
+                    <p class="fit-metric-label">数据划分（固定随机种子）</p>
+                    <p class="fit-split-summary">
+                        训练记录 <strong>@Model.Train.Length</strong> 条 · 测试记录 <strong>@Model.Test.Length</strong> 条
+                    </p>
+                    <p class="fit-explanation">刷新页面后，两组记录的划分保持一致。</p>
+                </div>
+
+                <div class="fit-result">
+                    <p class="fit-metric-label">拟合公式（由训练集确定）</p>
+                    <p class="fit-equation" data-tt-equation>—</p>
+                    <p class="fit-explanation"><var>x</var> 是剂量下限，<var>ŷ</var> 是拟合上限，单位均为 g。</p>
+                    <dl class="fit-metrics">
+                        <div>
+                            <dt>训练集 MSE</dt>
+                            <dd><span data-tt-train-mse>—</span> <small>g²</small></dd>
+                        </div>
+                        <div>
+                            <dt>测试集 MSE</dt>
+                            <dd><span data-tt-test-mse>—</span> <small>g²</small></dd>
+                        </div>
+                    </dl>
+                    <p class="fit-explanation" data-tt-hint>点「拟合训练集」生成直线并计算训练集误差。</p>
+                </div>
             </div>
 
-            <div class="fit-result" data-tt-fit-result hidden>
-                <p class="fit-metric-label">拟合公式（由训练集确定）</p>
-                <p class="fit-equation" data-tt-equation></p>
-                <p class="fit-explanation"><var>x</var> 是剂量下限（g），<var>ŷ</var> 是直线拟合出的剂量上限（g）。</p>
-                <dl class="fit-metrics">
-                    <div>
-                        <dt>训练集 MSE</dt>
-                        <dd><span data-tt-train-mse>—</span> <small>g²</small></dd>
-                    </div>
-                    <div data-tt-test-mse-block hidden>
-                        <dt>测试集 MSE</dt>
-                        <dd><span data-tt-test-mse>—</span> <small>g²</small></dd>
-                    </div>
-                </dl>
-                <p class="fit-explanation" data-tt-hint>直线由训练集确定。点「检验测试集」，看它在留出的记录上表现如何。</p>
-            </div>
-
-            <div class="fit-actions">
+            <div class="fit-actions experiment-panel-actions">
                 <button class="btn fit-submit" type="button" data-tt-action>拟合训练集</button>
             </div>
         </section>
@@ -137,6 +136,7 @@
                 </svg>
                 实验完成
             </h2>
+            <partial name="_ExperimentSaveActions" />
         </div>
         <div class="fit-card fit-result-wide">
             <dl class="fit-metrics">
@@ -152,14 +152,18 @@
             <p class="fit-explanation">两组 MSE 通常不会完全一样：多数时候训练集的误差略小，因为直线就是照着它画的；但也取决于两组散点的具体分布，测试集更小同样可能出现。</p>
         </div>
 
-        <section class="fit-card fit-knowledge" aria-labelledby="tt-knowledge-title">
-            <div class="fit-knowledge-copy">
-                <h3 id="tt-knowledge-title">训练集与测试集</h3>
-                <p>训练集负责确定直线，测试集负责评估这条直线在未参与拟合的记录上的表现。两组 MSE 可以不同，也要结合各组散点的分布来理解。</p>
-                <p>如果直线只是把训练记录“背”得很熟，换一批没见过的记录就可能误差很大。把记录分成两组，正是为了提前发现这种情况：训练集学规律，测试集验真假。</p>
-                <p>这也是机器学习里划分“训练集”和“测试集”的用意——考试题目不能和练习题一模一样，才能检验出真实的水平。</p>
-            </div>
-            <partial name="_ExperimentResource" />
+        <section class="fit-card fit-knowledge">
+            <details class="fit-knowledge-details">
+                <summary id="tt-knowledge-title">训练集与测试集</summary>
+                <div class="fit-knowledge-body">
+                    <div class="fit-knowledge-copy">
+                        <p>训练集负责确定直线，测试集负责评估这条直线在未参与拟合的记录上的表现。两组 MSE 可以不同，也要结合各组散点的分布来理解。</p>
+                        <p>如果直线只是把训练记录“背”得很熟，换一批没见过的记录就可能误差很大。把记录分成两组，正是为了提前发现这种情况：训练集学规律，测试集验真假。</p>
+                        <p>这也是机器学习里划分“训练集”和“测试集”的用意——考试题目不能和练习题一模一样，才能检验出真实的水平。</p>
+                    </div>
+                    <partial name="_ExperimentResource" />
+                </div>
+            </details>
         </section>
     </section>
 
@@ -214,6 +218,8 @@
 @section Scripts {
     <script id="tt-train-samples" type="application/json">@Json.Serialize(Model.Train.Select(sample => new { sample.Name, sample.Lower, sample.Upper }))</script>
     <script id="tt-test-samples" type="application/json">@Json.Serialize(Model.Test.Select(sample => new { sample.Name, sample.Lower, sample.Upper }))</script>
+    <script id="tt-fit" type="application/json">@Json.Serialize(Model.Fit())</script>
+    <script src="~/js/experiment-save.js" asp-append-version="true" defer></script>
     <script src="~/js/train-test.js" asp-append-version="true" defer></script>
     <script src="~/js/linear-fit-scenario.js" asp-append-version="true" defer></script>
 }

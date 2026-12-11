@@ -16,6 +16,7 @@
     const reset = find('[data-fit-reset]');
     const submit = find('[data-fit-submit]');
     const completion = find('[data-fit-completion]');
+    const setSaveResult = bindExperimentSave(completion);
     const toastElement = find('[data-fit-toast]');
     const toastTitle = find('[data-fit-toast-title]');
     const toastDetail = find('[data-fit-toast-detail]');
@@ -26,12 +27,9 @@
     const referenceKey = find('[data-fit-reference-key]');
     const resetWindowMs = 5000;
     const passingMse = 50;
-    const saveUrl = document.querySelector('[data-fit-save-url]')?.dataset.fitSaveUrl;
-    const requestToken = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
-    const startedAt = performance.now();
     let resetDeadline = 0;
     let resetTimer;
-    let recordSaved = false;
+    let submittedFit = null;
 
     const meanX = samples.reduce((sum, sample) => sum + sample.lower, 0) / samples.length;
     const meanY = samples.reduce((sum, sample) => sum + sample.upper, 0) / samples.length;
@@ -115,6 +113,8 @@
         if (scaleX) {
             drawLine(manualLine, slope, intercept);
         }
+        setSaveResult(submittedFit, submittedFit !== null &&
+            (slope !== submittedFit.slope || intercept !== submittedFit.intercept));
     }
 
     function drawChart() {
@@ -171,7 +171,6 @@
         compare.setAttribute('aria-expanded', String(visible));
         compare.textContent = visible ? '隐藏最小二乘线' : '显示最小二乘线';
         referenceLine.toggleAttribute('hidden', !visible);
-        referencePanel.classList.toggle('is-visible', visible);
         referencePanel.setAttribute('aria-hidden', String(!visible));
         referenceKey.setAttribute('aria-hidden', String(!visible));
     }
@@ -197,47 +196,10 @@
             return;
         }
 
+        submittedFit = { slope, intercept };
+        setSaveResult(submittedFit);
         completion.hidden = false;
         showToast('success', '实验成功');
-        void saveRecord(slope, intercept);
-    }
-
-    async function saveRecord(slope, intercept) {
-        if (!saveUrl || recordSaved) {
-            return;
-        }
-
-        recordSaved = true;
-        try {
-            const response = await fetch(saveUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'RequestVerificationToken': requestToken
-                },
-                body: JSON.stringify({
-                    slope,
-                    intercept,
-                    durationSeconds: Math.round((performance.now() - startedAt) / 1000)
-                })
-            });
-
-            if (response.status === 401) {
-                recordSaved = false;
-                showToast('success', '实验成功', '登录后可保存本次结果');
-                return;
-            }
-
-            if (!response.ok) {
-                throw new Error('save failed');
-            }
-
-            showToast('success', '实验成功', '已保存到实验记录');
-        } catch {
-            recordSaved = false;
-            showToast('success', '实验成功', '记录保存失败，请稍后再试');
-        }
     }
 
     function cancelResetConfirmation() {
@@ -262,6 +224,7 @@
         slopeInput.value = slopeInput.defaultValue;
         interceptInput.value = interceptInput.defaultValue;
         showReference(false);
+        submittedFit = null;
         completion.hidden = true;
         toast.hide();
         updateManualFit();
@@ -273,7 +236,7 @@
 
     slopeInput.addEventListener('input', updateManualFit);
     interceptInput.addEventListener('input', updateManualFit);
-    compare.addEventListener('click', () => showReference(!referencePanel.classList.contains('is-visible')));
+    compare.addEventListener('click', () => showReference(compare.getAttribute('aria-expanded') === 'false'));
     reset.addEventListener('click', resetFit);
     submit.addEventListener('click', submitFit);
 

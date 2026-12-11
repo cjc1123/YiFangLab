@@ -8,47 +8,18 @@
     color: var(--dt-ink);
 }
 
-.dt-heading {
-    padding-block: .5rem 1.5rem;
-}
-
-.dt-heading ::deep .dt-back {
-    display: inline-block;
-    margin-bottom: .75rem;
-    color: var(--dt-green);
-    text-underline-offset: .2em;
-}
-
 .dt-title-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: .5rem .9rem;
-    margin-bottom: .5rem;
+    margin-bottom: .25rem;
 }
 
 .dt-title-row h1 {
     margin: 0;
-    font-size: clamp(1.9rem, 3.6vw, 3rem);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
     font-weight: 750;
-}
-
-.dt-heading p {
-    margin-bottom: 0;
-    color: var(--dt-muted);
-}
-
-.dt-subnav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .35rem .6rem;
-    margin-top: .5rem;
-}
-
-/* 带 asp-* 的 <a> 渲染后不带 CSS 隔离的 scope 属性，要从带 scope 的父级用 ::deep 选中。 */
-.dt-subnav ::deep a {
-    color: var(--dt-green);
-    text-underline-offset: .2em;
 }
 
 .dt-scenario-toggle,
@@ -251,22 +222,6 @@
     }
 }
 
-.dt-workspace-instruction {
-    margin: 0 0 .85rem;
-    color: var(--dt-muted);
-}
-
-.dt-direction-wide {
-    display: none;
-}
-
-.dt-workspace {
-    display: grid;
-    grid-template-areas: "controls" "completion" "tree" "knowledge";
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
-}
-
 .dt-card {
     min-width: 0;
     padding: clamp(.875rem, 2vw, 1.5rem);
@@ -282,7 +237,6 @@
 }
 
 .dt-controls {
-    grid-area: controls;
     display: flex;
     flex-direction: column;
 }
@@ -306,7 +260,7 @@
 }
 
 .dt-field {
-    margin-block: .6rem .2rem;
+    margin-block: .45rem .15rem;
 }
 
 .dt-label {
@@ -389,14 +343,14 @@
 
 .dt-scale {
     position: relative;
-    height: 3.3rem;
-    margin-top: 2.4rem;
+    height: 2.85rem;
+    margin-top: 1.85rem;
     margin-inline: .625rem;
 }
 
 .dt-scale-marker {
     position: absolute;
-    top: -2.1rem;
+    top: -1.75rem;
     left: var(--at, 50%);
     transform: translateX(-50%);
     color: var(--dt-green);
@@ -444,7 +398,7 @@
 }
 
 .dt-scale-label-alt {
-    top: 2.15rem;
+    top: 1.8rem;
 }
 
 .dt-scale-label-end {
@@ -452,15 +406,19 @@
 }
 
 .dt-preview {
-    margin-top: .9rem;
-    padding: .75rem .85rem;
+    margin-top: .7rem;
+    padding: .65rem .8rem;
     border-radius: .5rem;
     background-color: #f7faf9;
 }
 
 .dt-rule {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 .5rem;
     margin-bottom: .45rem;
-    line-height: 1.6;
+    font-size: .875rem;
 }
 
 .dt-rule strong {
@@ -468,26 +426,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-.dt-levels {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .35rem;
-    margin: .35rem 0 .6rem;
-    padding: 0;
-    list-style: none;
-}
-
-.dt-level {
-    padding: .2rem .55rem;
-    border-radius: 999px;
-    background-color: #eef3f1;
-    color: var(--dt-muted);
-    font-size: .875rem;
-    font-variant-numeric: tabular-nums;
-}
-
-.dt-level.is-pungent {
-    background-color: #e3edf6;
+.dt-scale-label.is-pungent {
     color: #1d5a86;
     font-weight: 650;
 }
@@ -519,17 +458,13 @@
 }
 
 .dt-hint {
-    margin: .3rem 0 0;
+    margin: .25rem 0 0;
     color: var(--dt-muted);
     font-size: .875rem;
     line-height: 1.55;
 }
 
 .dt-result {
-    margin-top: .9rem;
-    padding: .8rem .9rem;
-    border-radius: .5rem;
-    background-color: #edf7f3;
     transition: opacity 150ms ease-out;
 }
 
@@ -537,44 +472,20 @@
     opacity: .55;
 }
 
-.dt-metric-label {
-    margin-bottom: .35rem;
-    color: var(--dt-muted);
-    font-size: .875rem;
-    font-weight: 550;
+.dt-result-title {
+    margin: 0 0 .65rem;
+    font-size: 1.15rem;
 }
 
-.dt-metrics {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .4rem 1.25rem;
-    margin-bottom: 0;
-}
-
-.dt-metrics dt {
-    margin-bottom: 0;
-    color: var(--dt-muted);
-    font-size: .875rem;
-    font-weight: 550;
-}
-
-.dt-metrics dd {
-    margin-bottom: 0;
-    font-size: 1.4rem;
-    line-height: 1.35;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-}
-
-.dt-diff.is-up {
+[data-dt-final-diff][data-tone="up"] {
     color: var(--dt-green);
 }
 
-.dt-diff.is-down {
+[data-dt-final-diff][data-tone="down"] {
     color: var(--dt-amber);
 }
 
-.dt-diff.is-even {
+[data-dt-final-diff][data-tone="even"] {
     color: var(--dt-muted);
 }
 
@@ -664,7 +575,6 @@
     font-size: .875rem;
 }
 
-/* 按钮紧跟引导语或检验结果，不用 auto 外边距推到卡片底部。 */
 .dt-actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -708,7 +618,7 @@
 }
 
 .dt-completion {
-    grid-area: completion;
+    margin-top: 1rem;
 }
 
 .dt-completion-bar {
@@ -794,39 +704,11 @@
     text-underline-offset: .2em;
 }
 
-.dt-result-wide {
-    background-color: #edf7f3;
-}
-
-.dt-result-wide .dt-metrics {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .8rem;
-}
-
-.dt-result-wide .dt-metrics dd {
-    font-size: 1.75rem;
-}
-
 .dt-figure {
-    grid-area: tree;
-    display: flex;
-    flex-direction: column;
-    margin: 0;
+    min-height: 0;
     background-color: #f7fbfc;
 }
 
-.dt-figure-heading h2 {
-    margin-bottom: .35rem;
-}
-
-.dt-figure-heading p {
-    margin: 0;
-    color: var(--dt-muted);
-    font-size: .9rem;
-}
-
-/* 树是本页最重要的图：双栏时放到卡片内宽的八成左右（40rem），检验结果出现后不随左栏变高。 */
 .dt-figure ::deep .dt-tree {
     display: block;
     width: 100%;
@@ -906,11 +788,21 @@
 
 /* 与实验一同一套「左文右图」：宽屏两栏，窄屏上下堆叠（D-074）。 */
 .dt-knowledge {
-    grid-area: knowledge;
+    margin-top: 1rem;
+}
+
+.dt-knowledge-details > summary {
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.dt-knowledge-body {
     display: grid;
     grid-template-areas: "copy" "resource";
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
+    margin-top: .75rem;
 }
 
 .dt-knowledge-copy {
@@ -923,7 +815,7 @@
 }
 
 @media (min-width: 992px) {
-    .dt-knowledge {
+    .dt-knowledge-body {
         grid-template-areas: "copy resource";
         grid-template-columns: minmax(0, 1fr) clamp(18rem, 30vw, 28rem);
         column-gap: 1.5rem;
@@ -1109,27 +1001,19 @@
     outline-offset: .125rem;
 }
 
-@media (min-width: 768px) {
-    .dt-direction-narrow {
-        display: none;
+@media (min-width: 992px) {
+    .dt-figure ::deep .dt-tree {
+        height: 100%;
+        min-height: 0;
+        max-width: none;
+        margin: 0;
     }
 
-    .dt-direction-wide {
-        display: inline;
-    }
-
-    /* 两栏各自贴合内容：检验后操作台会变高，小树卡不再被它撑出一大片空白。 */
-    .dt-workspace {
-        grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr);
+    .dt-result {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 1rem;
         align-items: start;
-        grid-template-areas:
-            "controls tree"
-            "completion completion"
-            "knowledge knowledge";
-    }
-
-    .dt-result-wide .dt-metrics {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
 

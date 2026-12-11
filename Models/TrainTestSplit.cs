@@ -35,7 +35,7 @@ public sealed record TrainTestSplit(string Scope, LinearFitSample[] Train, Linea
             (order[i], order[j]) = (order[j], order[i]);
         }
 
-        var testCount = (int)Math.Round(samples.Length * TestRatio);
+        var testCount = Math.Clamp((int)Math.Round(samples.Length * TestRatio), 1, samples.Length - 1);
         var testIndexes = new HashSet<int>(order.Take(testCount));
 
         // 两组都保持数据文件里的原始顺序，方便对照样本表。
@@ -44,4 +44,23 @@ public sealed record TrainTestSplit(string Scope, LinearFitSample[] Train, Linea
 
         return new TrainTestSplit(dataset.Scope, train, test);
     }
+
+    public TrainTestFit Fit()
+    {
+        var meanX = Train.Average(sample => sample.Lower);
+        var meanY = Train.Average(sample => sample.Upper);
+        var sumSquaredX = Train.Sum(sample => Math.Pow(sample.Lower - meanX, 2));
+        var sumCrossProducts = Train.Sum(sample => (sample.Lower - meanX) * (sample.Upper - meanY));
+        var slope = sumSquaredX == 0 ? 0 : sumCrossProducts / sumSquaredX;
+        var intercept = meanY - slope * meanX;
+
+        double Mse(IEnumerable<LinearFitSample> samples) =>
+            samples.Average(sample => Math.Pow(sample.Upper - (slope * sample.Lower + intercept), 2));
+
+        return new TrainTestFit(slope, intercept, Mse(Train), Mse(Test));
+    }
 }
+
+public sealed record TrainTestFit(double Slope, double Intercept, double TrainMse, double TestMse);
+
+public sealed record TrainTestSaveRequest(int DurationSeconds);

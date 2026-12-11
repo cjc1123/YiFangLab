@@ -2,7 +2,6 @@
 
 @{
     ViewData["Title"] = "实验记录";
-    string Format(double value) => double.IsNaN(value) ? "—" : value.ToString("F3");
 }
 
 @section Styles {
@@ -15,13 +14,13 @@
 
     <header class="account-heading">
         <h1>@ViewData["Title"]</h1>
-        <p>提交成功的拟合结果会自动保存在这里，最多显示最近 50 条。点「详情」可以查看这次实验的参数与结果。</p>
+        <p>这里显示最近 50 条已保存的实验记录。点「详情」可以查看参数和结果。</p>
     </header>
 
     @if (Model.Count == 0)
     {
         <section class="account-card account-empty-card">
-            <p class="account-empty">还没有实验记录。完成一次拟合，把均方误差降到 50 g² 以下再提交，就会保存到这里。</p>
+            <p class="account-empty">还没有实验记录。完成实验后，点击「保存实验」即可添加记录。</p>
             <a class="btn account-primary" asp-controller="LinearFit" asp-action="Index">去做第一次拟合</a>
         </section>
     }
@@ -33,8 +32,7 @@
                     <tr>
                         <th scope="col">实验</th>
                         <th scope="col">公式</th>
-                        <th scope="col">均方误差</th>
-                        <th scope="col">R²</th>
+                        <th scope="col">结果</th>
                         <th scope="col">时间</th>
                         <th scope="col">操作</th>
                     </tr>
@@ -45,8 +43,7 @@
                         <tr>
                             <td>@record.ExperimentTitle</td>
                             <td>@record.Equation</td>
-                            <td>@Format(record.MeanSquaredError)</td>
-                            <td>@Format(record.RSquared)</td>
+                            <td>@record.Summary</td>
                             <td><time datetime="@record.CreatedAt.ToString("O")">@record.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time></td>
                             <td>
                                 <a asp-controller="Record" asp-action="Details" asp-route-id="@record.Id">详情</a>

@@ -23,17 +23,24 @@ public sealed record TreeDepthIndexViewModel(
     double MaxDose,
     double DoseStep,
     double DefaultDose,
-    double OfficialDoseThreshold,
+    double CartDoseThreshold,
     double OfficialDoubleAccuracy,
     bool HasDepth2,
     int LeftBranchCount,
-    IReadOnlyList<double> LeftBranchUppers,
+    int RightBranchCount,
+    IReadOnlyList<double> RightBranchUppers,
+    IReadOnlyList<TreeDepthAccuracyPoint> AccuracyCurve,
     IReadOnlyList<TreeDepthSampleRow> Samples,
     string Scope);
 
+public sealed record TreeDepthAccuracyPoint(double DoseThreshold, double Accuracy);
+
 public sealed record TreeDepthCompareRequest(double DoseThreshold, int DurationSeconds = 0);
 
-public sealed record TreeDepthParameters(double DoseThreshold);
+public sealed record TreeDepthParameters(double DoseThreshold, string? RuleVersion = null)
+{
+    public const string PungentBranchV2 = "pungent-branch-v2";
+}
 
 public sealed record TreeDepthLeaf(int Count, int Pungent, int NotPungent);
 
@@ -43,8 +50,9 @@ public sealed record TreeDepthEvaluation(
     double DoseThreshold,
     TreeDepthOutcome Single,
     TreeDepthOutcome Double,
-    TreeDepthLeaf LowLeaf,
-    TreeDepthLeaf HighLeaf,
+    TreeDepthLeaf LeftLeaf,
+    TreeDepthLeaf KeptLeaf,
+    TreeDepthLeaf FlippedLeaf,
     double Diff,
     int Band);
 

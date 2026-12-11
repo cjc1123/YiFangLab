@@ -30,7 +30,7 @@ public sealed record PungencyConfusion(int Tn, int Fp, int Fn, int Tp);
 /// <summary>两类样本的四气评分平均值。</summary>
 public sealed record PungencyGroupMeans(double Pungent, double NotPungent);
 
-/// <summary>在第一层「非辛」分支上按剂量上限加一层分裂后的指标。</summary>
+/// <summary>在第一层「辛味」分支上按剂量上限加一层分裂后的指标。</summary>
 public sealed record PungencyDepth2(
     double DoseThreshold,
     double Accuracy,

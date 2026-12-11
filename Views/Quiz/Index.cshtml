@@ -19,6 +19,7 @@
 
     <form method="post" asp-action="Submit" class="community-stack" data-quiz-form>
         @Html.AntiForgeryToken()
+        <input type="hidden" name="Version" value="@Model.Version" />
 
         @foreach (var question in Model.Questions)
         {

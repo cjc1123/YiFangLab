@@ -14,6 +14,8 @@ namespace YiFangLab.Controllers;
 /// </summary>
 public class QuizController(AppDbContext db) : AccountPageBase(db)
 {
+    private sealed record AnswerSnapshot(int Version, Dictionary<int, int?> Answers);
+
     [HttpGet]
     public IActionResult Index()
     {
@@ -25,7 +27,7 @@ public class QuizController(AppDbContext db) : AccountPageBase(db)
                 question.Options))
             .ToList();
 
-        return View(new QuizIndexViewModel(questions, User.Identity?.IsAuthenticated == true));
+        return View(new QuizIndexViewModel(questions, User.Identity?.IsAuthenticated == true, QuizBank.CurrentVersion));
     }
 
     [HttpPost]
@@ -35,27 +37,15 @@ public class QuizController(AppDbContext db) : AccountPageBase(db)
         [FromForm] QuizAnswerInput input,
         CancellationToken cancellationToken)
     {
-        var answers = new Dictionary<int, int?>();
-        var reviews = new List<QuizReviewItem>();
-
-        foreach (var question in QuizBank.Questions)
+        var version = input.Version ?? QuizBank.OriginalVersion;
+        var questions = QuizBank.ForVersion(version);
+        if (questions is null)
         {
-            var raw = input.For(question.Id);
-            int? selected = raw is int value && value >= 0 && value < question.Options.Count
-                ? value
-                : null;
-
-            answers[question.Id] = selected;
-            reviews.Add(new QuizReviewItem(
-                question.Id,
-                question.Prompt,
-                question.Options,
-                selected,
-                question.CorrectIndex,
-                selected == question.CorrectIndex,
-                question.Explanation));
+            return BadRequest(new { ok = false, message = "小测版本已变更，请刷新页面后再提交。" });
         }
 
+        var reviews = BuildReviews(questions, input.For);
+        var answers = reviews.ToDictionary(item => item.Id, item => item.SelectedIndex);
         var score = reviews.Count(item => item.IsCorrect);
 
         // 数据库重置或账号被删后，旧 Cookie 可能还指向不存在的用户；
@@ -72,7 +62,7 @@ public class QuizController(AppDbContext db) : AccountPageBase(db)
             UserId = CurrentUserId,
             Score = score,
             Total = reviews.Count,
-            AnswersJson = JsonSerializer.Serialize(answers),
+            AnswersJson = JsonSerializer.Serialize(new AnswerSnapshot(version, answers), JsonSerializerOptions.Web),
             CreatedAt = DateTime.UtcNow
         };
 
@@ -117,50 +107,65 @@ public class QuizController(AppDbContext db) : AccountPageBase(db)
             return NotFound();
         }
 
-        Dictionary<int, int?>? answers = null;
-        if (!string.IsNullOrWhiteSpace(attempt.AnswersJson))
-        {
-            try
-            {
-                answers = JsonSerializer.Deserialize<Dictionary<int, int?>>(attempt.AnswersJson);
-            }
-            catch (JsonException)
-            {
-                answers = null;
-            }
-        }
-
-        var reviews = QuizBank.Questions
-            .Select(question =>
-            {
-                int? selected = null;
-                if (answers is not null &&
-                    answers.TryGetValue(question.Id, out var saved) &&
-                    saved is int value &&
-                    value >= 0 &&
-                    value < question.Options.Count)
-                {
-                    selected = value;
-                }
-
-                return new QuizReviewItem(
-                    question.Id,
-                    question.Prompt,
-                    question.Options,
-                    selected,
-                    question.CorrectIndex,
-                    selected == question.CorrectIndex,
-                    question.Explanation);
-            })
-            .ToList();
-
         return View(new QuizResultViewModel(
             attempt.Id,
             attempt.Score,
             attempt.Total,
             ToLocal(attempt.CreatedAt),
-            reviews));
+            ReadReviews(attempt)));
     }
+
+    private static List<QuizReviewItem> ReadReviews(QuizAttempt attempt)
+    {
+        var originalQuestions = QuizBank.ForVersion(QuizBank.OriginalVersion)!;
+        if (!string.IsNullOrWhiteSpace(attempt.AnswersJson))
+        {
+            try
+            {
+                using var document = JsonDocument.Parse(attempt.AnswersJson);
+                if (document.RootElement.ValueKind == JsonValueKind.Object &&
+                    document.RootElement.TryGetProperty("version", out _))
+                {
+                    var snapshot = document.RootElement.Deserialize<AnswerSnapshot>(JsonSerializerOptions.Web);
+                    if (snapshot is not null && QuizBank.ForVersion(snapshot.Version) is { } questions &&
+                        snapshot.Answers is { } saved)
+                    {
+                        return BuildReviews(questions, id => saved.GetValueOrDefault(id));
+                    }
+
+                    return [];
+                }
+
+                var answers = document.RootElement.Deserialize<Dictionary<int, int?>>() ?? [];
+                int? Selected(int id) => answers.GetValueOrDefault(id);
+                var original = BuildReviews(originalQuestions, Selected);
+                if (original.Count(item => item.IsCorrect) == attempt.Score)
+                {
+                    return original;
+                }
+
+                // 题目曾先于版本字段更新，只有新版分数相符时，才能识别这段时间的答卷。
+                var revised = BuildReviews(QuizBank.Questions, Selected);
+                return revised.Count(item => item.IsCorrect) == attempt.Score ? revised : original;
+            }
+            catch (JsonException)
+            {
+                // 旧答卷可能没有可读取的答案，仍显示保存的总分。
+            }
+        }
+
+        return BuildReviews(originalQuestions, _ => null);
+    }
+
+    private static List<QuizReviewItem> BuildReviews(IEnumerable<QuizQuestion> questions, Func<int, int?> getAnswer)
+        => questions.Select(question =>
+        {
+            var raw = getAnswer(question.Id);
+            int? selected = raw is int value && value >= 0 && value < question.Options.Count ? value : null;
+            return new QuizReviewItem(
+                question.Id, question.Prompt, question.Options, selected,
+                question.CorrectIndex, selected == question.CorrectIndex, question.Explanation);
+        }).ToList();
 
     [HttpGet]
     [Authorize]

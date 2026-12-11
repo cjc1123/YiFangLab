@@ -18,6 +18,9 @@ public sealed record QuizQuestion(
 /// </summary>
 public static class QuizBank
 {
+    public const int OriginalVersion = 1;
+    public const int CurrentVersion = 2;
+
     public static IReadOnlyList<QuizQuestion> Questions { get; } =
     [
         new QuizQuestion(
@@ -94,6 +97,25 @@ public static class QuizBank
             6,
             ExperimentType.DecisionTreeTwoFeatures,
             "多一层会更好吗",
+            "把剂量判断加到不同的叶子上，页面上的结果更接近哪一种？",
+            [
+                "不管切在哪，准确率都一定明显提升",
+                "不管切在哪，准确率都一定比一层低",
+                "切错叶子会大幅变差，切对叶子也只小幅提升",
+                "加层后的准确率与层数无关"
+            ],
+            2,
+            "切在非辛叶上，准确率从 75.3% 单调掉到 42.5%；切在辛味叶上，最佳 77.0%，只比一层高 1.7 个百分点。树不是越深越好，关键看切在哪片叶子、哪个位置。")
+    ];
+
+    // 版本一和二的前五题相同。历史回看使用提交时的版本。
+    private static readonly IReadOnlyList<QuizQuestion> OriginalQuestions =
+    [
+        .. Questions.Take(5),
+        new QuizQuestion(
+            6,
+            ExperimentType.DecisionTreeTwoFeatures,
+            "多一层会更好吗",
             "给树再加一层（按剂量上限再分裂）后，页面上的结论更接近哪一种？",
             [
                 "准确率一定明显提升",
@@ -104,6 +126,13 @@ public static class QuizBank
             1,
             "两层树通常只有约 74%，并不比一层高。树不是越深越好，样本少时层数多反而更容易过拟合。")
     ];
+
+    public static IReadOnlyList<QuizQuestion>? ForVersion(int version) => version switch
+    {
+        OriginalVersion => OriginalQuestions,
+        CurrentVersion => Questions,
+        _ => null
+    };
 
     public static QuizQuestion? Find(int id) => Questions.FirstOrDefault(item => item.Id == id);
 }

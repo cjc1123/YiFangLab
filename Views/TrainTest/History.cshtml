@@ -13,18 +13,38 @@
 
     <header class="account-heading">
         <h1>@ViewData["Title"]</h1>
-        <p>实验二的提交记录会显示在这里，最多最近 50 条。</p>
+        <p>这里显示最近 50 条已保存的实验二记录。</p>
     </header>
 
     @if (Model.Count == 0)
     {
         <section class="account-card account-empty-card">
-            <p class="account-empty">实验二目前还没有写入数据库的记录。可以先回到实验页完成检验，或导出训练/测试划分 CSV。</p>
+            <p class="account-empty">还没有保存过实验二。完成检验后，点击「保存实验」即可添加记录。</p>
             <a class="btn account-primary" asp-controller="TrainTest" asp-action="Index">回到实验二</a>
         </section>
     }
     else
     {
-        <partial name="_RecordTable" model="Model" />
+        <div class="account-card account-table-wrap">
+            <table class="account-table">
+                <thead>
+                    <tr>
+                        <th scope="col">实验结果</th>
+                        <th scope="col">时间</th>
+                        <th scope="col">详情</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var record in Model)
+                    {
+                        <tr>
+                            <td>@record.Summary</td>
+                            <td><time datetime="@record.CreatedAt.ToString("O")">@record.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time></td>
+                            <td><a asp-controller="Record" asp-action="Details" asp-route-id="@record.Id">查看记录</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     }
 </div>

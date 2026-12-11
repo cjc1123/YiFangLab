@@ -53,6 +53,49 @@ namespace YiFangLab.Controllers
             return View(summaries);
         }
 
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveRecord(
+            [FromBody] TrainTestSaveRequest? request,
+            CancellationToken cancellationToken)
+        {
+            if (request is null || !ModelState.IsValid)
+            {
+                return BadRequest(new { ok = false, message = "实验记录格式无效。" });
+            }
+
+            var dataset = await TryReadAsync(cancellationToken);
+            if (dataset is null)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable,
+                    new { ok = false, message = "实验数据暂时不可用，请稍后再试。" });
+            }
+
+            var experiment = await db.Experiments.AsNoTracking()
+                .FirstOrDefaultAsync(item => item.Type == ExperimentType.TrainTestSplit, cancellationToken);
+            if (experiment is null)
+            {
+                return Problem("实验尚未初始化，请先运行数据库种子。");
+            }
+
+            var fit = TrainTestSplit.FromDataset(dataset).Fit();
+            var record = new ExperimentRecord
+            {
+                ExperimentId = experiment.Id,
+                UserId = CurrentUserId,
+                ParametersJson = JsonSerializer.Serialize(
+                    new LinearFitParameters(fit.Slope, fit.Intercept), JsonSerializerOptions.Web),
+                ResultJson = JsonSerializer.Serialize(new { fit.TrainMse, fit.TestMse }, JsonSerializerOptions.Web),
+                DurationSeconds = Math.Clamp(request.DurationSeconds, 0, 86400),
+                Status = RecordStatus.Completed
+            };
+
+            db.ExperimentRecords.Add(record);
+            await db.SaveChangesAsync(cancellationToken);
+            return Json(new { ok = true, recordId = record.Id });
+        }
+
         [HttpGet]
         public async Task<IActionResult> Export(CancellationToken cancellationToken)
         {

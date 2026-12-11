@@ -11,7 +11,7 @@ using YiFangLab.Services;
 namespace YiFangLab.Controllers;
 
 /// <summary>
-/// 实验四「多一层会更好吗」：在实验三的一层树“非辛味”叶子上再按剂量上限分一次。
+/// 实验四「多一层会更好吗」：在实验三的一层树“辛味”叶子上再按剂量上限分一次。
 /// 一层准确率取数据文件 official.accuracy；两层准确率由服务端在 591 条样本上按用户选的剂量阈值重算。
 /// </summary>
 public class TreeDepthController(AppDbContext db, PungencyDatasetReader reader) : Controller
@@ -27,8 +27,8 @@ public class TreeDepthController(AppDbContext db, PungencyDatasetReader reader) 
 
         var official = dataset.Official;
         var depth2 = dataset.Depth2;
-        var leftBranchUppers = dataset.Samples
-            .Where(sample => sample.QiScore <= TreeDepthEvaluator.QiThreshold)
+        var rightBranchUppers = dataset.Samples
+            .Where(sample => sample.QiScore > TreeDepthEvaluator.QiThreshold)
             .Select(sample => sample.Upper)
             .OrderBy(upper => upper)
             .ToList();
@@ -43,6 +43,13 @@ public class TreeDepthController(AppDbContext db, PungencyDatasetReader reader) 
                 sample.Upper,
                 sample.SourceUrl))
             .ToList();
+
+        var stepCount = (int)Math.Round((TreeDepthEvaluator.MaxDose - TreeDepthEvaluator.MinDose)
+            / TreeDepthEvaluator.DoseStep);
+        var accuracyCurve = Enumerable.Range(0, stepCount + 1)
+            .Select(step => TreeDepthEvaluator.MinDose + step * TreeDepthEvaluator.DoseStep)
+            .Select(dose => new TreeDepthAccuracyPoint(dose, Evaluate(dataset, dose).Double.Accuracy))
+            .ToArray();
 
         var model = new TreeDepthIndexViewModel(
             official.N,
@@ -59,8 +66,10 @@ public class TreeDepthController(AppDbContext db, PungencyDatasetReader reader) 
             depth2?.DoseThreshold ?? 0,
             depth2?.Accuracy ?? 0,
             depth2 is not null,
-            leftBranchUppers.Count,
-            leftBranchUppers,
+            official.N - rightBranchUppers.Count,
+            rightBranchUppers.Count,
+            rightBranchUppers,
+            accuracyCurve,
             samples,
             dataset.Scope);
 
@@ -113,8 +122,9 @@ public class TreeDepthController(AppDbContext db, PungencyDatasetReader reader) 
             leaves = new
             {
                 right,
-                low = evaluation.LowLeaf,
-                high = evaluation.HighLeaf
+                left = evaluation.LeftLeaf,
+                kept = evaluation.KeptLeaf,
+                flipped = evaluation.FlippedLeaf
             },
             diff = evaluation.Diff,
             band = evaluation.Band,
@@ -162,7 +172,7 @@ public class TreeDepthController(AppDbContext db, PungencyDatasetReader reader) 
             ExperimentId = experiment.Id,
             UserId = CurrentUserId,
             ParametersJson = JsonSerializer.Serialize(
-                new TreeDepthParameters(request.DoseThreshold),
+                new TreeDepthParameters(request.DoseThreshold, TreeDepthParameters.PungentBranchV2),
                 JsonSerializerOptions.Web),
             ResultJson = JsonSerializer.Serialize(
                 new TreeDepthResult(

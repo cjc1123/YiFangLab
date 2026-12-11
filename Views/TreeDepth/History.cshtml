@@ -21,10 +21,17 @@
     }
     string BandName(int? band) => band switch
     {
-        1 => "没有明显提升",
+        1 => "没有明显变化",
         2 => "反而更低",
         3 => "低于基线",
+        4 => "略高于一层",
         _ => "—"
+    };
+    string RuleName(string? version) => version switch
+    {
+        TreeDepthParameters.PungentBranchV2 => "辛味分支（第 2 版）",
+        null or "" => "旧记录（规则未标记）",
+        _ => version
     };
 }
 
@@ -56,6 +63,7 @@
                         <tr>
                             <th scope="col">时间</th>
                             <th scope="col">剂量阈值</th>
+                            <th scope="col">实验规则</th>
                             <th scope="col">一层准确率</th>
                             <th scope="col">两层准确率</th>
                             <th scope="col">差值（个百分点）</th>
@@ -71,6 +79,7 @@
                                     <time datetime="@row.CreatedAt.ToString("O")">@row.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</time>
                                 </td>
                                 <td>@Dose(result?.DoseThreshold ?? row.Parameters?.DoseThreshold ?? 0)</td>
+                                <td>@RuleName(row.Parameters?.RuleVersion)</td>
                                 <td>@(result is null ? "—" : Pct(result.SingleAccuracy))</td>
                                 <td>@(result is null ? "—" : Pct(result.DoubleAccuracy))</td>
                                 <td>@(result is null ? "—" : Diff(result.DoubleAccuracy - result.SingleAccuracy))</td>

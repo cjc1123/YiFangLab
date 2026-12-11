@@ -8,34 +8,18 @@
     color: var(--fit-ink);
 }
 
-.fit-heading {
-    padding-block: .5rem 1.5rem;
-}
-
-.fit-heading ::deep .fit-back {
-    display: inline-block;
-    margin-bottom: .75rem;
-    color: var(--fit-green);
-    text-underline-offset: .2em;
-}
-
 .fit-title-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: .5rem .9rem;
-    margin-bottom: .5rem;
+    margin-bottom: .25rem;
 }
 
 .fit-title-row h1 {
     margin: 0;
-    font-size: clamp(1.9rem, 3.6vw, 3rem);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
     font-weight: 750;
-}
-
-.fit-heading p {
-    margin-bottom: 0;
-    color: var(--fit-muted);
 }
 
 .fit-scenario-toggle,
@@ -234,20 +218,8 @@
     }
 }
 
-.fit-workspace-instruction {
-    margin: 0 0 .85rem;
-    color: var(--fit-muted);
-}
-
-.fit-direction-wide {
-    display: none;
-}
-
 .fit-workspace {
-    display: grid;
     grid-template-areas: "chart" "controls";
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
 }
 
 .fit-card {
@@ -572,32 +544,40 @@
     height: 1.35em;
 }
 
-/* Thin divider between the success label and the comparison tools. */
-.fit-completion-tools {
-    display: flex;
-    flex: 1 1 auto;
+.fit-card.fit-reference-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: .75rem 1rem;
-    min-width: 0;
-    padding-inline-start: 1rem;
-    border-inline-start: 1px solid #b7d2c5;
+    gap: .65rem 1.25rem;
+    margin-bottom: 1rem;
+    background-color: #edf7f3;
 }
 
-.fit-completion-tools .fit-compare {
-    flex: none;
-    min-width: 9rem;
+.fit-reference-card h2 {
+    margin: 0;
+}
+
+.fit-reference-card .fit-compare {
     background-color: #fff;
+    white-space: nowrap;
 }
 
 .fit-completion-intro {
     margin-bottom: 1rem;
 }
 
-.fit-knowledge {
+.fit-knowledge-details > summary {
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.fit-knowledge-body {
     display: grid;
     grid-template-areas: "copy" "resource";
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
+    margin-top: .75rem;
 }
 
 .fit-knowledge-copy {
@@ -675,7 +655,7 @@
 }
 
 @media (min-width: 992px) {
-    .fit-knowledge {
+    .fit-knowledge-body {
         grid-template-areas: "copy resource";
         grid-template-columns: minmax(0, 1fr) clamp(18rem, 30vw, 28rem);
         column-gap: 1.5rem;
@@ -724,24 +704,26 @@
 }
 
 .fit-reference {
+    grid-column: 1 / -1;
     display: flex;
-    flex: 1 1 22rem;
     flex-wrap: wrap;
     align-items: center;
     gap: .35rem 1.25rem;
-    min-width: 0;
-    margin: 0;
-    padding: .55rem .8rem;
-    border-radius: .5rem;
-    background-color: #eef5fb;
-    color: #204e70;
-    visibility: hidden;
-    opacity: 0;
 }
 
-.fit-reference.is-visible {
-    visibility: visible;
-    opacity: 1;
+.fit-reference[aria-hidden="true"] {
+    /* Keep the same grid size when the reference figures are hidden. */
+    visibility: hidden;
+}
+
+@media (min-width: 992px) {
+    .fit-card.fit-reference-card {
+        grid-template-columns: auto auto minmax(0, 1fr);
+    }
+
+    .fit-reference {
+        grid-column: auto;
+    }
 }
 
 .fit-reference .fit-equation {
@@ -767,32 +749,6 @@
 
 .fit-reference .fit-metrics small {
     font-size: .7rem;
-}
-
-@media (max-width: 991.98px) {
-    .fit-completion-bar {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: .75rem;
-    }
-
-    .fit-completion-tools {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: .6rem;
-        padding-inline-start: 0;
-        padding-top: .75rem;
-        border-inline-start: 0;
-        border-top: 1px solid #b7d2c5;
-    }
-
-    .fit-completion-tools .fit-compare {
-        justify-self: start;
-    }
-
-    .fit-reference {
-        width: 100%;
-    }
 }
 
 .fit-sources {
@@ -846,31 +802,26 @@
     border-bottom: 0;
 }
 
-@media (min-width: 768px) {
-    .fit-direction-narrow {
-        display: none;
-    }
-
-    .fit-direction-wide {
-        display: inline;
-    }
-
+@media (min-width: 992px) {
     .fit-workspace {
         grid-template-areas: "controls chart";
-        grid-template-columns: minmax(15.5rem, 1fr) minmax(0, 2fr);
     }
-}
 
-.fit-save-note {
-    margin: .65rem 0 0;
-    color: var(--fit-muted);
-    font-size: .875rem;
-    line-height: 1.5;
-}
+    .fit-chart {
+        flex: 1 1 0;
+        height: 0;
+        min-height: 0;
+    }
 
-/* 带 asp-* 的 <a> 渲染后不带 CSS 隔离的 scope 属性，要从带 scope 的父级用 ::deep 选中。 */
-.fit-save-note ::deep a,
-.fit-chart-note ::deep a {
-    color: var(--fit-green);
-    text-underline-offset: .2em;
+    .fit-controls .fit-field {
+        margin-top: 0;
+    }
+
+    .fit-field input {
+        height: 2rem;
+    }
+
+    .fit-controls .fit-result {
+        padding: .6rem .75rem;
+    }
 }

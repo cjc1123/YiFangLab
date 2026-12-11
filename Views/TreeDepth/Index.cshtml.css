@@ -8,48 +8,18 @@
     color: var(--td-ink);
 }
 
-.td-heading {
-    padding-block: .5rem 1.5rem;
-}
-
-/* 带 asp-* 的 <a> 渲染后不带 CSS 隔离的 scope 属性，要从带 scope 的父级用 ::deep 选中（写法同实验三）。 */
-.td-heading ::deep .td-back {
-    display: inline-block;
-    margin-bottom: .75rem;
-    color: var(--td-green);
-    text-underline-offset: .2em;
-}
-
 .td-title-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: .5rem .9rem;
-    margin-bottom: .5rem;
+    margin-bottom: .25rem;
 }
 
 .td-title-row h1 {
     margin: 0;
-    font-size: clamp(1.9rem, 3.6vw, 3rem);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
     font-weight: 750;
-}
-
-.td-heading > p {
-    margin-bottom: 0;
-    color: var(--td-muted);
-    text-wrap: balance;
-}
-
-.td-subnav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .35rem .6rem;
-    margin-top: .5rem;
-}
-
-.td-subnav ::deep a {
-    color: var(--td-green);
-    text-underline-offset: .2em;
 }
 
 .td-lab a:focus-visible,
@@ -152,7 +122,7 @@
     margin-inline-start: auto;
 }
 
-.td-scenario-avatar {
+.td-scenario-message ::deep .td-scenario-avatar {
     flex: 0 0 auto;
     width: clamp(2.5rem, 5vw, 3.25rem);
     height: auto;
@@ -260,22 +230,6 @@
     }
 }
 
-.td-workspace-instruction {
-    margin: 0 0 .85rem;
-    color: var(--td-muted);
-}
-
-.td-direction-wide {
-    display: none;
-}
-
-.td-workspace {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "controls" "completion" "tree" "compare" "knowledge";
-    gap: 1rem;
-}
-
 .td-card {
     min-width: 0;
     padding: clamp(.875rem, 2vw, 1.5rem);
@@ -291,23 +245,41 @@
 }
 
 .td-card[hidden],
-.td-completion[hidden],
-.td-preview[hidden],
-.td-quick[hidden] {
+.td-completion[hidden] {
     display: none;
 }
 
 .td-controls {
-    grid-area: controls;
     display: flex;
     flex-direction: column;
+}
+
+.td-controls-heading,
+.td-display-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .75rem;
+}
+
+.td-controls-heading {
+    justify-content: space-between;
+}
+
+.td-controls-heading h2 {
+    margin: 0;
+}
+
+.td-display-label span {
+    color: var(--td-muted);
+    font-size: .85rem;
 }
 
 .td-steps {
     display: flex;
     flex-wrap: wrap;
     gap: .4rem;
-    margin: 0 0 .75rem;
+    margin: 0;
     padding: 0;
     list-style: none;
     counter-reset: td-step;
@@ -357,63 +329,11 @@
     font-weight: 650;
 }
 
-.td-summary {
-    margin: 0 0 .25rem;
-    color: var(--td-muted);
-    font-size: .9rem;
-    font-variant-numeric: tabular-nums;
-}
-
-.td-single {
-    margin-top: .75rem;
-    padding: .8rem .9rem;
-    border-radius: .5rem;
-    background-color: #edf7f3;
-}
-
-.td-metric-label {
-    margin-bottom: .25rem;
-    color: var(--td-muted);
-    font-size: .875rem;
-    font-weight: 550;
-}
-
-.td-metrics {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .4rem 1.25rem;
-    margin-bottom: .25rem;
-}
-
-.td-metrics div {
-    min-width: 0;
-}
-
-.td-metrics dt {
-    margin-bottom: 0;
-    color: var(--td-muted);
-    font-size: .875rem;
-    font-weight: 550;
-}
-
-.td-metrics dd {
-    margin-bottom: 0;
-    font-size: 1.4rem;
-    font-weight: 700;
-    line-height: 1.35;
-    font-variant-numeric: tabular-nums;
-}
-
-.td-explanation {
-    margin: .4rem 0 0;
-    color: var(--td-muted);
-    font-size: .875rem;
-    line-height: 1.6;
-}
-
 .td-field {
     display: grid;
-    gap: .45rem;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: .35rem .5rem;
     margin-top: 1rem;
 }
 
@@ -427,6 +347,10 @@
     font-size: 1.3rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+}
+
+.td-field > :is(.td-range, .td-scale, .td-hint) {
+    grid-column: 1 / -1;
 }
 
 .td-range {
@@ -443,7 +367,7 @@
 .td-range::-webkit-slider-runnable-track {
     height: .4rem;
     border-radius: 999px;
-    background: linear-gradient(to right, var(--td-green) 0 var(--td-fill, 2.63%), #dce7e1 var(--td-fill, 2.63%) 100%);
+    background: linear-gradient(to right, var(--td-green) 0 var(--td-fill, 50%), #dce7e1 var(--td-fill, 50%) 100%);
 }
 
 .td-range::-webkit-slider-thumb {
@@ -484,7 +408,7 @@
 }
 
 .td-range:disabled::-webkit-slider-runnable-track {
-    background: linear-gradient(to right, #9db8ae 0 var(--td-fill, 2.63%), #e8eeeb var(--td-fill, 2.63%) 100%);
+    background: linear-gradient(to right, #9db8ae 0 var(--td-fill, 50%), #e8eeeb var(--td-fill, 50%) 100%);
 }
 
 .td-scale {
@@ -528,28 +452,31 @@
 }
 
 .td-preview {
-    margin-top: .9rem;
-    padding: .8rem .9rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: .9rem 0 0;
+    padding: .6rem 0;
     border: 1px solid var(--td-border);
     border-radius: .5rem;
     background-color: #f4f8f6;
 }
 
-.td-rule,
-.td-flow {
-    margin: 0;
-    font-size: .95rem;
-    line-height: 1.6;
+.td-preview div {
+    padding-inline: .7rem;
 }
 
-.td-flow {
-    margin-top: .35rem;
+.td-preview div + div {
+    border-inline-start: 1px solid var(--td-border);
+}
+
+.td-preview dt {
     color: var(--td-muted);
+    font-size: .85rem;
+    font-weight: 600;
 }
 
-.td-rule strong,
-.td-flow strong {
-    color: var(--td-ink);
+.td-preview dd {
+    margin: 0;
     font-variant-numeric: tabular-nums;
 }
 
@@ -562,7 +489,6 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* 按钮紧跟剂量滑块的说明或结论提示，不用 auto 外边距推到卡片底部。 */
 .td-actions {
     display: grid;
     gap: .5rem;
@@ -610,7 +536,7 @@
 }
 
 .td-completion {
-    grid-area: completion;
+    margin-top: 1rem;
 }
 
 .td-completion-bar {
@@ -661,33 +587,15 @@
 }
 
 .td-figure {
-    grid-area: tree;
-    display: flex;
-    flex-direction: column;
+    min-height: 0;
     margin: 0;
     background-color: #f7fbfc;
-}
-
-.td-figure-heading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0 1rem;
-}
-
-.td-figure-heading p {
-    margin: 0;
-    color: var(--td-muted);
-    font-size: .875rem;
 }
 
 .td-tree {
     display: block;
     width: 100%;
-    height: auto;
-    max-width: 30rem;
-    margin: .5rem auto;
+    max-height: 100%;
 }
 
 .td-tree-node {
@@ -751,27 +659,10 @@
     font-variant-numeric: tabular-nums;
 }
 
-.td-tree-leaf-caption {
-    fill: var(--td-muted);
-    font-size: 12.5px;
-}
-
 .td-tree-leaf-warn {
     fill: var(--td-amber);
     font-size: 13px;
     font-weight: 650;
-}
-
-.td-tree-ghost {
-    fill: #f7fbfc;
-    stroke: #9db8ae;
-    stroke-dasharray: 5 4;
-    stroke-width: 1.5;
-}
-
-.td-tree-ghost-text {
-    fill: var(--td-muted);
-    font-size: 13px;
 }
 
 .td-tree-mix-wrong {
@@ -791,18 +682,8 @@
     display: none;
 }
 
-.td-figure-caption {
-    margin-top: .25rem;
-    color: var(--td-muted);
-    font-size: .875rem;
-}
-
-.td-compare {
-    grid-area: compare;
-}
-
 .td-compare-caption {
-    margin: .85rem 0 .4rem;
+    margin: .55rem 0 .3rem;
     color: var(--td-muted);
     font-size: .875rem;
 }
@@ -822,7 +703,7 @@
     grid-template-columns: 4.5rem minmax(0, 1fr) 3.25rem;
     align-items: center;
     gap: .6rem;
-    margin-top: .4rem;
+    margin-top: .3rem;
 }
 
 .td-bar-label {
@@ -885,21 +766,85 @@
 }
 
 .td-compare-diff {
-    margin: .35rem 0 0;
+    margin: .25rem 0 0;
     font-size: .9rem;
     font-weight: 650;
     font-variant-numeric: tabular-nums;
 }
 
+dd[data-td-summary-diff] {
+    color: #616161;
+}
+
+dd[data-td-summary-diff][data-direction="up"] {
+    color: var(--ui-danger);
+}
+
+dd[data-td-summary-diff][data-direction="down"] {
+    color: var(--td-blue);
+}
+
 .td-legend {
-    margin: .75rem 0 0;
+    margin: .5rem 0 0;
     color: var(--td-muted);
     font-size: .8rem;
 }
 
+.td-comparison-detail {
+    display: grid;
+    gap: .65rem 1rem;
+    min-height: 0;
+}
+
+.td-accuracy-chart {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    color: var(--td-muted);
+    font-size: 12px;
+}
+
+.td-accuracy-chart ::deep text {
+    fill: currentColor;
+}
+
+.td-accuracy-chart .td-chart-axis-label {
+    fill: var(--td-ink);
+    font-weight: 650;
+}
+
+.td-accuracy-chart ::deep .td-chart-grid {
+    stroke: var(--td-border);
+}
+
+.td-accuracy-chart ::deep .td-chart-axis {
+    fill: none;
+    stroke: #78928c;
+}
+
+.td-accuracy-chart .td-chart-prompt {
+    fill: #7b918b;
+    font-size: 14px;
+}
+
+.td-chart-curve {
+    fill: none;
+    stroke: var(--td-blue);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.td-chart-observations {
+    fill: var(--td-blue);
+    stroke: #fff;
+    stroke-width: 1.2;
+}
+
 .td-conclusion {
-    margin: .9rem 0 0;
-    padding: .7rem .85rem;
+    align-self: start;
+    margin: 0;
+    padding: .55rem .75rem;
     border: 1px solid var(--td-border);
     border-radius: .5rem;
     background-color: #f4f8f6;
@@ -913,20 +858,24 @@
 }
 
 .td-knowledge {
-    grid-area: knowledge;
+    margin-top: 1rem;
+}
+
+.td-knowledge-details > summary {
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.td-knowledge-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
+    margin-top: .75rem;
 }
 
 .td-knowledge-copy {
     min-width: 0;
-}
-
-.td-knowledge-copy h2 {
-    margin-bottom: .55rem;
-    font-size: 1.2rem;
-    font-weight: 700;
 }
 
 .td-knowledge-copy p {
@@ -1079,28 +1028,52 @@
     color: var(--td-muted);
 }
 
-@media (min-width: 768px) {
-    .td-direction-narrow {
-        display: none;
+@media (min-width: 992px) {
+    .td-quick {
+        min-height: 2.65rem;
     }
 
-    .td-direction-wide {
-        display: inline;
+    .td-tree {
+        height: 100%;
     }
 
-    /* 两栏各自贴合内容：加一层后右侧多出对比条，操作台不再被撑高、按钮留在内容后面。 */
-    .td-workspace {
-        grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr);
-        grid-template-rows: auto 1fr auto auto;
+    .td-compare-groups {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
         align-items: start;
-        grid-template-areas:
-            "controls tree"
-            "controls compare"
-            "completion completion"
-            "knowledge knowledge";
     }
 
-    .td-knowledge {
+    .td-compare {
+        display: grid;
+        grid-template-rows: auto auto minmax(0, 1fr);
+        gap: .35rem;
+        height: 100%;
+    }
+
+    .td-compare-caption {
+        margin: .25rem 0 .2rem;
+    }
+
+    .td-legend {
+        margin-top: .3rem;
+    }
+
+    .td-comparison-detail {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    .td-accuracy-chart {
+        height: 100%;
+    }
+
+    .td-tag {
+        display: block;
+        margin: .15rem 0;
+    }
+
+    .td-knowledge-body {
         grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
     }
 }

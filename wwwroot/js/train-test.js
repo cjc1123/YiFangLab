@@ -11,14 +11,13 @@
     const line = find('[data-tt-line]');
     const lineKey = find('[data-tt-line-key]');
     const testKey = find('[data-tt-test-key]');
-    const fitResult = find('[data-tt-fit-result]');
     const equationLabel = find('[data-tt-equation]');
     const trainMseLabel = find('[data-tt-train-mse]');
-    const testMseBlock = find('[data-tt-test-mse-block]');
     const testMseLabel = find('[data-tt-test-mse]');
     const hint = find('[data-tt-hint]');
     const action = find('[data-tt-action]');
     const completion = find('[data-tt-completion]');
+    const setSaveResult = bindExperimentSave(completion);
     const trainMseFinal = find('[data-tt-train-mse-final]');
     const testMseFinal = find('[data-tt-test-mse-final]');
     const toastElement = find('[data-tt-toast]');
@@ -29,15 +28,7 @@
     // 0 = 开始，1 = 拟合完成，2 = 检验完成
     let stage = 0;
 
-    // 最小二乘法只用训练集求直线——测试集不参与拟合。
-    const meanX = train.reduce((sum, sample) => sum + sample.lower, 0) / train.length;
-    const meanY = train.reduce((sum, sample) => sum + sample.upper, 0) / train.length;
-    const sumSquaredX = train.reduce((sum, sample) => sum + (sample.lower - meanX) ** 2, 0);
-    const sumCrossProducts = train.reduce((sum, sample) => sum + (sample.lower - meanX) * (sample.upper - meanY), 0);
-    const slope = sumSquaredX === 0 ? 0 : sumCrossProducts / sumSquaredX;
-    const intercept = meanY - slope * meanX;
-    const trainMse = mse(train, slope, intercept);
-    const testMse = mse(test, slope, intercept);
+    const { slope, intercept, trainMse, testMse } = JSON.parse(document.getElementById('tt-fit').textContent);
 
     // 坐标域用全部记录计算：三个阶段坐标轴完全一致，方便前后对照。
     const all = train.concat(test);
@@ -63,15 +54,6 @@
 
     const trainGroups = groupSamples(train);
     const testGroups = groupSamples(test);
-
-    function mse(samples, a, b) {
-        let squaredErrors = 0;
-        for (const sample of samples) {
-            const predicted = a * sample.lower + b;
-            squaredErrors += (sample.upper - predicted) ** 2;
-        }
-        return squaredErrors / samples.length;
-    }
 
     function equation(a, b, digits) {
         const sign = b < 0 ? '−' : '+';
@@ -182,25 +164,25 @@
 
     function fitTrainSet() {
         stage = 1;
-        fitResult.hidden = false;
         equationLabel.textContent = equation(slope, intercept, 3);
         trainMseLabel.textContent = trainMse.toFixed(3);
         // SVG 元素没有 HTML 的 hidden 属性（.hidden = false 不会移除特性），必须用 DOM 方法。
         line.removeAttribute('hidden');
         lineKey.setAttribute('aria-hidden', 'false');
         action.textContent = '检验测试集';
+        hint.textContent = '用留出的记录检验这条直线。';
         drawChart();
     }
 
     function checkTestSet() {
         stage = 2;
-        testMseBlock.hidden = false;
         testMseLabel.textContent = testMse.toFixed(3);
         testKey.setAttribute('aria-hidden', 'false');
-        hint.textContent = '直线没有变，改变的是用来计算误差的那批记录。对比两组 MSE，再看看两组散点的分布。';
+        hint.textContent = '同一条直线，两组记录各算一次 MSE。';
         trainMseFinal.textContent = trainMse.toFixed(3);
         testMseFinal.textContent = testMse.toFixed(3);
         completion.hidden = false;
+        setSaveResult({});
         action.textContent = '已完成';
         action.disabled = true;
         drawChart();

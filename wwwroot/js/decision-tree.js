@@ -35,9 +35,8 @@
     const treeMixPungent = find('[data-dt-tree-mix-pungent]');
     const treeDesc = find('[data-dt-tree-desc]');
     const result = find('[data-dt-result]');
-    const accuracyLabel = find('[data-dt-accuracy]');
-    const baselineLabel = find('[data-dt-baseline]');
-    const diffLabel = find('[data-dt-diff]');
+    const resultPlaceholder = find('[data-dt-result-placeholder]');
+    const resultTab = find('#dt-result-tab');
     const correctLabel = find('[data-dt-correct]');
     const tpLabel = find('[data-dt-tp]');
     const fpLabel = find('[data-dt-fp]');
@@ -54,7 +53,6 @@
     const finalAccuracy = find('[data-dt-final-accuracy]');
     const finalBaseline = find('[data-dt-final-baseline]');
     const finalDiff = find('[data-dt-final-diff]');
-    const finalMiss = find('[data-dt-final-miss]');
     const saveButton = find('[data-dt-save]');
     const saveMessage = find('[data-dt-save-message]');
     const loginLink = find('[data-dt-login-link]');
@@ -130,23 +128,23 @@
         return { pungent, plain: total - pungent };
     }
 
-    function hintFor(value, pungent, plain) {
+    function hintFor(value) {
         if (Math.abs(value - 2) < 1e-9) {
-            return '阈值在 2 时，没有药材能超过它——相当于把 591 条全判成非辛味。';
+            return '没有评分能超过 2，因此所有记录都判为非辛味。';
         }
         if (value >= 1) {
-            return `只有“热”性药能超过这个阈值：判为辛味的只有 ${pungent} 条，其余 ${plain} 条都判成非辛味。`;
+            return '只有“热”性药材的评分高于当前阈值。';
         }
         if (value <= -1.25) {
-            return `阈值这么低，只有“寒”性药留在非辛味一边，其余 ${pungent} 条全被判成辛味。`;
+            return '只有“寒”性药材留在非辛味一边。';
         }
         if (Math.abs(value - 0.25) < 1e-9) {
             return '0.25 落在“平”和“微温”之间，这是算法自己找到的位置。';
         }
         if (Math.abs(value) < 1e-9) {
-            return '四气评分没有 0 到 0.5 之间的取值，所以 0 和 0.25 分出来的结果完全一样。';
+            return '0 和 0.25 之间没有记录，两个阈值的分类相同。';
         }
-        return '换一个位置，分到两边的药材数量就会变；准不准，要检验了才知道。';
+        return '拖动滑块观察分组，再检验分类有多准。';
     }
 
     function ariaValueText(value) {
@@ -179,7 +177,7 @@
         flowPlain.textContent = plain;
         flowBarPungent.style.width = `${(pungent / total) * 100}%`;
         flowBarPlain.style.width = `${(plain / total) * 100}%`;
-        previewHint.textContent = hintFor(value, pungent, plain);
+        previewHint.textContent = hintFor(value);
 
         officialBadge.hidden = Math.abs(value - officialThreshold) > 1e-6;
 
@@ -282,7 +280,7 @@
         saveButton.disabled = saving || saved || !same;
 
         if (!saving) {
-            saveButton.textContent = same && saved ? '已保存' : '保存记录';
+            saveButton.textContent = same && saved ? '已保存' : '保存实验';
         }
         if (!same && (saveMessage.textContent === duplicateMessage
             || saveMessage.textContent === '已保存到实验记录。')) {
@@ -300,30 +298,22 @@
         updateSaveAvailability();
     }
 
-    function updateCompletionNumbers(data) {
-        const diff = diffText(data.accuracy - data.baseline);
-        finalAccuracy.textContent = formatPercent(data.accuracy);
-        finalBaseline.textContent = formatPercent(data.baseline);
-        finalDiff.textContent = diff.text;
-        finalMiss.textContent = data.fn;
-    }
-
     function renderResult(data) {
         lastResult = data;
         lastEvaluatedThreshold = data.threshold;
         hasEvaluated = true;
 
         result.hidden = false;
+        resultPlaceholder.hidden = true;
         result.classList.remove('is-stale');
         staleNote.hidden = true;
         guide.hidden = true;
 
         const diff = diffText(data.accuracy - data.baseline);
-        accuracyLabel.textContent = formatPercent(data.accuracy);
-        baselineLabel.textContent = formatPercent(data.baseline);
-        diffLabel.textContent = diff.text;
-        diffLabel.classList.remove('is-up', 'is-down', 'is-even');
-        diffLabel.classList.add(`is-${diff.tone}`);
+        finalAccuracy.textContent = formatPercent(data.accuracy);
+        finalBaseline.textContent = formatPercent(data.baseline);
+        finalDiff.textContent = diff.text;
+        finalDiff.dataset.tone = diff.tone;
         correctLabel.textContent = data.correct;
         tpLabel.textContent = data.tp;
         fpLabel.textContent = data.fp;
@@ -354,6 +344,7 @@
             gateNote.hidden = true;
         }
 
+        bootstrap.Tab.getOrCreateInstance(resultTab).show();
         announcement.textContent =
             `检验完成：阈值 ${formatScore(data.threshold)}，准确率 ${formatPercent(data.accuracy)}，基线 ${formatPercent(data.baseline)}，漏判 ${data.fn}，误判 ${data.fp}。`;
 
@@ -362,15 +353,12 @@
             completion.hidden = false;
             knowledge.hidden = false;
             completed = true;
-            updateCompletionNumbers(data);
 
             if (firstTime) {
                 const points = Math.abs((data.accuracy - data.baseline) * 100).toFixed(1);
                 showToast('success', '实验完成',
                     `这棵树的准确率 ${formatPercent(data.accuracy)}，比基线高 ${points} 个百分点。`);
             }
-        } else if (completed) {
-            updateCompletionNumbers(data);
         }
 
         updateSaveAvailability();
@@ -462,7 +450,7 @@
                 saving = false;
                 saveMessage.textContent = '登录状态已过期，请重新登录后再保存。';
                 loginLink.hidden = false;
-                saveButton.textContent = '保存记录';
+                saveButton.textContent = '保存实验';
                 updateSaveAvailability();
                 return;
             }
@@ -478,7 +466,7 @@
             saveButton.disabled = true;
         } catch {
             showToast('warning', '保存没有成功，请稍后再试。');
-            saveButton.textContent = '保存记录';
+            saveButton.textContent = '保存实验';
         } finally {
             saving = false;
             updateSaveAvailability();

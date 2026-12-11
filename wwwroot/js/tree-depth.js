@@ -16,34 +16,36 @@
 
     const slider = find('[data-td-dose]');
     const output = find('[data-td-dose-output]');
-    const doseHint = find('[data-td-dose-hint]');
-    const preview = find('[data-td-preview]');
-    const ruleLte = find('[data-td-rule-lte]');
-    const ruleGt = find('[data-td-rule-gt]');
-    const flowLow = find('[data-td-flow-low]');
-    const flowHigh = find('[data-td-flow-high]');
+    const flowFlipped = find('[data-td-flow-flipped]');
+    const flowKept = find('[data-td-flow-kept]');
     const quick = find('[data-td-quick]');
     const addButton = find('[data-td-add]');
     const tree = find('[data-td-tree]');
     const treeDesc = find('[data-td-tree-desc]');
     const treeDose = find('[data-td-tree-dose]');
-    const treeCaptionLow = find('[data-td-tree-caption-low]');
-    const treeCaptionHigh = find('[data-td-tree-caption-high]');
-    const treeCountLow = find('[data-td-tree-count-low]');
-    const treeCountHigh = find('[data-td-tree-count-high]');
-    const mixLowPungent = find('[data-td-mix-low-pungent]');
-    const mixLowNot = find('[data-td-mix-low-not]');
-    const mixHighPungent = find('[data-td-mix-high-pungent]');
-    const mixHighNot = find('[data-td-mix-high-not]');
-    const mixRightPungent = find('[data-td-mix-right-pungent]');
-    const mixRightNot = find('[data-td-mix-right-not]');
+    const treeCountFlipped = find('[data-td-tree-count-flipped]');
+    const treeCountKept = find('[data-td-tree-count-kept]');
+    const mixFlippedPungent = find('[data-td-mix-flipped-pungent]');
+    const mixFlippedNot = find('[data-td-mix-flipped-not]');
+    const mixKeptPungent = find('[data-td-mix-kept-pungent]');
+    const mixKeptNot = find('[data-td-mix-kept-not]');
     const compare = find('[data-td-compare]');
+    const treeTab = find('#td-tree-tab');
+    const scoreTab = find('#td-score-tab');
+    const scorePlaceholder = find('[data-td-score-placeholder]');
+    const summaryDouble = find('[data-td-summary-double]');
+    const summaryDiff = find('[data-td-summary-diff]');
     const barSingle = find('[data-td-bar-single]');
     const barDouble = find('[data-td-bar-double]');
     const barGhost = find('[data-td-bar-ghost]');
     const singleValue = find('[data-td-single-accuracy]');
     const doubleValue = find('[data-td-double-accuracy]');
     const diffLine = find('[data-td-diff]');
+    const chartAxes = find('[data-td-chart-axes]');
+    const chartCurve = find('[data-td-chart-curve]');
+    const chartObservations = find('[data-td-chart-observations]');
+    const chartPrompt = find('[data-td-chart-prompt]');
+    const chartDescription = find('[data-td-chart-description]');
     const conclusionTitle = find('[data-td-conclusion-title]');
     const conclusionDetail = find('[data-td-conclusion-detail]');
     const completion = find('[data-td-completion]');
@@ -56,9 +58,19 @@
     const toastDetail = find('[data-td-toast-detail]');
     const toast = bootstrap.Toast.getOrCreateInstance(toastElement, { animation: false, delay: 5500 });
 
-    const uppersElement = document.getElementById('td-left-uppers');
+    const uppersElement = document.getElementById('td-right-uppers');
     const uppers = uppersElement ? JSON.parse(uppersElement.textContent) : [];
-    const leftCount = uppers.length;
+    const rightCount = uppers.length;
+    const accuracyCurve = JSON.parse(document.getElementById('td-accuracy-curve').textContent);
+    const observations = new Set();
+    const revealPointCount = 4;
+    const chartBounds = { left: 42, right: 346, top: 21, bottom: 116 };
+    const minAccuracy = Math.min(...accuracyCurve.map(point => point.accuracy)) * 100;
+    const maxAccuracy = Math.max(...accuracyCurve.map(point => point.accuracy)) * 100;
+    const yMin = Math.min(90, Math.floor(minAccuracy / 10) * 10);
+    const yMax = Math.max(yMin + 10, Math.ceil(maxAccuracy / 10) * 10);
+    const minDose = Number(slider.min);
+    const maxDose = Number(slider.max);
 
     const filterButtons = findAll('[data-td-filter]');
     const rows = findAll('[data-td-row]');
@@ -81,7 +93,9 @@
     let lastResult = null;
     let requestSequence = 0;
     let debounceTimer = 0;
-    let announcePending = false;
+    let observationTimer = 0;
+    let observationDose = null;
+    let currentChartDot = null;
     let activeFilter = 'all';
     let showAllRows = false;
     const savedDoses = new Set();
@@ -100,37 +114,115 @@
             : `两层比一层高 ${ppText(difference)} 个百分点`;
     }
 
-    function countUppersAtMost(dose) {
+    function countUppersAtLeast(dose) {
         let low = 0;
         let high = uppers.length;
         while (low < high) {
             const middle = (low + high) >> 1;
-            if (uppers[middle] <= dose + 1e-9) {
+            if (uppers[middle] < dose - 1e-9) {
                 low = middle + 1;
             } else {
                 high = middle;
             }
         }
-        return low;
+        return uppers.length - low;
+    }
+
+    function chartX(dose) {
+        return chartBounds.left + (dose - minDose) / (maxDose - minDose) * (chartBounds.right - chartBounds.left);
+    }
+
+    function chartY(percent) {
+        return chartBounds.bottom - (percent - yMin) / (yMax - yMin) * (chartBounds.bottom - chartBounds.top);
+    }
+
+    function appendSvg(parent, name, attributes, text = '') {
+        const element = document.createElementNS('http://www.w3.org/2000/svg', name);
+        for (const [key, value] of Object.entries(attributes)) {
+            element.setAttribute(key, value);
+        }
+        element.textContent = text;
+        parent.append(element);
+        return element;
+    }
+
+    function drawAccuracyChart() {
+        const { left, right, top, bottom } = chartBounds;
+        for (let percent = yMin; percent <= yMax; percent += 10) {
+            const y = chartY(percent);
+            appendSvg(chartAxes, 'line', { x1: left, x2: right, y1: y, y2: y, class: 'td-chart-grid' });
+            appendSvg(chartAxes, 'text', { x: left - 7, y: y + 4, 'text-anchor': 'end' }, String(percent));
+        }
+        appendSvg(chartAxes, 'path', { d: `M${left} ${top} V${bottom} H${right}`, class: 'td-chart-axis' });
+
+        const doseTicks = [minDose];
+        for (let dose = Math.ceil(minDose / 5) * 5; dose <= maxDose; dose += 5) {
+            if (dose > minDose) doseTicks.push(dose);
+        }
+        for (const dose of doseTicks) {
+            const x = chartX(dose);
+            appendSvg(chartAxes, 'text', { x, y: bottom + 15, 'text-anchor': 'middle' }, String(dose));
+        }
+    }
+
+    function updateChartDot(dose) {
+        if (!currentChartDot) {
+            return;
+        }
+
+        const point = accuracyCurve.find(point => point.doseThreshold === dose);
+        if (!point) {
+            return;
+        }
+
+        const label = `${doseText(dose)} g，准确率 ${pct(point.accuracy)}`;
+        currentChartDot.setAttribute('cx', chartX(dose));
+        currentChartDot.setAttribute('cy', chartY(point.accuracy * 100));
+        currentChartDot.firstElementChild.textContent = label;
+        chartDescription.textContent =
+            `已显示完整准确率折线。当前剂量阈值 ${label}。拖动滑块时，坐标点实时移动。`;
+    }
+
+    function recordObservation(data) {
+        if (currentChartDot || !data || data.doseThreshold !== observationDose || observations.has(observationDose)) {
+            return;
+        }
+
+        const dose = data.doseThreshold;
+        observations.add(dose);
+        if (observations.size < revealPointCount) {
+            const accuracy = data.double.accuracy;
+            const dot = appendSvg(chartObservations, 'circle', { cx: chartX(dose), cy: chartY(accuracy * 100), r: 3.6 });
+            appendSvg(dot, 'title', {}, `${doseText(dose)} g，准确率 ${pct(accuracy)}`);
+            chartDescription.textContent =
+                `已记录 ${observations.size} 个阈值。继续调整阈值，记录四个不同的点后显示完整折线。`;
+            return;
+        }
+
+        chartCurve.setAttribute('points', accuracyCurve.map(point =>
+            `${chartX(point.doseThreshold)},${chartY(point.accuracy * 100)}`).join(' '));
+        chartCurve.removeAttribute('hidden');
+        chartPrompt.setAttribute('hidden', '');
+        chartObservations.replaceChildren();
+        currentChartDot = appendSvg(chartObservations, 'circle', { r: 4.4 });
+        appendSvg(currentChartDot, 'title', {});
+        updateChartDot(Number(slider.value));
     }
 
     function updatePreview() {
         const dose = Number(slider.value);
-        const low = countUppersAtMost(dose);
-        const high = leftCount - low;
+        const flipped = countUppersAtLeast(dose);
+        const kept = rightCount - flipped;
 
         output.textContent = `${doseText(dose)} g`;
         slider.setAttribute('aria-valuetext', `${doseText(dose)} 克`);
         slider.style.setProperty('--td-fill', `${((dose - 1) / 19 * 100).toFixed(3)}%`);
-        ruleLte.textContent = `≤ ${doseText(dose)} g`;
-        ruleGt.textContent = `> ${doseText(dose)} g`;
-        flowLow.textContent = String(low);
-        flowHigh.textContent = String(high);
+        flowFlipped.textContent = String(flipped);
+        flowKept.textContent = String(kept);
         treeDose.textContent = doseText(dose);
-        treeCaptionLow.textContent = `剂量 ≤ ${doseText(dose)} g`;
-        treeCaptionHigh.textContent = `剂量 > ${doseText(dose)} g`;
-        treeCountLow.textContent = String(low);
-        treeCountHigh.textContent = String(high);
+        treeCountFlipped.textContent = String(flipped);
+        treeCountKept.textContent = String(kept);
+        updateChartDot(dose);
     }
 
     function updateSaveState() {
@@ -144,7 +236,7 @@
         saveButton.disabled = !matches || recalculating || saved;
 
         if (saveButton.textContent !== '保存中…') {
-            saveButton.textContent = saved ? '已保存' : '保存记录';
+            saveButton.textContent = saved ? '已保存' : '保存实验';
         }
     }
 
@@ -173,18 +265,24 @@
 
     function applyConclusion(data) {
         if (data.band === 1) {
-            conclusionTitle.textContent = '两层没有明显提升';
+            conclusionTitle.textContent = '两层和一层基本持平';
             conclusionDetail.textContent =
                 `多问了一句剂量，准确率只变了 ${ppText(data.diff)} 个百分点，基本可以当作没变。`;
         } else if (data.band === 2) {
-            const extra = data.double.fp - data.single.fp;
-            conclusionTitle.textContent = '两层反而更低';
+            const extra = data.double.fn - data.single.fn;
+            conclusionTitle.textContent = '切得太松，两层反而更低';
             conclusionDetail.textContent =
-                `这个剂量阈值把 ${extra} 条非辛味药材划到了辛味一边，准确率比一层低 ${ppText(data.diff)} 个百分点。把阈值往左拖，看最好能到多少。`;
-        } else {
+                `多误判了 ${extra} 条辛味记录。把阈值调高，缩小改判范围，再看看两棵树的差距。`;
+        } else if (data.band === 3) {
             conclusionTitle.textContent = '两层比全判非辛味还低';
             conclusionDetail.textContent =
-                `准确率 ${pct(data.double.accuracy)} 已经低于 ${pct(baseline)} 的基线：这一层划过去的非辛味药材比辛味药材多得多。把阈值往左拖回去。`;
+                `准确率 ${pct(data.double.accuracy)} 低于 ${pct(baseline)} 的基线。把阈值调高，观察误判怎样变化。`;
+        } else {
+            const recovered = data.single.fp - data.double.fp;
+            const hurt = data.double.fn - data.single.fn;
+            conclusionTitle.textContent = '两层略高，但只是薄利';
+            conclusionDetail.textContent =
+                `救回 ${recovered} 条非辛味，却误伤 ${hurt} 条辛味，净赚 ${recovered - hurt} 条；切点再偏一点就会掉回去。`;
         }
     }
 
@@ -197,11 +295,11 @@
     function renderResult(data) {
         lastResult = data;
         lastEvaluatedDose = data.doseThreshold;
+        recordObservation(data);
         tree.classList.add('is-deep');
 
-        applyMix(mixLowPungent, mixLowNot, data.leaves.low, false);
-        applyMix(mixHighPungent, mixHighNot, data.leaves.high, true);
-        applyMix(mixRightPungent, mixRightNot, data.leaves.right, false);
+        applyMix(mixFlippedPungent, mixFlippedNot, data.leaves.flipped, true);
+        applyMix(mixKeptPungent, mixKeptNot, data.leaves.kept, false);
 
         barSingle.style.setProperty('--td-value', pct(data.single.accuracy));
         barDouble.style.setProperty('--td-value', pct(data.double.accuracy));
@@ -209,19 +307,24 @@
         singleValue.textContent = pct(data.single.accuracy);
         doubleValue.textContent = pct(data.double.accuracy);
         diffLine.textContent = diffSentence(data.diff);
+        summaryDouble.textContent = pct(data.double.accuracy);
+        const direction = Math.abs(data.diff) * 100 < 0.05
+            ? 'even'
+            : data.diff > 0 ? 'up' : 'down';
+        const sign = { up: '+', down: '−', even: '' }[direction];
+        summaryDiff.textContent = `${sign}${ppText(data.diff)} 个百分点`;
+        summaryDiff.dataset.direction = direction;
 
         applyConclusion(data);
 
-        quick.textContent = `两层 ${pct(data.double.accuracy)}，${diffSentence(data.diff)}。`;
-        quick.hidden = false;
+        quick.textContent = `${diffSentence(data.diff)}。`;
 
         treeDesc.textContent =
             `两层树：四气评分大于 0.25 判为辛味，共 ${data.leaves.right.count} 条；` +
-            `其余 ${data.leaves.low.count + data.leaves.high.count} 条里，` +
-            `剂量上限不超过 ${doseText(data.doseThreshold)} 克的 ${data.leaves.low.count} 条改判为辛味，` +
-            `另外 ${data.leaves.high.count} 条仍判为非辛味。`;
+            `其中剂量上限不低于 ${doseText(data.doseThreshold)} 克的 ${data.leaves.flipped.count} 条改判为非辛味，` +
+            `其余 ${data.leaves.kept.count} 条仍判为辛味。`;
 
-        preview.hidden = false;
+        scorePlaceholder.hidden = true;
         compare.hidden = false;
         completion.hidden = false;
         knowledge.hidden = false;
@@ -262,8 +365,7 @@
 
             renderResult(data);
 
-            if (options.announce || announcePending) {
-                announcePending = false;
+            if (options.announce) {
                 announceResult(data);
             }
 
@@ -275,8 +377,9 @@
                     : '对比没有成功，请稍后再试。';
                 showToast('warning', message);
                 if (lastResult) {
-                    quick.textContent =
-                        `两层 ${pct(lastResult.double.accuracy)}，${diffSentence(lastResult.diff)}。`;
+                    quick.textContent = `${diffSentence(lastResult.diff)}。`;
+                } else {
+                    quick.textContent = '结果暂未更新，请再试一次。';
                 }
             }
             return null;
@@ -287,8 +390,25 @@
         }
     }
 
+    function nextViewTab() {
+        return scoreTab.classList.contains('active') ? treeTab : scoreTab;
+    }
+
+    function updateViewButton() {
+        if (!added) {
+            return;
+        }
+
+        const tab = nextViewTab();
+        addButton.textContent = `查看${tab.textContent.trim()}`;
+        addButton.setAttribute('aria-controls', tab.getAttribute('aria-controls'));
+    }
+
+    treeTab.parentElement.addEventListener('shown.bs.tab', updateViewButton);
+
     addButton.addEventListener('click', async () => {
         if (added) {
+            bootstrap.Tab.getOrCreateInstance(nextViewTab()).show();
             return;
         }
 
@@ -308,7 +428,6 @@
 
         added = true;
         slider.disabled = false;
-        doseHint.textContent = `第二层只在“非辛味”的 ${leftCount} 条记录里再分一次。拖动滑块，换一个剂量阈值。`;
         updatePreview();
 
         const stepTwo = find('[data-td-step="2"]');
@@ -318,8 +437,8 @@
             stepTwo.removeAttribute('aria-current');
         }
 
-        addButton.textContent = '已加一层';
-        addButton.disabled = true;
+        updateViewButton();
+        addButton.disabled = false;
 
         if (!completed) {
             completed = true;
@@ -336,9 +455,17 @@
         }
 
         updatePreview();
-        quick.hidden = false;
         quick.textContent = '正在重算…';
         updateSaveState();
+
+        if (!currentChartDot) {
+            window.clearTimeout(observationTimer);
+            observationDose = null;
+            observationTimer = window.setTimeout(() => {
+                observationDose = Number(slider.value);
+                recordObservation(lastResult);
+            }, 500);
+        }
 
         window.clearTimeout(debounceTimer);
         debounceTimer = window.setTimeout(() => {
@@ -352,17 +479,13 @@
         }
 
         const dose = Number(slider.value);
-        if (lastResult && Math.abs(lastResult.doseThreshold - dose) < 1e-9) {
+        window.clearTimeout(debounceTimer);
+        if (!recalculating && lastResult && Math.abs(lastResult.doseThreshold - dose) < 1e-9) {
             announceResult(lastResult);
             return;
         }
 
-        announcePending = true;
-        window.clearTimeout(debounceTimer);
-
-        if (!recalculating) {
-            requestCompare(dose, { announce: true });
-        }
+        requestCompare(dose, { announce: true });
     });
 
     saveButton.addEventListener('click', async () => {
@@ -401,7 +524,7 @@
 
             if (response.status === 401) {
                 saveButton.disabled = false;
-                saveButton.textContent = '保存记录';
+                saveButton.textContent = '保存实验';
                 saveStatus.textContent = '登录状态已过期，请重新登录后再保存。';
                 return;
             }
@@ -415,7 +538,7 @@
             saveButton.disabled = true;
             saveStatus.textContent = '已保存到实验记录。';
         } catch {
-            saveButton.textContent = '保存记录';
+            saveButton.textContent = '保存实验';
             updateSaveState();
             showToast('warning', '保存没有成功，请稍后再试。');
         }
@@ -469,5 +592,6 @@
         renderTable();
     });
 
+    drawAccuracyChart();
     renderTable();
 })();
