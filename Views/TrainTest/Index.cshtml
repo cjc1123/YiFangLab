@@ -7,8 +7,8 @@
     var experimenter = (Name: "小智", Avatar: "yifang-data-experimenter-avatar.png");
     var dialogue = new[]
     {
-        (Speaker: observer, Text: "刚才那条直线已经挺贴近散点了。换一批药典记录，误差也会这么小吗？"),
-        (Speaker: experimenter, Text: "我们先把一部分记录留起来。用剩下的记录拟合出直线，再拿留出来的那部分检验它。")
+        (Speaker: observer, Text: "这条直线在当前这批样本上拟合得还不错，但换一批没见过的记录，泛化误差也会这么低吗？"),
+        (Speaker: experimenter, Text: "我们先留出 120 条当测试集，用 479 条训练集拟合出直线，再去测试集上测测真实表现。")
     };
 }
 
@@ -152,16 +152,36 @@
             <p class="fit-explanation">两组 MSE 通常不会完全一样：多数时候训练集的误差略小，因为直线就是照着它画的；但也取决于两组散点的具体分布，测试集更小同样可能出现。</p>
         </div>
 
-        <section class="fit-card fit-knowledge">
-            <details class="fit-knowledge-details">
-                <summary id="tt-knowledge-title">训练集与测试集</summary>
-                <div class="fit-knowledge-body">
-                    <div class="fit-knowledge-copy">
-                        <p>训练集负责确定直线，测试集负责评估这条直线在未参与拟合的记录上的表现。两组 MSE 可以不同，也要结合各组散点的分布来理解。</p>
-                        <p>如果直线只是把训练记录“背”得很熟，换一批没见过的记录就可能误差很大。把记录分成两组，正是为了提前发现这种情况：训练集学规律，测试集验真假。</p>
-                        <p>这也是机器学习里划分“训练集”和“测试集”的用意——考试题目不能和练习题一模一样，才能检验出真实的水平。</p>
+        <section class="fit-card" aria-labelledby="tt-knowledge-title">
+            <details class="exp-knowledge">
+                <partial name="_ExperimentKnowledgeToggle" model='"tt-knowledge-title"' />
+                <h2 class="exp-knowledge-heading">训练集、测试集与泛化能力</h2>
+                <div class="exp-knowledge-body">
+                    <div class="exp-knowledge-topics">
+                        <details class="exp-knowledge-topic" open>
+                            <summary>核心概念（理论视角）</summary>
+                            <div class="exp-knowledge-copy">
+                                <p><strong>泛化能力（Generalization）</strong>是模型在未见过的样本上保持预测表现的能力。<strong>留出法（Hold-out）</strong>把数据集 <var>D</var> 划分成互不重叠的两部分，用其中一部分训练，再用留出的部分评估。</p>
+                                <ul>
+                                    <li><strong>训练集（Training Set）</strong>用来估计模型参数，例如回归直线的斜率和截距。在这组数据上计算的误差称为<strong>训练误差</strong>，也叫经验误差。</li>
+                                    <li><strong>测试集（Test Set）</strong>在模型确定后才参与评分。在这组数据上计算的<strong>测试误差</strong>是泛化误差的一次估计，会随抽到的样本而变化。</li>
+                                </ul>
+                                <p>当模型学到了训练样本中的偶然噪声或特有细节，以致训练误差很低、换一批样本时误差显著升高，就可能出现了<strong>过拟合（Overfitting）</strong>。</p>
+                                <p class="exp-knowledge-source">理论参考 <a href="https://www.tup.com.cn/bookscenter/book_06402703.html">周志华《机器学习》第 2 章「模型评估与选择」</a></p>
+                            </div>
+                        </details>
+                        <details class="exp-knowledge-topic">
+                            <summary>结合实验（实践视角）</summary>
+                            <div class="exp-knowledge-copy">
+                                <ul>
+                                    <li><strong>固定划分。</strong>实验用固定随机种子将 @(Model.Train.Length + Model.Test.Length) 条药典记录按约 8∶2 划分为 <strong>@Model.Train.Length 条训练记录</strong>和<strong>@Model.Test.Length 条测试记录</strong>。刷新后，两组仍是同一批记录。</li>
+                                    <li><strong>先拟合，后检验。</strong>点「拟合训练集」时，最小二乘法只用实心点确定直线。点「检验测试集」时，直线参数保持固定，将空心点的剂量下限代入预测，再与各自的实际剂量上限比较，得到测试集 MSE。</li>
+                                    <li><strong>怎样解读误差。</strong>直线针对训练集优化，训练误差在多次抽样中往往更小。一次固定划分中，测试集也可能碰巧包含较少的高残差记录，因而得到更小的 MSE。本实验就出现了这一结果，可以结合两组散点的分布来理解。</li>
+                                </ul>
+                            </div>
+                        </details>
                     </div>
-                    <partial name="_ExperimentResource" />
+                    <partial name="_ExperimentResource" model='@("train-test.webp", "小芳在走廊把装有测试样本的信封递给拿着拟合图的小智。")' />
                 </div>
             </details>
         </section>

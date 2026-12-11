@@ -1,7 +1,7 @@
 // 并发回归：A5 收藏 Toggle 与 A6 数据集重名同版本，高并发下不能出现 500。
 // 用法：node scripts/verify-concurrency.cjs [origin] [edge 路径]
 // 环境变量：SQLCMD、SQL_SERVER、SQL_DATABASE 同 verify-defects.cjs；PARALLEL 缺省 12。
-// 依赖实例已启动，账号 student / Student1234 与 admin / Admin1234。
+// 依赖实例已启动，账号 student1 / Student1 与 admin / Admin1234。
 // 脚本会写入临时数据集、收藏与审计记录，结束时自行清理。
 const { execFileSync } = require('node:child_process');
 const { launch, login, wait } = require('./lib/cdp.cjs');
@@ -65,12 +65,12 @@ async function verifyBookmarkToggle() {
   touchedExperimentId = experimentId;
   bookmarkExistedBefore = parseInt(querySql(
     "SELECT COUNT(*) FROM ExperimentBookmarks WHERE ExperimentId = " + experimentId +
-    " AND UserId = (SELECT Id FROM Users WHERE Account = N'student')"), 10) > 0;
+    " AND UserId = (SELECT Id FROM Users WHERE Account = N'student1')"), 10) > 0;
 
   const sessions = [await launch({ executable, origin }), await launch({ executable, origin })];
   try {
     for (const session of sessions) {
-      await login(session, 'student', 'Student1234');
+      await login(session, 'student1', 'Student1');
       await session.go('/LinearFit');
     }
 
@@ -95,7 +95,7 @@ async function verifyBookmarkToggle() {
 
     const rows = parseInt(querySql(
       "SELECT COUNT(*) FROM ExperimentBookmarks WHERE ExperimentId = " + experimentId +
-      " AND UserId = (SELECT Id FROM Users WHERE Account = N'student')"), 10);
+      " AND UserId = (SELECT Id FROM Users WHERE Account = N'student1')"), 10);
     record('A5 并发后收藏表里同一实验只有 0 或 1 行', rows === 0 || rows === 1, '行数=' + rows);
 
     // 并发结束后再顺序点一次，正常的增删行为不能被这次修复改坏。
@@ -164,11 +164,11 @@ function cleanup() {
     // 把本次触达的收藏恢复成测试前的状态：原来有就补回去，原来没有才删。
     bookmarkExistedBefore
       ? "IF NOT EXISTS (SELECT 1 FROM ExperimentBookmarks WHERE ExperimentId = " + touchedExperimentId +
-        " AND UserId = (SELECT Id FROM Users WHERE Account = N'student'))" +
+        " AND UserId = (SELECT Id FROM Users WHERE Account = N'student1'))" +
         " INSERT INTO ExperimentBookmarks (ExperimentId, UserId, CreatedAt) VALUES (" + touchedExperimentId +
-        ", (SELECT Id FROM Users WHERE Account = N'student'), SYSUTCDATETIME())"
+        ", (SELECT Id FROM Users WHERE Account = N'student1'), SYSUTCDATETIME())"
       : "DELETE FROM ExperimentBookmarks WHERE ExperimentId = " + touchedExperimentId +
-        " AND UserId = (SELECT Id FROM Users WHERE Account = N'student')",
+        " AND UserId = (SELECT Id FROM Users WHERE Account = N'student1')",
     "DELETE FROM AuditLogEntries WHERE CreatedAt >= '" + runStartedAt + "'"
   ].join('; '));
 }

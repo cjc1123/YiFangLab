@@ -13,6 +13,12 @@
     padding-block: 2rem;
 }
 
+/* 主标题用思源宋体 700；Noto Serif SC 缺席时依次回退到 macOS 与 Windows 的系统宋体。 */
+.home-poster-copy h1 {
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "华文宋体", serif;
+    font-weight: 700;
+}
+
 .home-poster-copy .lead {
     text-wrap: balance;
 }
@@ -55,16 +61,33 @@
 
 /* 入口卡是带 asp-* 的 <a>，渲染后不带 CSS 隔离的 scope 属性，所以要从带 scope 的父级用 ::deep 选中。 */
 .home-hub-grid ::deep .home-hub-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: .35rem;
     padding: clamp(1rem, 2.5vw, 1.4rem);
+    overflow: hidden;
     border: 1px solid #dce7e1;
     border-radius: .8125rem;
     background: #fff;
     color: inherit;
     text-decoration: none;
     transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+.home-hub-grid ::deep .home-hub-card-art {
+    position: absolute;
+    inset-inline-end: -3rem;
+    inset-block-end: -3.15rem;
+    inline-size: clamp(9.75rem, 40%, 11rem);
+    block-size: auto;
+    opacity: .62;
+    pointer-events: none;
+}
+
+.home-hub-card-title,
+.home-hub-card-text {
+    position: relative;
 }
 
 /* 悬停只做「变边框 + 投影」这层强调，不让卡片位移：上浮 2px 会让整排卡片的鼠标目标在悬停瞬间挪位（D-074）。 */

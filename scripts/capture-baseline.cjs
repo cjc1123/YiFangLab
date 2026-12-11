@@ -116,7 +116,7 @@ async function main() {
     }
 
     await page.viewport(1440, 1000);
-    await login(page, 'student', 'Student1234');
+    await login(page, 'student1', 'Student1');
     for (const [name, pathname] of studentPages) {
       await page.go(pathname);
       const file = path.join(outputDir, 'base-' + name + '-1440.png');

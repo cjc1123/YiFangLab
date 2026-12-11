@@ -1,15 +1,20 @@
-@* 所有实验页共用的「参考学习资源」视频卡，封面与文案沿用实验一式样。 *@
-<a class="exp-resource" href="https://www.bilibili.com/video/BV1gG411f7zX" target="_blank"
-   rel="noopener noreferrer">
-    <img class="exp-resource-image" src="~/images/machine-learning-course.png" asp-append-version="true"
-         width="1500" height="800" alt="《机器学习初步》视频封面" />
-    <span class="exp-resource-badge" aria-hidden="true">
-        @* bootstrap-icons 1.11.3 · camera-video-fill (MIT) *@
-        <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false">
-            <path fill-rule="evenodd"
-                  d="M0 5a2 2 0 0 1 2-2h7.5a2 2 0 0 1 1.983 1.738l3.11-1.382A1 1 0 0 1 16 4.269v7.462a1 1 0 0 1-1.406.913l-3.111-1.382A2 2 0 0 1 9.5 13H2a2 2 0 0 1-2-2z"
-                  fill="currentColor" />
-        </svg>
-    </span>
-    <span class="exp-resource-caption">参考学习资源<span class="visually-hidden">（视频，在新标签页打开）</span></span>
-</a>
+@model (string Illustration, string Description)
+
+<aside class="exp-resources" aria-label="实验插画和教程视频">
+    <img class="exp-resource-illustration" src="@Url.Content("~/images/experiment-epilogues/" + Model.Illustration)"
+         asp-append-version="true" loading="lazy" alt="@Model.Description" />
+    <a class="exp-resource" href="https://www.bilibili.com/video/BV1gG411f7zX" target="_blank"
+       rel="noopener noreferrer">
+        <img class="exp-resource-image" src="~/images/machine-learning-course.png" asp-append-version="true"
+             width="1500" height="800" loading="lazy" alt="" />
+        <span class="exp-resource-badge" aria-hidden="true">
+            @* bootstrap-icons 1.11.3 · camera-video-fill (MIT) *@
+            <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false">
+                <path fill-rule="evenodd"
+                      d="M0 5a2 2 0 0 1 2-2h7.5a2 2 0 0 1 1.983 1.738l3.11-1.382A1 1 0 0 1 16 4.269v7.462a1 1 0 0 1-1.406.913l-3.111-1.382A2 2 0 0 1 9.5 13H2a2 2 0 0 1-2-2z"
+                      fill="currentColor" />
+            </svg>
+        </span>
+        <span class="exp-resource-caption">理论视频 · 机器学习初步<span class="visually-hidden">（在新标签页打开）</span></span>
+    </a>
+</aside>

@@ -162,7 +162,7 @@ async function main() {
   let adminChecked = adminPages.length;
   try {
     failures.push(...await runGroup(page, anonymousPages, '匿名'));
-    await login(page, 'student', 'Student1234');
+    await login(page, 'student1', 'Student1');
     failures.push(...await runGroup(page, studentPages, '学生'));
     await page.send('Network.clearBrowserCookies');
     await login(page, 'admin', 'Admin1234');

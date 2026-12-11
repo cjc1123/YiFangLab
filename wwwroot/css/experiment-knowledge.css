@@ -1,0 +1,144 @@
+.exp-knowledge summary {
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.exp-knowledge > summary {
+    font-size: 1.2rem;
+}
+
+.exp-knowledge-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    vertical-align: middle;
+}
+
+.exp-knowledge > .exp-knowledge-heading {
+    margin: 1rem 0 0;
+    font-size: 1.2rem;
+}
+
+.exp-knowledge-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.exp-knowledge-topic {
+    border-top: 1px solid var(--ui-border);
+}
+
+.exp-knowledge-topic > summary {
+    padding-block: .75rem;
+    color: var(--ui-green);
+}
+
+.exp-knowledge-copy {
+    max-width: 48rem;
+    padding-bottom: .75rem;
+    line-height: 1.7;
+    text-wrap: pretty;
+}
+
+.exp-knowledge-copy > p,
+.exp-knowledge-copy > ul {
+    margin-bottom: .65rem;
+}
+
+.exp-knowledge-copy > ul {
+    padding-inline-start: 1.4rem;
+}
+
+.exp-knowledge-copy li + li {
+    margin-top: .55rem;
+}
+
+.exp-knowledge-copy > :last-child {
+    margin-bottom: 0;
+}
+
+.exp-knowledge-source {
+    color: var(--ui-muted);
+    font-size: .9rem;
+}
+
+.exp-knowledge-source a {
+    color: var(--ui-green);
+}
+
+.exp-knowledge-equation {
+    margin-block: .85rem;
+    font-size: 1.2em;
+}
+
+.exp-resources {
+    display: grid;
+    gap: .75rem;
+    width: 100%;
+    max-width: 24rem;
+}
+
+.exp-resource {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--ui-border);
+    border-radius: .625rem;
+    color: var(--ui-green);
+    text-decoration: none;
+}
+
+.exp-resource-image {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.exp-resource-badge {
+    position: absolute;
+    inset: .5rem auto auto .5rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: .375rem;
+    background-color: var(--ui-green);
+    color: #fff;
+}
+
+.exp-resource-caption {
+    display: block;
+    padding: .5rem .75rem;
+    background-color: var(--ui-soft);
+    font-weight: 650;
+}
+
+.exp-resource:hover .exp-resource-caption {
+    text-decoration: underline;
+}
+
+.exp-resource:focus-visible,
+.exp-knowledge summary:focus-visible {
+    outline: .1875rem solid #258cfb;
+    outline-offset: .1875rem;
+}
+
+.exp-resource-illustration {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: 1px solid var(--ui-border);
+    border-radius: .625rem;
+    background-color: var(--ui-soft);
+}
+
+@media (min-width: 992px) {
+    .exp-knowledge-body {
+        grid-template-columns: minmax(0, 1fr) clamp(16rem, 27%, 24rem);
+        column-gap: 1.5rem;
+    }
+}

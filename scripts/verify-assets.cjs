@@ -55,14 +55,14 @@ async function main() {
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.dispatchEvent(new Event('change', { bubbles: true }));
       };
-      set('Account', 'student');
-      set('Password', 'Student1234');
+      set('Account', 'student1');
+      set('Password', 'Student1');
       return window.jQuery(document.querySelector('.account-auth form')).valid();
     })()`);
     check('填好后客户端校验通过', validWhenFilled === true, 'valid()=' + validWhenFilled);
 
     // 3. 登录后的表单页同样按需加载。
-    await login(page, 'student', 'Student1234');
+    await login(page, 'student1', 'Student1');
     for (const pathname of ['/Note/Create', '/Profile/Index']) {
       await page.go(pathname);
       const state = await page.js(`(() => {

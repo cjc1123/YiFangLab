@@ -284,15 +284,28 @@ html {
 }
 
 .section-poster > .page-poster-image,
-.section-poster-title {
+.section-poster-heading {
   grid-area: 1 / 1 / -1 / 2;
 }
 
-.section-poster-title {
+.section-poster-heading {
+  display: grid;
   justify-self: start;
+  justify-items: start;
+  gap: .55rem;
   z-index: 1;
-  margin: 0;
   font-size: clamp(1.5rem, 3.5vw, 3.5rem);
+}
+
+.section-poster-brand {
+  display: block;
+  inline-size: auto;
+  block-size: .74em;
+}
+
+.section-poster-title {
+  margin: 0;
+  font-size: 1em;
   font-weight: 700;
   color: #192b26;
 }

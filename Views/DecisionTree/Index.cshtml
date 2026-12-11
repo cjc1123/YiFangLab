@@ -8,10 +8,10 @@
     var experimenter = (Name: "小智", Avatar: "yifang-data-experimenter-avatar.png");
     var dialogue = new[]
     {
-        (Speaker: observer, Text: "我翻药典发现，带“辛”味的药好像大多是温性的。能不能只看四气，就猜出一味药是不是辛味？"),
-        (Speaker: experimenter, Text: "可以试。把寒、凉、平、温、热写成 −2 到 2 的评分，只问一句：评分有没有超过某个数？超过就猜是辛味。"),
-        (Speaker: observer, Text: "只问一句，能分对多少？会不会漏掉很多辛味药？"),
-        (Speaker: experimenter, Text: "这要用 591 条药典记录来检验。你先拖一拖阈值，造一棵自己的小树。")
+        (Speaker: observer, Text: "我看药典里带“辛”味的药不少偏温，刚好最近学了决策树，能不能用“四气评分”来完成这个预测分类？"),
+        (Speaker: experimenter, Text: "可以把寒、凉、平、温、热量化成 −2 到 2 的数值特征，现在手搓的话可以先设一个分裂阈值做单层二分类判断。"),
+        (Speaker: observer, Text: "只靠这一个特征做单层划分，会不会出现大量“漏判”或者“误判”？"),
+        (Speaker: experimenter, Text: "拿 591 条样本跑一跑就知道了，你先调个阈值，看看这棵小树的分类准确率。")
     };
 
     string FormatScore(double score) =>
@@ -247,16 +247,35 @@
         </div>
     </section>
 
-    <section class="dt-card dt-knowledge" data-dt-knowledge hidden>
-        <details class="dt-knowledge-details">
-            <summary id="dt-knowledge-title">准确率要和基线一起看</summary>
-            <div class="dt-knowledge-body">
-                <div class="dt-knowledge-copy">
-                    <p>算法找到的那棵小树只问了一句话：“四气评分是不是大于 0.25？”也就是比“平”更温一些。在 @Model.N 条药典记录上，它判对了 445 条，准确率 75.3%。这个数字要和基线放在一起看：如果不做任何判断，把所有药材都判成非辛味，也能对 62.6%（370 条）。所以这棵树比“什么都不做”多对了 12.7 个百分点。你自己那棵树的成绩会不一样：阈值不同，分到两边的药材就不同。</p>
-                    <p>错在哪里，要看混淆矩阵：81 味辛味药被漏判，65 味非辛药被误判成辛味。辛味药的四气评分平均是 +0.36，非辛药是 −0.75，这条规则抓住了“辛味药整体偏温”的大方向；但“辛”并不只由四气决定，所以树给出的是一条近似规则，不是绝对真理。</p>
-                    <p>把阈值调低，漏判会减少，误判会增多；把阈值调高则相反。阈值放在哪里，其实是在两种错误之间做取舍。这里识别的只是药典记载的“五味”属性，与功效无关。</p>
+    <section class="dt-card dt-knowledge" data-dt-knowledge aria-labelledby="dt-knowledge-title" hidden>
+        <details class="exp-knowledge">
+            <partial name="_ExperimentKnowledgeToggle" model='"dt-knowledge-title"' />
+            <h2 class="exp-knowledge-heading">单层决策树、分类基线与混淆矩阵</h2>
+            <div class="exp-knowledge-body">
+                <div class="exp-knowledge-topics">
+                    <details class="exp-knowledge-topic" open>
+                        <summary>核心概念（理论视角）</summary>
+                        <div class="exp-knowledge-copy">
+                            <p><strong>决策树（Decision Tree）</strong>沿着节点上的条件逐步分类。只做一次划分的树称为<strong>决策树桩（Decision Stump）</strong>。对于数值特征，可以设置一个阈值 <var>t</var>，把样本分到两个互不重叠的子集，由各自的叶节点给出预测。</p>
+                            <ul>
+                                <li><strong>多数类基线（Majority-class Baseline）。</strong>把每条样本都预测成训练集中最常见的类别。比较准确率时，这提供了一个无需使用特征的参照。</li>
+                                <li><strong>混淆矩阵（Confusion Matrix）。</strong>交叉统计实际类别与预测类别，得到真正例（TP）、假正例（FP，误判）、真反例（TN）和假反例（FN，漏判）。查准率看预测为正的样本里有多少确实为正，查全率看实际为正的样本里有多少被找出来。这两项能帮助判断阈值改变后，漏判与误判如何变化。</li>
+                            </ul>
+                            <p class="exp-knowledge-source">理论参考 <a href="https://www.tup.com.cn/bookscenter/book_06402703.html">周志华《机器学习》第 2 章「模型评估与选择」和第 4 章「决策树」</a></p>
+                        </div>
+                    </details>
+                    <details class="exp-knowledge-topic">
+                        <summary>结合实验（实践视角）</summary>
+                        <div class="exp-knowledge-copy">
+                            <ul>
+                                <li><strong>特征编码与基线。</strong>实验把 @Model.N 条药典记录的四气编码为 −2 到 2 之间的有序评分，共六个档位。全部判为非辛味时能判对 @Model.Negative 条，基线为 <strong>@FormatPercent(Model.Baseline)</strong>。</li>
+                                <li><strong>观察阈值。</strong>算法给出的参考阈值是 <strong>@FormatScore(Model.OfficialThreshold)</strong>，把微温、温和热判为辛味。这条规则在同一批样本上的准确率为 <strong>@FormatPercent(Model.OfficialAccuracy)</strong>，比基线高 @(((Model.OfficialAccuracy - Model.Baseline) * 100).ToString("0.0", CultureInfo.InvariantCulture)) 个百分点。试着调低阈值，更多记录会被判为辛味，漏判可能减少，误判可能增加。调高阈值时情况相反。</li>
+                                <li><strong>读混淆矩阵。</strong>参考阈值下仍有 <strong>@Model.OfficialConfusion.Fn 条漏判</strong>和<strong>@Model.OfficialConfusion.Fp 条误判</strong>。四气评分能帮助预测药典记载的辛味，但这种统计关联不足以推断药理因果关系。</li>
+                            </ul>
+                        </div>
+                    </details>
                 </div>
-                @await Html.PartialAsync("_ExperimentResource")
+                <partial name="_ExperimentResource" model='@("decision-tree.webp", "小芳沿着分岔路线给植物标本分类，小智在另一条路上等她。")' />
             </div>
         </details>
     </section>

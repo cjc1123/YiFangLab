@@ -23,10 +23,10 @@
     var experimenter = (Name: "小智", Avatar: "yifang-data-experimenter-avatar.png");
     var dialogue = new[]
     {
-        (Speaker: observer, Text: $"这棵树为了少漏辛味，把 {Model.SingleConfusion.Fp} 味其实不辛的药也判成了辛味。能不能再问一句，把它们挑出去？"),
-        (Speaker: experimenter, Text: "可以试。药典每味药都记了用量，我们就在「辛味」这片叶子上再分一次：剂量上限不低于多少克，就改判成非辛味。"),
-        (Speaker: observer, Text: "多问一句，准确率会更高吗？"),
-        (Speaker: experimenter, Text: "不一定，切错地方会比一层更差。你来加一层，再和刚才的一层比一比。")
+        (Speaker: observer, Text: $"刚才我们建的决策树为了减少辛味的“漏判”，把 {Model.SingleConfusion.Fp} 味其实不辛的药也判成辛味了，又变成了“误判”，或许我们可以怎么改改决策树，再增强一下判别力？"),
+        (Speaker: experimenter, Text: "可以在“辛味”这个叶节点上再加一层分裂，按剂量上限阈值把超出范围的改判成非辛味。"),
+        (Speaker: observer, Text: "增加树深、多加一层划分，模型的判别力和泛化效果就一定更好吗？"),
+        (Speaker: experimenter, Text: "不一定，切分得太细反而可能过拟合。你先加一层试试啦，可以跟一层树的表现对比一下。")
     };
 
     var authenticated = User.Identity?.IsAuthenticated == true;
@@ -39,7 +39,9 @@
         sample.QiScore > Model.QiThreshold && sample.Upper >= examplePoint.DoseThreshold).ToArray();
     var exampleFlippedPungent = exampleFlipped.Count(sample => sample.IsPungent);
     var exampleFlippedNotPungent = exampleFlipped.Length - exampleFlippedPungent;
+    var exampleGain = ((examplePoint.Accuracy - Model.SingleAccuracy) * 100).ToString("F1", CultureInfo.InvariantCulture);
     var firstPoint = Model.AccuracyCurve[0];
+    var firstPointFlipped = Model.RightBranchUppers.Count(upper => upper >= firstPoint.DoseThreshold);
     var cvDiff = (Model.OfficialDoubleAccuracy - Model.SingleAccuracy) * 100;
     var cvDiffText = Math.Abs(cvDiff) < 0.05
         ? "两层和一层持平"
@@ -47,44 +49,6 @@
             ? $"两层比一层低 {Math.Abs(cvDiff).ToString("F1", CultureInfo.InvariantCulture)} 个百分点"
             : $"两层比一层高 {cvDiff.ToString("F1", CultureInfo.InvariantCulture)} 个百分点";
     var loginUrl = Url.Action("Login", "Auth", new { returnUrl = Context.Request.Path.ToString() + Context.Request.QueryString.ToString() });
-
-    var knowledgeLeft = "旧版把这一刀切在左叶：第一层判成非辛味的 "
-        + Model.LeftBranchCount.ToString(CultureInfo.InvariantCulture)
-        + " 条里，只有 "
-        + Model.SingleConfusion.Fn.ToString(CultureInfo.InvariantCulture)
-        + " 条其实是辛味，其余 "
-        + (Model.LeftBranchCount - Model.SingleConfusion.Fn).ToString(CultureInfo.InvariantCulture)
-        + " 条确实不是。剂量从 1 克放到 20 克，每一段都是非辛药更多，每加一刀都在制造误判，准确率只能从一层的 "
-        + Pct(Model.SingleAccuracy)
-        + " 单调掉到 42.5%。";
-
-    var knowledgeRight = "新版在右叶把剂量达到阈值的记录改判为非辛味。该分支有 "
-        + Model.SingleConfusion.Fp.ToString(CultureInfo.InvariantCulture)
-        + " 条被判成辛味的非辛药。剂量上限不低于 "
-        + Dose(examplePoint.DoseThreshold)
-        + " 克的 "
-        + exampleFlipped.Length.ToString(CultureInfo.InvariantCulture)
-        + " 条里，非辛药 "
-        + exampleFlippedNotPungent.ToString(CultureInfo.InvariantCulture)
-        + " 条、辛药 "
-        + exampleFlippedPungent.ToString(CultureInfo.InvariantCulture)
-        + " 条，改判后准确率升到 "
-        + Pct(examplePoint.Accuracy)
-        + "，比一层高 "
-        + ((examplePoint.Accuracy - Model.SingleAccuracy) * 100).ToString("F1", CultureInfo.InvariantCulture)
-        + " 个百分点；继续放松到 1 克，会把整片叶子翻掉，准确率又跌到 "
-        + Pct(firstPoint.Accuracy)
-        + "。";
-
-    var knowledgeEnd = "所以「多一层」既可能更差，也可能略好，关键不在层数，而在切在哪片叶子、切在哪个位置。";
-    if (Model.HasDepth2)
-    {
-        knowledgeEnd += "固定第一层和加层分支，只在每折训练集重新学习第二层，5 折交叉验证的两层准确率是 "
-            + Pct(Model.OfficialDoubleAccuracy)
-            + "。这个结果只评估已选的方案。如果要检验选哪条分支也能泛化，需要用独立的测试集，或在每折训练集内重新选择分支。"
-            + "全量样本上学得的 CART 切点是 " + Dose(Model.CartDoseThreshold)
-            + " g，实验滑块从 " + Dose(Model.DefaultDose) + " g 开始。";
-    }
 }
 
 <section class="td-lab" aria-labelledby="td-title"
@@ -357,17 +321,38 @@
         </div>
     </section>
 
-    <section class="td-card td-knowledge" data-td-knowledge hidden>
-        <details class="td-knowledge-details">
-            <summary id="td-knowledge-title">树不是越深越好</summary>
-            <div class="td-knowledge-body">
-                <div class="td-knowledge-copy">
-                    <p>@knowledgeLeft</p>
-                    <p>@knowledgeRight</p>
-                    <p>@knowledgeEnd</p>
-                    <p>树每深一层，就多一个可以从样本里“挑”出来的阈值。样本越少，越容易碰巧找到一个只在这批样本上显得准的切法，换一批没见过的样本就不灵了，这就是过拟合。所以一层该不该加，要看它在没见过的样本上的表现（比如交叉验证），而不是看它在手里的样本上有多准。</p>
+    <section class="td-card td-knowledge" data-td-knowledge aria-labelledby="td-knowledge-title" hidden>
+        <details class="exp-knowledge">
+            <partial name="_ExperimentKnowledgeToggle" model='"td-knowledge-title"' />
+            <h2 class="exp-knowledge-heading">树深扩展、局部切分与过拟合风险</h2>
+            <div class="exp-knowledge-body">
+                <div class="exp-knowledge-topics">
+                    <details class="exp-knowledge-topic" open>
+                        <summary>核心概念（理论视角）</summary>
+                        <div class="exp-knowledge-copy">
+                            <p>加深<strong>决策树（Decision Tree）</strong>，可以在现有的叶节点上继续划分。新规则只影响走到这个叶节点的样本，因此称为<strong>局部划分</strong>。同一个特征可以重复用于划分，也可以换用其他特征。</p>
+                            <ul>
+                                <li><strong>划分有没有帮助。</strong>建树算法常用信息增益或基尼不纯度的下降来衡量这次划分让子节点变得多纯。如果叶节点原本已较纯，或者候选特征在这批样本里区分度很小，继续切分的收益通常有限。手动添加阈值和改判规则时，训练准确率也可能下降。</li>
+                                <li><strong>过拟合风险。</strong>树越深，通常越能描述局部差异，部分叶节点也可能只剩很少的样本。此时选出的规则容易跟随训练数据中的偶然波动。<strong>交叉验证（Cross-Validation）</strong>用不同的数据折轮流训练与检验，估计加层后在未见样本上的表现。</li>
+                            </ul>
+                            <p class="exp-knowledge-source">理论参考 <a href="https://www.tup.com.cn/bookscenter/book_06402703.html">周志华《机器学习》第 2 章「模型评估与选择」和第 4 章「决策树」</a></p>
+                        </div>
+                    </details>
+                    <details class="exp-knowledge-topic">
+                        <summary>结合实验（实践视角）</summary>
+                        <div class="exp-knowledge-copy">
+                            <ul>
+                                <li><strong>为什么在「辛味」分支再切一次。</strong>第一层判为非辛味的 @Model.LeftBranchCount 条记录中，@Model.SingleConfusion.Tn 条确实是非辛味。沿用旧版在这个分支按低剂量改判辛味的规则，试过的阈值都会引入更多错误。判为辛味的 @rightCount 条中，有 @Model.SingleConfusion.Fp 条实际非辛味，因此本实验在这条分支尝试把一部分记录改判回来。</li>
+                                <li><strong>对比两个阈值。</strong>将剂量上限达到 <strong>@Dose(examplePoint.DoseThreshold) g</strong> 的记录改判为非辛味，会纠正 @exampleFlippedNotPungent 条误判，也会新增 @exampleFlippedPungent 条漏判。准确率从 @Pct(Model.SingleAccuracy) 升到 <strong>@Pct(examplePoint.Accuracy)</strong>，高 @exampleGain 个百分点。若把阈值放宽到 <strong>@Dose(firstPoint.DoseThreshold) g</strong>，这个分支中有 @firstPointFlipped 条记录会被改判，准确率降到 <strong>@Pct(firstPoint.Accuracy)</strong>。</li>
+                                @if (Model.HasDepth2)
+                                {
+                                    <li><strong>区分评估口径。</strong>滑块结果是在全部 @Model.N 条记录上计算的。右侧的 5 折交叉验证保持第一层和加层分支固定，只在每折训练数据上重拟合第二层阈值，再用该折留出的记录检验，准确率为 @Pct(Model.OfficialDoubleAccuracy)。若要评估包含分支选择的完整流程，可以预留独立测试集，或在每折训练数据内重新选择分支。</li>
+                                }
+                            </ul>
+                        </div>
+                    </details>
                 </div>
-                <partial name="_ExperimentResource" />
+                <partial name="_ExperimentResource" model='@("tree-depth.webp", "小芳和小智并肩站在展板前，观察右侧分支加了一层的决策树。")' />
             </div>
         </details>
     </section>

@@ -1,6 +1,6 @@
 // 抓一组页面的可见文本并归一化，用于改动前后的逐字对比。
 // 用法：node scripts/snapshot-pages.cjs <输出 json> [origin] [edge]
-// 依赖实例已启动；MyRank 需要登录，统一用 student / Student1234。
+// 依赖实例已启动；MyRank 需要登录，统一用 student1 / Student1。
 const fs = require('node:fs');
 const { launch, login } = require('./lib/cdp.cjs');
 
@@ -35,7 +35,7 @@ async function main() {
   const page = await launch({ executable, origin });
   const result = {};
   try {
-    await login(page, 'student', 'Student1234');
+    await login(page, 'student1', 'Student1');
     for (const path of pages) {
       await page.go(path);
       result[path] = await page.js('(() => {' +

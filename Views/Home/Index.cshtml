@@ -14,7 +14,7 @@
         <img class="page-poster-image" src="~/images/home-poster.png" alt="" width="1774" height="887" asp-append-version="true" />
         <div class="home-poster-copy">
             <h1>一方数智</h1>
-            <p class="lead">从药材和方剂资料认识数据，用药典记录学习线性回归。</p>
+            <p class="lead">从药材和方剂资料认识数据，用药典记录学习机器学习。</p>
             <div class="d-flex flex-wrap gap-2">
                 <a class="btn account-primary" asp-controller="Dataset" asp-action="Index">认识数据</a>
                 <a class="btn account-secondary" asp-controller="Lab" asp-action="Index">进入实验工作台</a>
@@ -38,26 +38,38 @@
 
         <div class="home-hub-grid">
             <a class="home-hub-card" asp-controller="Discussion" asp-action="Index">
+                <img class="home-hub-card-art" src="~/images/home-hub/yifang-card-discussion.png"
+                     width="512" height="512" alt="" loading="lazy" asp-append-version="true" />
                 <span class="home-hub-card-title">讨论区</span>
                 <span class="home-hub-card-text">按实验看大家的调参思路和疑问。</span>
             </a>
             <a class="home-hub-card" asp-controller="Quiz" asp-action="Index">
+                <img class="home-hub-card-art" src="~/images/home-hub/yifang-card-quiz.png"
+                     width="512" height="512" alt="" loading="lazy" asp-append-version="true" />
                 <span class="home-hub-card-title">知识小测</span>
                 <span class="home-hub-card-text">6 道单选题，覆盖四个实验的关键概念。</span>
             </a>
             <a class="home-hub-card" asp-controller="Leaderboard" asp-action="Index">
+                <img class="home-hub-card-art" src="~/images/home-hub/yifang-card-leaderboard.png"
+                     width="512" height="512" alt="" loading="lazy" asp-append-version="true" />
                 <span class="home-hub-card-title">学习排行</span>
                 <span class="home-hub-card-text">看看近 30 天谁完成的实验记录最多。</span>
             </a>
             <a class="home-hub-card" asp-controller="Search" asp-action="Index">
+                <img class="home-hub-card-art" src="~/images/home-hub/yifang-card-search.png"
+                     width="512" height="512" alt="" loading="lazy" asp-append-version="true" />
                 <span class="home-hub-card-title">全站搜索</span>
                 <span class="home-hub-card-text">一次查找实验、数据集、笔记和讨论。</span>
             </a>
             <a class="home-hub-card" asp-controller="Glossary" asp-action="Index">
+                <img class="home-hub-card-art" src="~/images/home-hub/yifang-card-glossary.png"
+                     width="512" height="512" alt="" loading="lazy" asp-append-version="true" />
                 <span class="home-hub-card-title">术语表</span>
                 <span class="home-hub-card-text">线性回归、MSE、混淆矩阵这些词是什么意思。</span>
             </a>
             <a class="home-hub-card" asp-controller="Help" asp-action="Index">
+                <img class="home-hub-card-art" src="~/images/home-hub/yifang-card-help.png"
+                     width="512" height="512" alt="" loading="lazy" asp-append-version="true" />
                 <span class="home-hub-card-title">帮助中心</span>
                 <span class="home-hub-card-text">常见问题、使用说明和学习自查清单。</span>
             </a>

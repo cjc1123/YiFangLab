@@ -5,7 +5,7 @@
 //   SQLCMD          sqlcmd 可执行文件路径（缺省用 PATH 里的 sqlcmd）
 //   SQL_SERVER      缺省 (localdb)\\MSSQLLocalDB
 //   SQL_DATABASE    缺省 YiFangLab
-// 依赖实例已启动（dotnet run），账号 student / Student1234 与 admin / Admin1234。
+// 依赖实例已启动（dotnet run），账号 student1 / Student1 与 admin / Admin1234。
 // 脚本会自建临时账号并在结束时清理自己写入的测试数据。
 const path = require('node:path');
 const fs = require('node:fs');
@@ -658,7 +658,7 @@ function cleanupTestData() {
     "DELETE FROM ExperimentNotes WHERE Title = N'=1+1'",
     `DELETE FROM ExperimentRecords WHERE CreatedAt >= '${runStartedAt}'`,
     "UPDATE UserProfiles SET AvatarData = NULL, AvatarContentType = NULL, AvatarUpdatedAt = NULL" +
-    " WHERE UserId = (SELECT Id FROM Users WHERE Account = N'student')",
+    " WHERE UserId = (SELECT Id FROM Users WHERE Account = N'student1')",
     `DELETE FROM AuditLogEntries WHERE CreatedAt >= '${runStartedAt}'`
   ];
   for (const account of helperAccounts) {
@@ -718,7 +718,7 @@ async function main() {
   try {
     await verifyStatusPages(page);
 
-    await login(page, 'student', 'Student1234');
+    await login(page, 'student1', 'Student1');
     await verifyFeedback(page);
     await verifyCsvNotes(page);
     await verifyLinearFitSave(page);

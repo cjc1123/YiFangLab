@@ -292,10 +292,11 @@ a.community-stat:focus-visible {
     overflow-wrap: anywhere;
 }
 
-/* 条目正文折叠空白，标签可以随意换行缩进。 */
+/* 条目正文保留用户输入的换行，多行列表不会挤成一段；模板里的标签与缩进已对齐，不会带入多余空白。 */
 .community-item-body {
     margin: 0;
     line-height: 1.7;
+    white-space: pre-line;
     overflow-wrap: anywhere;
     text-wrap: pretty;
 }

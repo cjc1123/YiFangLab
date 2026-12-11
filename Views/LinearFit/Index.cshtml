@@ -7,10 +7,10 @@
     var experimenter = (Name: "小智", Avatar: "yifang-data-experimenter-avatar.png");
     var dialogue = new[]
     {
-        (Speaker: observer, Text: "复习方剂时，最头疼的就是记剂量。翻开药典，不少药材的剂量还有上限和下限，这也太难记了吧？"),
-        (Speaker: experimenter, Text: "我倒觉得有点规律。把药典里的剂量区间画成散点，你会发现下限高的记录，上限往往也高。"),
-        (Speaker: observer, Text: "此话怎讲？你的意思是，这些散点大致沿着一条直线排开？"),
-        (Speaker: experimenter, Text: "试试用「上限 ≈ 斜率 × 下限 ＋ 截距」来描述。拖动斜率和截距的滑块，看看怎样让这条直线更贴近这些点。")
+        (Speaker: observer, Text: "《中医药学概论》的方剂剂量背力竭了，药典里好多药材剂量还有上限和下限，全靠死记硬背还容易记串。"),
+        (Speaker: experimenter, Text: "老师说只考选择，不用太慌，而且其实这些上下限之间还挺有规律的，不知你发现没？"),
+        (Speaker: observer, Text: "感觉来说的话，似乎上下限之间确实有一些正相关的关系。"),
+        (Speaker: experimenter, Text: "其实非常接近一种线性的正相关，我收集了一些数据，你可以调整拟合参数看看。")
     };
 }
 
@@ -166,29 +166,48 @@
 
         <p class="fit-completion-intro">我们刚刚做的就是在手动尝试降低均方误差，达到最好的线性拟合效果，机器学习领域内有一种专门的方法，叫做“最小二乘法”。</p>
 
-        <section class="fit-card fit-knowledge">
-            <details class="fit-knowledge-details">
-                <summary id="fit-knowledge-title">最小二乘法</summary>
-                <div class="fit-knowledge-body">
-                    <div class="fit-knowledge-copy">
-                        <p>对每个散点，把它的横坐标 <var>x</var> 代入直线，得到预测值 <var>ŷ</var>。真实值 <var>y</var> 与预测值的差 <var>y</var> − <var>ŷ</var>，就是这个点的残差。</p>
-                        <p>把残差平方后相加，可以避免正负误差互相抵消，也会让偏差较大的点对结果影响更大。用这个总和除以记录数，就得到你刚才看到的均方误差。</p>
-                        <p>最小二乘法会算出一组斜率和截距，让残差平方和最小。样本数固定时，这同样会让均方误差最小。试着显示参考线，看看它和你拟合的绿线有多接近。</p>
+        <section class="fit-card" aria-labelledby="fit-knowledge-title">
+            <details class="exp-knowledge">
+                <partial name="_ExperimentKnowledgeToggle" model='"fit-knowledge-title"' />
+                <h2 class="exp-knowledge-heading">线性回归与最小二乘法</h2>
+                <div class="exp-knowledge-body">
+                    <div class="exp-knowledge-topics">
+                        <details class="exp-knowledge-topic" open>
+                            <summary>核心概念（理论视角）</summary>
+                            <div class="exp-knowledge-copy">
+                                <p><strong>线性回归（Linear Regression）</strong>用线性模型预测连续数值。只有一个输入特征时，模型是一条直线
+                                    <math><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>=</mo><mi>w</mi><mi>x</mi><mo>+</mo><mi>b</mi></math>，
+                                    其中 <var>w</var> 是斜率（权重），<var>b</var> 是截距（偏置）。</p>
+                                <p>给定 <var>m</var> 条样本，<strong>均方误差（Mean Squared Error，MSE）</strong>衡量真实值与预测值的平均平方差。</p>
+                                <math class="exp-knowledge-equation" display="block">
+                                    <mtext>MSE</mtext><mo>=</mo>
+                                    <mfrac><mn>1</mn><mi>m</mi></mfrac>
+                                    <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover>
+                                    <msup>
+                                        <mrow>
+                                            <mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo>
+                                            <msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo>
+                                        </mrow>
+                                        <mn>2</mn>
+                                    </msup>
+                                </math>
+                                <p>真实值减去预测值就是<strong>残差</strong>。它是同一横坐标下散点与直线的纵向差。平方能避免正负残差互相抵消，也会放大较大残差的影响。<strong>最小二乘法（Least Squares）</strong>寻找使这些纵向残差平方和最小的斜率与截距。样本数固定时，最小化平方和也就最小化了 MSE。</p>
+                                <p class="exp-knowledge-source">理论参考 <a href="https://www.tup.com.cn/bookscenter/book_06402703.html">周志华《机器学习》第 3 章「线性模型」</a></p>
+                            </div>
+                        </details>
+                        <details class="exp-knowledge-topic">
+                            <summary>结合实验（实践视角）</summary>
+                            <div class="exp-knowledge-copy">
+                                <ul>
+                                    <li><strong>样本与变量。</strong>用《中国药典》的 @Model.Samples.Length 条药材记录，以剂量下限为输入 <var>x</var>，剂量上限为目标 <var>y</var>。</li>
+                                    <li><strong>手动搜索与解析解。</strong>拖动斜率 <var>a</var> 和截距 <var>b</var> 的滑块，就是在由两个参数组成的空间里尝试降低 MSE。点「显示最小二乘线」，可以与直接用闭式解算出的最优直线比较
+                                        <math><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>≈</mo><mn>1.93</mn><mi>x</mi><mo>+</mo><mn>1.41</mn></math>。</li>
+                                    <li><strong>模型局限。</strong>决定系数 <math><msup><mi>R</mi><mn>2</mn></msup><mo>≈</mo><mn>0.78</mn></math>，表示在这批样本中，以剂量下限拟合的直线能解释剂量上限约 78% 的变异。仍有散点偏离直线，可以观察哪些剂量组合的残差较大。</li>
+                                </ul>
+                            </div>
+                        </details>
                     </div>
-                    <a class="fit-resource" href="https://www.bilibili.com/video/BV1gG411f7zX" target="_blank"
-                       rel="noopener noreferrer">
-                        <img class="fit-resource-image" src="~/images/machine-learning-course.png" asp-append-version="true"
-                             width="1500" height="800" alt="《机器学习初步》视频封面" />
-                        <span class="fit-resource-badge" aria-hidden="true">
-                            @* bootstrap-icons 1.11.3 · camera-video-fill (MIT) *@
-                            <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false">
-                                <path fill-rule="evenodd"
-                                      d="M0 5a2 2 0 0 1 2-2h7.5a2 2 0 0 1 1.983 1.738l3.11-1.382A1 1 0 0 1 16 4.269v7.462a1 1 0 0 1-1.406.913l-3.111-1.382A2 2 0 0 1 9.5 13H2a2 2 0 0 1-2-2z"
-                                      fill="currentColor" />
-                            </svg>
-                        </span>
-                        <span class="fit-resource-caption">参考学习资源<span class="visually-hidden">（视频，在新标签页打开）</span></span>
-                    </a>
+                    <partial name="_ExperimentResource" model='@("linear-fit.webp", "小芳用直尺比对散点，小智指出离拟合线较远的点。")' />
                 </div>
             </details>
         </section>

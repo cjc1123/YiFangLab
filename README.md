@@ -18,12 +18,18 @@ dotnet run
 
 ## 演示账号
 
-首次启动时 Development 环境会自动迁移数据库并写入种子数据，完成后可以直接用下面两个账号登录：
+首次启动时 Development 环境会自动迁移数据库并写入种子数据，完成后可以直接用下面这些账号登录：
 
 | 账号 | 密码 | 角色 | 说明 |
 |---|---|---|---|
-| `admin` | `Admin1234` | 管理员 | 昵称「管理员」，可进入 `/AdminDashboard` 等后台页面 |
-| `student` | `Student1234` | 学生 | 昵称「演示同学」，带示例记录、笔记、评论和收藏 |
+| `admin` | `Admin1234` | 管理员 | 昵称「管理员」，蓝色轨道头像，可进入 `/AdminDashboard` 等后台页面 |
+| `admin2` | `Admin2` | 管理员 | 昵称「管理员二号」，玉窗头像，权限与 `admin` 相同 |
+| `student1` | `Student1` | 学生 | 昵称「银杏」，带示例记录、笔记、评论和收藏 |
+| `student2` | `Student2` | 学生 | 昵称「薄荷」，参与讨论区示例评论 |
+| `student3` | `Student3` | 学生 | 昵称「荷花」，参与讨论区示例评论 |
+| `student4` | `Student4` | 学生 | 昵称「枸杞」，参与讨论区示例评论 |
+| `student5` | `Student5` | 学生 | 昵称「菊花」，参与讨论区示例评论 |
+| `student6` | `Student6` | 学生 | 昵称「陈皮」，参与讨论区示例评论 |
 
 ## 当前进度
 
@@ -81,7 +87,7 @@ powershell -ExecutionPolicy Bypass -File scripts/reset-database.ps1
 
 脚本会删除 LocalDB 中的 `YiFangLab` 数据库，应用 `Data/Migrations/` 里的迁移，再以 `dotnet run -- --init-db` 写入种子数据。Windows 下也可以直接双击 `scripts/reset-database.bat`，它只是对 PowerShell 脚本的包装。
 
-重置后保留的演示数据包括：`admin` / `Admin1234` 和 `student` / `Student1234` 两个账号，四个已发布实验，以及实验一/二的示例评论、`student` 的公开笔记和收藏。
+重置后保留的演示数据包括：`admin` / `Admin1234` 与 `admin2` / `Admin2` 两个管理员（各自带头像），`student1`–`student6` / `Student1`–`Student6` 六个演示同学账号（各自带头像），四个已发布实验，以及四个实验下的示例评论、`student1` 的公开笔记和收藏。
 
 ## 实验二：训练集与测试集
 

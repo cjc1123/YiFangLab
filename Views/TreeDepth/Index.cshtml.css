@@ -861,30 +861,6 @@ dd[data-td-summary-diff][data-direction="down"] {
     margin-top: 1rem;
 }
 
-.td-knowledge-details > summary {
-    font-size: 1.2rem;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.td-knowledge-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
-    margin-top: .75rem;
-}
-
-.td-knowledge-copy {
-    min-width: 0;
-}
-
-.td-knowledge-copy p {
-    max-width: 48rem;
-    margin-bottom: .6rem;
-    line-height: 1.7;
-    text-wrap: pretty;
-}
-
 .td-sources {
     margin-top: 1rem;
 }
@@ -1071,10 +1047,6 @@ dd[data-td-summary-diff][data-direction="down"] {
     .td-tag {
         display: block;
         margin: .15rem 0;
-    }
-
-    .td-knowledge-body {
-        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
     }
 }
 

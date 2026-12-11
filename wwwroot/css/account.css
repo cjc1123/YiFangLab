@@ -95,6 +95,10 @@
 
 .account-primary,
 .account-secondary {
+    /* 按钮和链接混用时，行内文字的垂直居中规则不同：统一用 flex 居中，文字才不会一高一低。 */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     min-height: 44px;
     font-weight: 650;
 }
